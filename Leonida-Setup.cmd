@@ -1,5 +1,6 @@
 @echo off
 setlocal
+set "PSModulePath="
 set "LX_SELF=%~f0"
 set "LX_TARGET=%~1"
 set "LX_CHECK=%~2"
@@ -29,8 +30,13 @@ try {
     Write-Host "Downloading $name..."
     $ProgressPreference = 'SilentlyContinue'
     Invoke-WebRequest -UseBasicParsing "https://github.com/$repo/releases/download/v$version/$name" -OutFile $zip
-    if ('sha256:' + (Get-FileHash -LiteralPath $zip).Hash -ne $file[0].digest) {throw 'Package verification failed.'}
-    Expand-Archive -LiteralPath $zip -DestinationPath $dir
+    $algorithm = [Security.Cryptography.SHA256]::Create()
+    $stream = [IO.File]::OpenRead($zip)
+    try { $hash = [BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-','') }
+    finally { $stream.Dispose(); $algorithm.Dispose() }
+    if ('sha256:' + $hash -ne $file[0].digest) {throw 'Package verification failed.'}
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($zip,$dir)
     $setup = Join-Path $dir 'Leonida-Exchange\Install.ps1'
     $options = @()
     if ($env:LX_TARGET) { $options += @('-Runner',$env:LX_TARGET) }
