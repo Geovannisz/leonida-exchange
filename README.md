@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">Leonida Exchange</h1>
 <p align="center"><strong>A working stock and crypto market on your GTA VI story mode phone.</strong></p>
-<p align="center"><a href="https://github.com/Geovannisz/leonida-exchange-releases/releases/latest/download/Leonida-Exchange-1.0.0-win64.zip"><strong>Download 1.0.0 for Windows x64</strong></a> · <a href="#installation">Install</a> · <a href="#your-first-trade">First trade</a> · <a href="#asset-directory">All 49 assets</a></p>
+<p align="center"><a href="https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Exchange-1.0.0-win64.zip"><strong>Download 1.0.0 for Windows x64</strong></a> · <a href="#installation">Install</a> · <a href="#your-first-trade">First trade</a> · <a href="#asset-directory">All 49 assets</a></p>
 
 Watch a fuel supplier fall after a local incident, check whether its competitor gained, and decide when to sell. Prices keep moving while the phone is in your pocket. Your holdings, entry prices and recent charts travel with your story save.
 
@@ -11,7 +11,7 @@ Watch a fuel supplier fall after a local incident, check whether its competitor 
 
 ## Installation
 
-1. Close the game. Download **Leonida-Exchange-1.0.0-win64.zip** from [Releases](https://github.com/Geovannisz/leonida-exchange-releases/releases/latest). Choose the named ZIP, not GitHub's source archive.
+1. Close the game. Download **Leonida-Exchange-1.0.0-win64.zip** from [Releases](https://github.com/Geovannisz/leonida-exchange/releases/latest). Choose the named ZIP, not GitHub's source archive.
 2. Right-click the ZIP, choose **Extract All**, then double-click **Install.cmd** inside the extracted folder.
 3. Pick the executable that runs the game, such as **vodka.exe** or **larp.exe**. If you see a launcher, look in its installation folder or its **bin** subfolder. The picker starts at the default VODKA installation when present.
 4. Launch the game as usual, load Story Mode and open the phone. Select the sunset chart icon. Unlock BuckMe through story progression before moving money.
