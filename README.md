@@ -5,6 +5,8 @@
 <p align="center"><strong>A working stock and crypto market on your GTA VI story mode phone.</strong></p>
 <p align="center"><a href="https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd"><strong>Download the Windows installer</strong></a> · <a href="#installation">Install</a> · <a href="#your-first-trade">First trade</a> · <a href="#asset-directory">All 49 assets</a></p>
 
+> **Requires the customized VISE 0.6.0 included with Leonida Exchange.** Stock VISE alone cannot display the app. Close the game and run [Leonida-Setup.cmd](https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd) after installing or updating VISE. The installer backs up and replaces the runner's shared core and Luau plugin. Other mods in that runner will use them too.
+
 Watch a fuel supplier fall after a local incident, check whether its competitor gained, and decide when to sell. Prices keep moving while the phone is in your pocket. Your holdings, entry prices and recent charts travel with your story save.
 
 ![Leonida Exchange selected on the in-game phone](docs/screens/home.png)
@@ -117,7 +119,9 @@ The app follows the game's text language. English, French, German, Italian, Span
 
 - **Upgrade** by closing the game and running the new installer on the same runner. A VISE update can replace the customized core or Luau plugin. Reinstall this release if the tile or banking stops working.
 - **Loader conflict** means the runner already has a different `xinput1_4.dll`. The installer leaves it alone. Use a separate compatible runner folder. The same applies to other VISE versions.
-- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.0.1 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
+- **Phone stops responding?** Hold **F10** to exit even from the trading controls. If the display fails to attach or refresh, the app closes after two seconds of script time. These safeguards require script ticks to be running.
+- **Missing after a VISE update?** Version 1.0.2 checks the renderer before registering the icon. Look for `[LX] phone disabled` in `vise.log`. Run the full installer again with the game closed. If the issue persists, report the runner version and the last `[LX]` lines.
+- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.0.2 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
 - **Trading disabled?** Wait for Story Mode to finish loading. Missing or inconsistent save blocks block trading to protect the portfolio. VISE shares 16 blocks of 4 KiB across scripts. Keep a backup of your save.
 - **Remove the app** with the game closed by moving `scripts/leonida_exchange.luau`, `scripts/leonida_exchange/` and `scripts/lib/lx_*.luau` out of the runner. Restore replaced files from the corresponding backup if needed. Other mods may depend on VISE.
 
