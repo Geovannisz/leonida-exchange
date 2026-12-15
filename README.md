@@ -21,9 +21,11 @@ Watch a fuel supplier fall after a local incident, check whether its competitor 
 
 The installer runs offline using Windows PowerShell 5.1. It checks the runner architecture, required Windows graphics libraries and packaged runtime hashes. It installs the VISE loader, game profiles, customized core, Luau plugin and app. No separate Python, compiler or VISE download is required. Existing settings stay in place. Changed files are backed up under `Leonida-backups` in the runner directory.
 
+**Upgrading from 1.0.0** — Close the game and run Install.cmd from the new ZIP. The installer recognizes the original VISE 0.5.2 loader and updates stock MNK and VFS plugins if present. Keep the bundled core and Luau plugin together for phone rendering and BuckMe. If the first phone page is full, select Next Page.
+
 ### Compatibility
 
-Requires a working **Windows x64** runner that loads the VISE 0.5.2 XInput proxy and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
+Requires a working **Windows x64** runner that loads the VISE 0.6.0 XInput proxy and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
 
 | Runner family | Select | Evidence |
 | --- | --- | --- |
@@ -117,13 +119,13 @@ The app follows the game's text language. English, French, German, Italian, Span
 
 - **Upgrade** by closing the game and running the new installer on the same runner. A VISE update can replace the customized core or Luau plugin. Reinstall this release if the tile or banking stops working.
 - **Loader conflict** means the runner already has a different `xinput1_4.dll`. The installer leaves it alone. Use a separate compatible runner folder. The same applies to other VISE versions.
-- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.0.0 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
+- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.0.1 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
 - **Trading disabled?** Wait for Story Mode to finish loading. Missing or inconsistent save blocks block trading to protect the portfolio. VISE shares 16 blocks of 4 KiB across scripts. Keep a backup of your save.
 - **Remove the app** with the game closed by moving `scripts/leonida_exchange.luau`, `scripts/leonida_exchange/` and `scripts/lib/lx_*.luau` out of the runner. Restore replaced files from the corresponding backup if needed. Other mods may depend on VISE.
 
 ## Credits
 
-Built on [VISE 0.5.2](https://github.com/letilav0/VISE/releases/tag/v0.5.2) with custom phone, rendering and banking support. Location data comes from [LeonidaPedia](https://www.leonidapedia.wiki/map/). Brand references are catalogued in [badges.csv](i18n/badges.csv). Third-party notices are included in the ZIP. This is an independent story mode mod.
+Built on [VISE 0.6.0](https://github.com/letilav0/VISE/releases/tag/v0.6.0) with custom phone, rendering and banking support. Location data comes from [LeonidaPedia](https://www.leonidapedia.wiki/map/). Brand references are catalogued in [badges.csv](i18n/badges.csv). Third-party notices are included in the ZIP. This is an independent story mode mod.
 
 ## License
 
