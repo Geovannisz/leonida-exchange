@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">Leonida Exchange</h1>
 <p align="center"><strong>A working stock and crypto market on your GTA VI story mode phone.</strong></p>
-<p align="center"><a href="https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Exchange-1.0.0-win64.zip"><strong>Download 1.0.0 for Windows x64</strong></a> · <a href="#installation">Install</a> · <a href="#your-first-trade">First trade</a> · <a href="#asset-directory">All 49 assets</a></p>
+<p align="center"><a href="https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd"><strong>Download the Windows installer</strong></a> · <a href="#installation">Install</a> · <a href="#your-first-trade">First trade</a> · <a href="#asset-directory">All 49 assets</a></p>
 
 Watch a fuel supplier fall after a local incident, check whether its competitor gained, and decide when to sell. Prices keep moving while the phone is in your pocket. Your holdings, entry prices and recent charts travel with your story save.
 
@@ -11,10 +11,13 @@ Watch a fuel supplier fall after a local incident, check whether its competitor 
 
 ## Installation
 
-1. Close the game. Download **Leonida-Exchange-1.0.0-win64.zip** from [Releases](https://github.com/Geovannisz/leonida-exchange/releases/latest). Choose the named ZIP, not GitHub's source archive.
-2. Right-click the ZIP, choose **Extract All**, then double-click **Install.cmd** inside the extracted folder.
-3. Pick the executable that runs the game, such as **vodka.exe** or **larp.exe**. If you see a launcher, look in its installation folder or its **bin** subfolder. The picker starts at the default VODKA installation when present.
-4. Launch the game as usual, load Story Mode and open the phone. Select the sunset chart icon. Unlock BuckMe through story progression before moving money.
+1. Close the game and [download Leonida-Setup.cmd](https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd). Double-click it to fetch the latest stable Windows x64 release.
+2. Choose the detected runner and click **Install / Update**. If yours is missing, click **Browse**. If no runners are found, the file picker opens automatically. Select the actual game runner, such as **vodka.exe** or **larp.exe**, usually inside **bin**.
+3. Launch Story Mode and select the sunset chart icon on your phone. Unlock BuckMe through story progression before moving money.
+
+**Updating** — Keep the same CMD and run it again with the game closed. It checks GitHub for the latest stable build, verifies the package SHA-256 and replaces only changed files. It does not run in the background.
+
+**Offline installation** — Download the named Windows ZIP under [Releases](https://github.com/Geovannisz/leonida-exchange/releases/latest), choose **Extract All** and double-click **Install.cmd** inside. GitHub's source archives do not contain the runtime.
 
 The installer runs offline using Windows PowerShell 5.1. It checks the runner architecture, required Windows graphics libraries and packaged runtime hashes. It installs the VISE loader, game profiles, customized core, Luau plugin and app. No separate Python, compiler or VISE download is required. Existing settings stay in place. Changed files are backed up under `Leonida-backups` in the runner directory.
 
@@ -121,3 +124,7 @@ The app follows the game's text language. English, French, German, Italian, Span
 ## Credits
 
 Built on [VISE 0.5.2](https://github.com/letilav0/VISE/releases/tag/v0.5.2) with custom phone, rendering and banking support. Location data comes from [LeonidaPedia](https://www.leonidapedia.wiki/map/). Brand references are catalogued in [badges.csv](i18n/badges.csv). Third-party notices are included in the ZIP. This is an independent story mode mod.
+
+## License
+
+The original Leonida Exchange code and installer are available under the [MIT License](LICENSE). Third-party libraries, fonts, brand artwork, game assets, trademarks and screenshots remain subject to their respective owners' terms. See the bundled notices in the Windows ZIP.

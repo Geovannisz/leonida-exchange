@@ -1,0 +1,49 @@
+@echo off
+setlocal
+set "LX_SELF=%~f0"
+set "LX_TARGET=%~1"
+set "LX_CHECK=%~2"
+powershell.exe -NoProfile -STA -Command "$src=[IO.File]::ReadAllText($env:LX_SELF); & ([scriptblock]::Create($src.Substring($src.LastIndexOf('# LX-BEGIN')+10)))"
+set "result=%errorlevel%"
+if not defined LX_TARGET pause
+exit /b %result%
+# LX-BEGIN
+$ErrorActionPreference = 'Stop'
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+$repo = 'Geovannisz/leonida-exchange'
+$dir = Join-Path ([IO.Path]::GetTempPath()) ('Leonida-' + [guid]::NewGuid().ToString('N'))
+try {
+    Write-Host 'Leonida Exchange | Checking the latest stable release...'
+    try {
+        $release = Invoke-RestMethod "https://api.github.com/repos/$repo/releases/latest" -Headers @{'User-Agent'='LeonidaExchange-Setup'}
+    } catch {
+        $release = Invoke-RestMethod "https://raw.githubusercontent.com/$repo/main/stable.json" -UseBasicParsing
+    }
+    if ($release.draft -or $release.prerelease -or $release.tag_name -notmatch '^v([0-9]+\.[0-9]+\.[0-9]+)$') {throw 'Unexpected release tag.'}
+    $version = $Matches[1]
+    $name = "Leonida-Exchange-$version-win64.zip"
+    $file = @($release.assets | Where-Object name -eq $name)
+    if ($file.Count -ne 1 -or $file[0].digest -notmatch '^sha256:[a-f0-9]{64}$') {throw 'Missing package or SHA-256. Try again later.'}
+    [IO.Directory]::CreateDirectory($dir) | Out-Null
+    $zip = Join-Path $dir $name
+    Write-Host "Downloading $name..."
+    $ProgressPreference = 'SilentlyContinue'
+    Invoke-WebRequest -UseBasicParsing "https://github.com/$repo/releases/download/v$version/$name" -OutFile $zip
+    if ('sha256:' + (Get-FileHash -LiteralPath $zip).Hash -ne $file[0].digest) {throw 'Package verification failed.'}
+    Expand-Archive -LiteralPath $zip -DestinationPath $dir
+    $setup = Join-Path $dir 'Leonida-Exchange\Install.ps1'
+    $options = @()
+    if ($env:LX_TARGET) { $options += @('-Runner',$env:LX_TARGET) }
+    if ($env:LX_CHECK -eq '-CheckOnly') { $options += '-CheckOnly' }
+    & "$PSHOME\powershell.exe" -NoProfile -STA -ExecutionPolicy Bypass -File $setup @options
+    if ($LASTEXITCODE) {throw 'Setup could not finish. See the message above.'}
+} catch {
+    Write-Host $_.Exception.Message -ForegroundColor Red
+    Write-Host "Offline ZIP: https://github.com/$repo/releases/latest"
+    exit 1
+} finally {
+    if ((Test-Path -LiteralPath $dir) -and (Split-Path $dir -Leaf) -match '^Leonida-[0-9a-f]{32}$' -and
+        [IO.Path]::GetDirectoryName($dir) -eq [IO.Path]::GetTempPath().TrimEnd('\')) {
+        Remove-Item -LiteralPath $dir -Recurse -Force
+    }
+}
