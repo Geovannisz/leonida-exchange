@@ -21,8 +21,6 @@ Watch a fuel supplier fall after a local incident, check whether its competitor 
 
 The installer runs offline using Windows PowerShell 5.1. It checks the runner architecture, required Windows graphics libraries and packaged runtime hashes. It installs the VISE loader, game profiles, customized core, Luau plugin and app. No separate Python, compiler or VISE download is required. Existing settings stay in place. Changed files are backed up under `Leonida-backups` in the runner directory.
 
-**Upgrading from 1.0.0** — Close the game and run Install.cmd from the new ZIP. The installer recognizes the original VISE 0.6.0 loader and updates stock MNK and VFS plugins if present. Keep the bundled core and Luau plugin together for phone rendering and BuckMe. If the first phone page is full, select Next Page.
-
 ### Compatibility
 
 Requires a working **Windows x64** runner that loads the VISE 0.6.0 XInput proxy and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
