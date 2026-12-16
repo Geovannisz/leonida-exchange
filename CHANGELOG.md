@@ -1,0 +1,56 @@
+# Leonida Exchange 1.1.0
+
+Changes since [1.0.3](https://github.com/Geovannisz/leonida-exchange/releases/tag/v1.0.3) · [Player guide](https://github.com/Geovannisz/leonida-exchange#readme)
+
+**Before updating**, close the game and back up your story saves. Run **Leonida-Setup.cmd** against the same runner. Load your existing save, let BuckMe connect, check your positions and save the game. Keep your pre-update backup if you plan to go back to 1.0.3.
+
+## One balance, four tabs
+
+- The phone opens on **Market**, with all sectors visible. The bottom bar now runs **Market → Chart → Order → News**. Each tab has its own icon, active highlight and contextual controls. The dark layout uses compact cards, dividers, status messages and green/red price changes.
+- Removed Wallet, deposits and withdrawals. The displayed balance comes from BuckMe. Quick buys and advanced orders debit the principal or margin immediately. Manual sales and automatic exits return the full remaining proceeds, including returned margin and profit or loss. There is no transfer fee.
+- BuckMe settles whole dollars. The mod carries leftover cents forward, retries pending credits when the bank and save become available and returns old uninvested Wallet cash through the same mechanism. BuckMe can display secondary funds that the main account cannot spend.
+- Trades check save availability and verify bank changes. Failed checkpoints trigger rollback. A bank reconciliation failure blocks further transfers to avoid repeating a debit or credit.
+- **Order** now houses realized and unrealized results, open lots, individual closes and alert cancellation below the ticket. The ticket keeps direction, margin, leverage, stops, targets, market orders and price alerts. The scroll counter includes positions and alerts.
+
+## Finding and comparing assets
+
+- Added sector filters, a Favorites view and per-save stars. Market rows combine logo, ticker, localized name, price, return and sparkline. The period selector updates all visible rows together. Empty favorites cannot open a stale asset.
+- All 106 symbols sort **A–Z by ticker** in the full list, each sector and Favorites. Chart left/right cycles through the full alphabetical list and wraps at either end. Catalog and ledger IDs stay in their original order.
+- Selecting a Market row opens Chart. Back restores the source selection, period and filter. A chart opened from News returns to that story. News → sector → chart also unwinds one level at a time. Switching tabs manually clears that route.
+
+## Charts and recorded history
+
+- Rebuilt Chart around the price, percent change, company, sector, period, visible date/time range and Live state. Removed the separate open/high/low/close strip, cursor mode and redundant quick-bar Back action. Candles still encode all four prices.
+- Expanded the plot and aligned the grid, candle bodies, wicks, volume bars, timestamps and moving averages. Gold marks SMA 8 and purple marks EMA 13. The right axis reserves space based on the widest price label. Volume and the indicative-history notice sit below the plot.
+- Pan **three candles** per step with Alt + Left/Right or the right stick. Hold to repeat at a steady pace. A calendar month is the oldest boundary and live time is the newest. Confirm while browsing to return to Live before trading.
+- Quick trading shows BuckMe, the selected buy amount and eligible sale value. Confirm to focus Buy or Sell all, then confirm the action. The bar stays focused for repeat orders. Sell all covers only this symbol's 1× longs without stops or targets.
+- Added reproducible indicative history before the first recorded quote and across missing intervals. Short windows use irregular paths between known prices. Longer windows aggregate the underlying movement. Recorded bars take priority over estimates.
+- Fixed flat 1H starts after loading, including gaps in older histories. Market previews and full charts now share the same time windows. Uniform candle spacing prevents short or incomplete histories from bunching against the right edge.
+- Added a bounded chart cache and a local append-only history file. Save-specific references allow different playthroughs to branch from an earlier save. Calendar changes and rewinds no longer require treating later quotes as part of the earlier timeline.
+
+## Market simulation
+
+- Replaced repetitive wave-like movement with shared market and sector factors plus issuer-specific moves. Trends, volatility clusters, occasional jumps and stronger volatility after declines create different trading conditions.
+- Activity varies at the open, midday, close and overnight. Recent highs and lows can trigger breakouts or reversals. Crypto responds to night activity, crime and wanted levels. Simulated volume varies with activity and the size of price moves.
+- Rare positive and negative shocks can affect a company, a sector or the whole exchange. They coexist with world incidents, rival reactions and supply disruptions. Publishing the report does not apply a second price shock.
+
+## News that leads to the market
+
+- News keeps the latest 24 reports across saves and reloads. Cards show date, time, source or sector, headline and direction where applicable. New arrivals preserve the story being read. Archived story events use discovery time.
+- Reports sharing a minute receive successive display times in causal order, such as incident → company loss → rival gain. Saved story state prevents replaying previously recorded events on load.
+- Added **36 economic causes** across the three scopes, with positive and negative variants in all 14 languages. Reports match the direction of the observed move and use average returns for group reports. Expanded incident, robbery and competitor wording.
+- Select a company report to open its chart, including the beneficiary in rival stories. A sector report opens all its members. A market-wide report clears filters. A destination hint identifies linked reports. Unlinked items stay in News.
+- Saved reports retain structured data so they can be displayed in another supported language. Updated translations, labels and glyph coverage for the redesigned screens.
+
+## Input and sound
+
+- Hints now follow the last active input device. Keyboard and mouse activity selects PC prompts. Controller activity selects colored Xbox buttons and directional symbols. Updated detection handles focus changes and ignores idle stick noise.
+- The right stick controls sectors in Market and history in Chart. A dead zone and recenter threshold separate taps from held input. Camera input is suppressed while the app is visible, including vehicle look controls. History leaves both driving triggers free.
+- Added nine distinct local sound cues for tabs, selection, purchases, sales, Market rows, sector/filter changes, favorites, period changes and Chart symbols. Trade sounds follow successful confirmation. History scrolling and Back remain quiet.
+
+## Save and installer changes
+
+- LX4 reads LX1, LX2 and LX3. Existing symbols, balances, positions, alerts, results, trade records and available chart data retain their identities. New fields include favorites, news and history references. Earlier releases cannot read LX4.
+- The checksummed story payload keeps up to 256 transactions within 16 pages of 4 KiB. Recent chart depth can shrink to protect account data. Extended history lives in `LeonidaExchange.history` beside the runner. Copy it with your saves when moving PCs. Missing history can be estimated but exact older bars cannot be recovered from estimates.
+- Updated the standalone plugin, scripts, audio files and installer together. The Windows package retains stock VISE 0.6.0 and the 1.0.2.1 profile. Existing settings and unrelated loaders remain protected.
+- Replaced the phone screenshots and expanded the guide with navigation, settlement, history, news, recovery and upgrade instructions.

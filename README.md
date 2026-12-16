@@ -2,12 +2,12 @@
   <img src="scripts/leonida_exchange/icon.png" width="112" alt="Leonida Exchange sunset chart icon">
 </p>
 <h1 align="center">Leonida Exchange</h1>
-<p align="center"><strong>A working stock and crypto market on your GTA VI story mode phone.</strong></p>
-<p align="center"><a href="https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd"><strong>Download the Windows installer</strong></a> · <a href="#installation">Install</a> · <a href="#your-first-trade">First trade</a> · <a href="#asset-directory">All 106 assets</a></p>
+<p align="center"><strong>Trade 106 fictional assets from your phone in GTA VI Story Mode.</strong></p>
+<p align="center"><a href="https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd"><strong>Download for Windows x64</strong></a> · <a href="CHANGELOG.md">What's new in 1.1.0</a> · <a href="#installation">Install</a> · <a href="#controls">Controls</a> · <a href="#asset-directory">Asset directory</a></p>
 
-> **1.0.3 works with stock VISE 0.6.0 for Windows x64.** LeonidaExchange.asi runs alongside the official core and Luau plugin. The installer includes both for fresh installs and replaces the old customized pair on upgrade. The plugin checks the exact official core hash and disables itself on other builds. Back up your story save before upgrading.
+A report comes in from Oldby Island. RON has fallen and rival LTD has gained. Open the headline to check the chart, step back a few candles to see when the move started, then decide whether to trade. Prices keep moving with the phone closed.
 
-Watch a fuel supplier fall after a local incident, check whether its competitor gained, and decide when to sell. Prices keep moving while the phone is in your pocket. Your holdings, entry prices and recent charts travel with your story save.
+**1.1.0** connects every trade to BuckMe. Browse **16 sectors**, star companies, compare crypto with sector indexes and follow events from the news feed into the market. The app uses the game's language, calendar and story save.
 
 ![Leonida Exchange selected on the in-game phone](docs/screens/home.png)
 
@@ -16,8 +16,6 @@ Watch a fuel supplier fall after a local incident, check whether its competitor 
 1. Close the game and [download Leonida-Setup.cmd](https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd). Double-click it to fetch the latest stable Windows x64 release.
 2. Choose the detected runner and click **Install / Update**. If yours is missing, click **Browse**. If no runners are found, the file picker opens automatically. Select the actual game runner, such as **vodka.exe** or **larp.exe**, usually inside **bin**.
 3. Launch Story Mode and select the sunset chart icon on your phone. Unlock BuckMe through story progression before moving money.
-
-**Updating** — Keep the same CMD and run it again with the game closed. It checks GitHub for the latest stable build, verifies the package SHA-256 and replaces only changed files. It does not run in the background.
 
 **Offline installation** — Download the named Windows ZIP under [Releases](https://github.com/Geovannisz/leonida-exchange/releases/latest), choose **Extract All** and double-click **Install.cmd** inside. GitHub's source archives do not contain the runtime.
 
@@ -39,27 +37,45 @@ Requires a working **Windows x64** runner that loads the VISE 0.6.0 XInput proxy
 
 Layout tests use stand-in x64 executables to check installation, repeat installation and file protection. They do not establish gameplay compatibility. Other recognized VISE runners may work. Linux, arbitrary game builds and every GPU/runner combination have not been validated.
 
+## Upgrading from 1.0.3
+
+1. Close the game. Back up your story saves. If you already have `LeonidaExchange.history` beside the runner, include it in the backup.
+2. Run **Leonida-Setup.cmd** again and choose the **same runner**. It checks the latest stable release and verifies the ZIP's SHA-256. Leave your saves and settings in place. You do not need to sell positions or empty Wallet first.
+3. Load your existing story. Once BuckMe and the save are available, the mod returns uninvested Wallet cash automatically. Check the balance and open **Order** to review holdings. Save the game to keep the conversion.
+
+> **Keep the backup for rollback.** Version 1.1.0 reads LX1 through LX4 and writes LX4. Older releases cannot open the new mod data. Restoring an older version requires the matching pre-update save.
+
 ## Your first trade
 
-**1. Fund the account.** Open **Wallet**, highlight **Deposit from BuckMe**, choose an amount with left/right and confirm. Cash at the top is available to trade. BuckMe is your separate game bank balance. Transfers use whole dollars from the main bank balance. The bank total can include a secondary balance. A transfer is checked against the bank and the save before the app confirms it.
+### Market · find a symbol
 
-![Wallet showing cash, open and realized profit, BuckMe and a live position](docs/screens/wallet.png)
-
-**2. Find an asset.** In **Market**, move up/down through the list and left/right between time windows. Each row shows a ticker, company, price, sparkline and change since the window opened. Confirm to open its chart. The screenshots show a pre-release build. Version 1.0 adds new emblems, including Lombank and Gruppe Sechs.
+Start with all assets or choose a sector. Rows are sorted by **ticker**, the bold code next to the logo. The line and percentage cover the selected hour, day or week. Change that window to compare the same companies over a different period. Star a symbol to keep it in this save's Favorites list.
 
 ![Market list with company symbols, price changes and sparklines](docs/screens/market.png)
 
-**3. Buy from the chart.** Press Select to focus the action bar. Choose **Buy**, adjust the amount with up/down and confirm. Each confirmation buys another lot. The bar stays active. **Sell all** closes only unleveraged long positions in this asset with no stop or target. To close a single lot, select it in **Wallet**. Withdraw available cash to BuckMe whenever you want.
+*The Market capture predates the final A–Z sort.*
+
+### Chart · read the move
+
+Select a row to open its chart. The candle body spans the opening and closing prices. Its wick reaches the high and low. Compare the gold **SMA 8** (eight closes, equally weighted) with the purple **EMA 13** (more weight on recent closes). Taller volume bars indicate greater simulated activity.
 
 ![Megamundo weekly chart with volume, moving averages and the quick trade bar](docs/screens/chart.png)
 
-**Read the chart.** Left/right switches symbols outside the bar. Up/down changes the window. Select **Cursor** to inspect a candle's time, open, high, low and close. The gold line is the eight-period simple moving average. Purple is the 13-period exponential moving average. Volume bars show simulated activity. *Indicative history* fills time before the first observed quote.
+**Read the chart.** Left/right switches symbols outside the bar. Up/down changes the window. Use Alt + Left/Right or the right stick horizontally (three candles per step) to browse up to one calendar month. Confirm to return to live trading. Keep LeonidaExchange.history beside the runner when moving a save. Older releases only stored recent bars. The gold line is the eight-period simple moving average. Purple is the 13-period exponential moving average. Volume bars show simulated activity. *Indicative history* simulates prices before the first observed quote. All intervals aggregate the same two-minute candles.
 
 | Window | Candles | Game time per candle |
 | --- | ---: | ---: |
 | 1H | 30 | 2 minutes |
 | 1D | 24 | 1 hour |
 | 1W | 28 | 6 hours |
+
+Move through history three candles at a time, up to one calendar month back. One step covers six minutes on 1H, three hours on 1D or eighteen hours on 1W. **Indicative history** flags generated data where the game has no recorded quotes. Confirm once to return to **Live**.
+
+### Buy and sell with BuckMe
+
+At Live, confirm to focus the action bar. Choose **Buy**, set the amount with Up/Down ($5 to $50,000) and confirm. Each confirmation opens another lot. Switch to **Sell all** to close this symbol's unleveraged longs that have no stop or target. For a single lot or a protected position, use **Order**.
+
+Buying takes money directly from BuckMe. Closing pays back the remaining position value. For example, closing a $100 lot worth $112.75 returns $112 immediately and carries 75 cents into the next payout. Automatic exits can wait for the bank to reconnect. The displayed total may include secondary funds that BuckMe cannot debit.
 
 ## Advanced orders
 
@@ -69,70 +85,109 @@ Layout tests use stand-in x64 executables to check installation, repeat installa
 
 - **Stop loss and take profit** use a percentage of margin. Zero disables either rule. A sudden move can cross the threshold in one quote.
 - **Liquidation** closes leveraged positions at a loss of 95% of margin or more. Death or arrest also liquidates 5× and 10× positions. Liquidation consumes the margin.
-- **Price alerts** trigger when a quote crosses the target. Cancel an alert in Wallet. The limit is 12 positions and 12 active alerts.
-- **Wallet** separates unrealized gains on open positions from realized results. Transfer confirmations stay inside the app. There is no extra BuckMe popup over the game.
+- **Price alerts** trigger when a quote crosses the target. Cancel an alert in Order. The limit is 12 positions and 12 active alerts.
+- **Order** shows unrealized and realized gains separately. Scroll past the ticket to manage positions and alerts.
+
+For example, a $500 margin at 2× gives $1,000 exposure. A 15% stop corresponds to a $75 loss on that margin, roughly a 7.5% move against the position. The actual exit uses the quote that triggers the rule.
+
+## News · follow a story
+
+**News** shows the latest 24 headlines, including local incidents, rival moves, story reports, alerts and closed positions. Scroll to keep a story selected as new reports arrive. Events sharing a game minute are spaced one minute apart in causal order. Archived reports show when the app first detected them.
+
+| Selected report | Where Select takes you |
+| --- | --- |
+| Company or rival | That symbol's chart |
+| Sector | Market filtered to all members of that sector |
+| Entire economy | Market with all filters cleared |
+| No linked destination | Stay in the feed |
+
+![News showing a crypto sector report and its Market destination](docs/screens/news.png)
+
+Back retraces a selection. Open a sector story, choose a company and press Back twice to return to the original report. Changing tabs manually starts a new route.
 
 ## What moves prices?
 
-Every two seconds of simulation, market, sector and company shocks combine with local trends, changing volatility and occasional jumps. Recent highs and lows can prompt a reversal or a breakout. The two crypto assets become more volatile at night and as crime and wanted levels rise.
+Trading activity changes throughout the day. Sharp declines raise short-term volatility more than equivalent gains. Every two seconds of simulation, market, sector and company shocks combine with local trends, changing volatility and occasional jumps. Recent highs and lows can prompt a reversal or a breakout. The two crypto assets become more volatile at night and as crime and wanted levels rise.
 
-**News** shows the latest 24 headlines, including local incidents, rival moves, story reports, alerts and closed positions. Scroll to keep a story selected as new reports arrive. Archived reports describe past events.
+A rare shock can affect one company, a sector or the entire market. The feed pairs a cause with the observed return. A group percentage describes the average move, so an individual company can still go the other way. An incident can also help a rival while the wider sector is falling.
+
+### World events and coverage
 
 - The map covers 439 fuel points, 904 business locations and 838 registers. Small businesses and unbranded stations use sector indexes. These counts refer to coordinates, so a station may have several pumps.
 - The vehicle table covers 208 models, including the super, sports and sports classics categories. Coverage follows model IDs. Tracker grades are unavailable in the index.
 - Destroying a tracked fuel trailer can hit the nearest station within 20 m. Elsewhere, an unidentified shipment affects FGX and causes a smaller supply shock across fuel stocks. The trailer model does not reveal its paint scheme. Detection requires the trailer to appear in the nearby vehicle list and the game to attribute damage to the player.
-- Robbery counters cover convenience stores, jewelry and Fleeca vaults. A wallet gain near a till or at a shop with a wanted level is an additional clue. Unrelated gains can trigger a false report. Nearby explosions can affect a business regardless of who caused them.
+- Robbery counters cover convenience stores, jewelry and Fleeca vaults. A cash gain near a till or at a shop with a wanted level is an additional clue. Unrelated gains can trigger a false report. Nearby explosions can affect a business regardless of who caused them.
 - Impact varies by company size and severity. A rival typically gains about two thirds of the percentage lost. Repeated shocks to the same issuer have a 30-second cooldown.
-- Each story save retains positions, entry times when available, cash, realized results, alerts, recent candles and up to 256 transactions. Save the game to persist changes. Future quotes can differ after a reload. Older LX1 saves retain their available portfolio data. LX3 reads LX1 and LX2 saves. Older mod versions cannot read LX3. If the shared save space runs low, the mod can shorten stored chart history to prioritize transactions.
 
 ## Controls
 
-| Action | Keyboard | Controller |
+| Action | Keyboard | Xbox |
 | --- | --- | --- |
 | Change tab | Page Up / Page Down | LB / RB |
-| Navigate or change a value | Arrows | D-pad |
 | Select or confirm | Enter or Shift | A |
-| Leave quick trading or cursor, then close | Backspace or R | B |
+| Leave an action, return to source or close | Backspace or R | B |
+| Market · browse rows / change period | ↑ ↓ / ← → | D-pad ↑ ↓ / ← → |
+| Market · previous / next filter | Q / E | Right stick ← → |
+| Market · star / unstar | F | Y |
+| Market · Favorites / all | G | X |
+| Chart · change symbol / period | ← → / ↑ ↓ | D-pad ← → / ↑ ↓ |
+| Chart · browse history | Alt + ← / → | Right stick ← → |
+| Chart · choose Buy / Sell all or adjust amount | ← → / ↑ ↓ | D-pad ← → / ↑ ↓ |
+| Order · move / edit | ↑ ↓ / ← → | D-pad ↑ ↓ / ← → |
+| News · scroll | ↑ ↓ | D-pad ↑ ↓ |
+
+The on-screen guide follows the last active device. Move the right stick past its dead zone and release to center for a single step. Camera suppression applies only while the app is visible. The triggers stay available for driving.
 
 The app follows the game's text language. English, French, German, Italian, Spanish (Spain and Mexico), Portuguese (Brazil and Portugal), Polish, Russian, Korean, Japanese, Simplified Chinese and Traditional Chinese are included.
+
+## Saves and price history
+
+Save the game to retain positions, entry times where available, results, pending credits, alerts, stars, the latest 24 reports, recent candles and up to 256 transactions. When space runs low, the mod shortens embedded chart history first. Reloading an earlier save can lead to a different future.
+
+For a move to another PC, copy **both the story saves and `LeonidaExchange.history`** with the game closed. The file beside the runner holds extended price records. Without it, the portfolio stays in the save but older gaps use indicative prices. The file can grow as you play.
 
 ## Asset directory
 
 | Sector | Symbols |
 | --- | --- |
-| Automotive | **VAP** Vapid · **BRV** Bravado · **DNK** Dinka · **MAI** Maibatsu · **PEG** Pegassi · **PFS** Pfister |
-| Automotive | **NAG** Nagasaki · **SHT** Shitzu · **ALB** Albany · **ANN** Annis · **ASC** Ascot · **BFF** BF |
-| Automotive | **BEN** Benefactor · **BLD** Blade · **BRT** Brute · **BCK** Buckingham · **CNS** Canis · **CLQ** Classique |
-| Automotive | **COI** Coil · **DZY** DZY · **DEC** Declasse · **DUN** Dundreary · **EMP** Emperor · **FTH** Fathom |
-| Automotive | **GAL** Gallivanter · **GRN** Granforma · **GRO** Grotti · **HVY** HVY · **IMP** Imponte · **INV** Invetero |
-| Automotive | **KAR** Karin · **LCC** LCC · **MAM** Mammoth · **MER** Mer-Can · **OBY** Obey · **OCE** Ocelot |
-| Automotive | **OSP** Osprey · **PIC** Piccia · **PRN** Principe · **PRO** Progen · **REY** Reynolds · **SCH** Schyster |
-| Automotive | **SIR** Sirius · **TAC** Taci · **TRU** Truffade · **UBM** Übermacht · **WES** Western · **WIL** Willard |
-| Banking | **FLC** Fleeca · **SIN** Sinfrontera · **SHF** ShoreFront · **LMB** Lombank · **MZB** Maze Bank |
-| Beverages | **ECL** eCola · **SPK** Sprunk · **PIS** Pisswasser · **LOG** Logger Beer · **PIN** Pindayho · **PAT** Patriot Beer |
-| Consumer | **RED** Redwood · **DRP** Driip · **GHD** Game Horde · **FTU** Ferruccio Tucci · **ICE** Icegem · **NOL** Nola |
-| Crypto | **VIC** ViceCoin · **LEO** Leonida Token |
-| Food | **BSH** Burger Shot · **CLK** Cluckin' Bell · **HTB** Hotbox · **TKB** Taco Bomb · **PWE** Peewees · **BNM** Bean Machine |
-| Food | **SIP** Sipster · **POL** Pollo Diablo |
-| Fuel | **GLO** Globe Oil · **XRO** Xero · **ARR** Arrow Gasoline · **RON** RON · **LTD** LTD · **TFS** 24/7 |
+| Automotive | **ALB** Albany · **ANN** Annis · **ASC** Ascot · **BCK** Buckingham · **BEN** Benefactor |
+| Automotive | **BFF** BF · **BLD** Blade · **BRT** Brute · **BRV** Bravado · **CLQ** Classique |
+| Automotive | **CNS** Canis · **COI** Coil · **DEC** Declasse · **DNK** Dinka · **DUN** Dundreary |
+| Automotive | **DZY** DZY · **EMP** Emperor · **FTH** Fathom · **GAL** Gallivanter · **GRN** Granforma |
+| Automotive | **GRO** Grotti · **HVY** HVY · **IMP** Imponte · **INV** Invetero · **KAR** Karin |
+| Automotive | **LCC** LCC · **MAI** Maibatsu · **MAM** Mammoth · **MER** Mer-Can · **NAG** Nagasaki |
+| Automotive | **OBY** Obey · **OCE** Ocelot · **OSP** Osprey · **PEG** Pegassi · **PFS** Pfister |
+| Automotive | **PIC** Piccia · **PRN** Principe · **PRO** Progen · **REY** Reynolds · **SCH** Schyster |
+| Automotive | **SHT** Shitzu · **SIR** Sirius · **TAC** Taci · **TRU** Truffade · **UBM** Übermacht |
+| Automotive | **VAP** Vapid · **WES** Western · **WIL** Willard |
+| Banking | **FLC** Fleeca · **LMB** Lombank · **MZB** Maze Bank · **SHF** ShoreFront · **SIN** Sinfrontera |
+| Beverages | **ECL** eCola · **LOG** Logger Beer · **PAT** Patriot Beer · **PIN** Pindayho · **PIS** Pisswasser |
+| Beverages | **SPK** Sprunk |
+| Consumer | **DRP** Driip · **FTU** Ferruccio Tucci · **GHD** Game Horde · **ICE** Icegem · **NOL** Nola |
+| Consumer | **RED** Redwood |
+| Crypto | **LEO** Leonida Token · **VIC** ViceCoin |
+| Food | **BNM** Bean Machine · **BSH** Burger Shot · **CLK** Cluckin' Bell · **HTB** Hotbox · **POL** Pollo Diablo |
+| Food | **PWE** Peewees · **SIP** Sipster · **TKB** Taco Bomb |
+| Fuel | **ARR** Arrow Gasoline · **GLO** Globe Oil · **LTD** LTD · **RON** RON · **TFS** 24/7 |
+| Fuel | **XRO** Xero |
 | Hospitality | **SHR** Sahara Mirage · **STR** Starlet Motel |
 | Insurance | **ESP** Esperanza |
 | Logistics | **CEL** Cellerica · **GP** GoPostal |
-| Media | **WZL** Weazel News · **MGM** Megamundo |
+| Media | **MGM** Megamundo · **WZL** Weazel News |
 | Retail | **ALC** Allied Crystal · **LCH** Le Chien |
-| Sector Index | **CVX** Convenience Retail · **JWX** Jewelry Retail · **FGX** Independent Fuel · **MRX** Marine Fuel · **RTX** Local Retail · **FDX** Dining |
-| Sector Index | **CLX** Fashion · **TCX** Electronics · **PNX** Pawn Shops · **AVX** Independent Motors |
-| Security | **GRP** Gruppe Sechs · **CRW** Crowex |
+| Sector Index | **AVX** Independent Motors · **CLX** Fashion · **CVX** Convenience Retail · **FDX** Dining · **FGX** Independent Fuel |
+| Sector Index | **JWX** Jewelry Retail · **MRX** Marine Fuel · **PNX** Pawn Shops · **RTX** Local Retail · **TCX** Electronics |
+| Security | **CRW** Crowex · **GRP** Gruppe Sechs |
 | Technology | **LFI** LifeInvader · **RNT** Ranter |
 | Transport | **RME** RydeMe · **SCO** Scooter Bros |
 
-## Updating and troubleshooting
+## Troubleshooting
 
-- **Upgrade** by closing the game and running the installer again. The installer backs up and disables the legacy script to prevent duplicate trading sessions.
+- **Balance looks sufficient but a trade fails?** Check that BuckMe is unlocked, the main account can cover the order and the story save is available. If transfers lock after a failed bank operation, check the balance before reloading.
 - **Loader conflict** means the runner already has a different `xinput1_4.dll`. The installer leaves it alone. Use a separate compatible runner folder. The same applies to other VISE versions.
 - **Phone stops responding?** Hold **F10** (also opens VODKA settings) to exit even from the trading controls. If the display fails to attach or refresh, the app closes after two seconds of script time. These safeguards require script ticks to be running.
 - **Missing after a VISE update?** Confirm that you have the official Windows 0.6.0 core. Check `vise.log` for LeonidaExchange plugin load errors. Newer builds require separate verification.
-- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.0.3 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
+- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.1.0 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
 - **Trading disabled?** Wait for Story Mode to finish loading. Missing or inconsistent save blocks block trading to protect the portfolio. VISE shares 16 blocks of 4 KiB across scripts. Keep a backup of your save.
 - **Remove the app** with the game closed by moving `plugins/LeonidaExchange.asi`, `LeonidaExchange/` and `scripts/leonida_exchange/` outside the runner. Leave shared VISE files in place.
 
