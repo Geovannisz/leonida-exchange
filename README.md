@@ -33,7 +33,7 @@ Requires a working **Windows x64** runner that loads the VISE 0.6.0 XInput proxy
 | [Whiskey](https://github.com/nerofrizzy/Whiskey) | whiskey.exe | Installer layout tested |
 | [LarpCity Neo](https://github.com/larpcity/larpcity-neo) | larp-neo.exe or larp.exe | Installer layout tested |
 | [VODKA RDNA](https://github.com/VGLALALA/vodka-rdna) | vodka-rdna.exe or vodka.exe | Installer layout tested |
-| [Jaxe](https://git.gtahub.st/MrEikka/jaxe) | jaxe.exe | Installer layout tested |
+| Jaxe | jaxe.exe | Installer layout tested |
 | [Larp AMD](https://github.com/iceboerg00/larp-amd) | larp-amd.exe or larp.exe | Installer layout tested |
 | [LarpCity](https://github.com/larpcity/larp) | larp.exe | Installer layout tested |
 
