@@ -3,11 +3,11 @@
 </p>
 <h1 align="center">Leonida Exchange</h1>
 <p align="center"><strong>Trade 106 fictional assets from your phone in GTA VI Story Mode.</strong></p>
-<p align="center"><a href="https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd"><strong>Download for Windows x64</strong></a> · <a href="CHANGELOG.md">What's new in 1.1.0</a> · <a href="#installation">Install</a> · <a href="#controls">Controls</a> · <a href="#asset-directory">Asset directory</a></p>
+<p align="center"><a href="https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd"><strong>Download for Windows x64</strong></a> · <a href="CHANGELOG.md">What's new in 1.1.1</a> · <a href="#installation">Install</a> · <a href="#controls">Controls</a> · <a href="#asset-directory">Asset directory</a></p>
 
 A report comes in from Oldby Island. RON has fallen and rival LTD has gained. Open the headline to check the chart, step back a few candles to see when the move started, then decide whether to trade. Prices keep moving with the phone closed.
 
-**1.1.0** connects every trade to BuckMe. Browse **16 sectors**, star companies, compare crypto with sector indexes and follow events from the news feed into the market. The app uses the game's language, calendar and story save.
+**1.1.1** connects every trade to BuckMe. Browse **16 sectors**, star companies, compare crypto with sector indexes and follow events from the news feed into the market. The app uses the game's language, calendar and story save.
 
 ![Leonida Exchange selected on the in-game phone](docs/screens/home.png)
 
@@ -42,13 +42,13 @@ Requires a working **Windows x64** runner that loads the VISE 0.6.0 XInput proxy
 
 Layout tests use stand-in x64 executables to check installation, repeat installation and file protection. They do not establish gameplay compatibility. Other recognized VISE runners may work. Linux, arbitrary game builds and every GPU/runner combination have not been validated.
 
-## Upgrading from 1.0.3
+## Upgrading from 1.0.3 or 1.1.0
 
 1. Close the game. Back up your story saves. If you already have `LeonidaExchange.history` beside the runner, include it in the backup.
 2. Run **Leonida-Setup.cmd** again and choose the **same runner**. It checks the latest stable release and verifies the ZIP's SHA-256. Leave your saves and settings in place. You do not need to sell positions or empty Wallet first.
 3. Load your existing story. Once BuckMe and the save are available, the mod returns uninvested Wallet cash automatically. Check the balance and open **Order** to review holdings. Save the game to keep the conversion.
 
-> **Keep the backup for rollback.** Version 1.1.0 reads LX1 through LX4 and writes LX4. Older releases cannot open the new mod data. Restoring an older version requires the matching pre-update save.
+> **Keep the backup for rollback.** Version 1.1.1 reads LX1 through LX4 and writes LX4. Version 1.1.0 cannot load saves containing grouped quick holdings. Restoring an older version requires the matching pre-update save.
 
 ## Your first trade
 
@@ -78,7 +78,7 @@ Move through history three candles at a time, up to one calendar month back. One
 
 ### Buy and sell with BuckMe
 
-At Live, confirm to focus the action bar. Choose **Buy**, set the amount with Up/Down ($5 to $50,000) and confirm. Each confirmation opens another lot. Switch to **Sell all** to close this symbol's unleveraged longs that have no stop or target. For a single lot or a protected position, use **Order**.
+At Live, confirm to focus the action bar. Choose **Buy**, set the amount with Up/Down ($5 to $50,000) and confirm. Each confirmation adds to one quick holding per ticker. Its average price is total invested divided by total units bought. Each purchase still has its own transaction record. Switch to **Sell all** to close this symbol's unleveraged longs that have no stop or target. Use **Order** to close a grouped holding or an individual order. Earlier lots remain separate.
 
 Buying takes money directly from BuckMe. Closing pays back the remaining position value. For example, closing a $100 lot worth $112.75 returns $112 immediately and carries 75 cents into the next payout. Automatic exits can wait for the bank to reconnect. The displayed total may include secondary funds that BuckMe cannot debit.
 
@@ -90,12 +90,14 @@ Buying takes money directly from BuckMe. Closing pays back the remaining positio
 
 - **Stop loss and take profit** use a percentage of margin. Zero disables either rule. A sudden move can cross the threshold in one quote.
 - **Liquidation** closes leveraged positions at a loss of 95% of margin or more. Death or arrest also liquidates 5× and 10× positions. Liquidation consumes the margin.
-- **Price alerts** trigger when a quote crosses the target. Cancel an alert in Order. The limit is 12 positions and 12 active alerts.
+- **Price alerts** trigger when a quote crosses the target. Cancel an alert in Order. You can hold one quick position per symbol alongside 12 separate orders and 12 active alerts.
 - **Order** shows unrealized and realized gains separately. Scroll past the ticket to manage positions and alerts.
 
 For example, a $500 margin at 2× gives $1,000 exposure. A 15% stop corresponds to a $75 loss on that margin, roughly a 7.5% move against the position. The actual exit uses the quote that triggers the rule.
 
 ## News · follow a story
+
+The clock beneath the story counter shows current game time. Each card keeps its own event timestamp.
 
 **News** shows the latest 24 headlines, including local incidents, rival moves, story reports, alerts and closed positions. Scroll to keep a story selected as new reports arrive. Events sharing a game minute are spaced one minute apart in causal order. Archived reports show when the app first detected them.
 
@@ -192,7 +194,7 @@ For a move to another PC, copy **both the story saves and `LeonidaExchange.histo
 - **Loader conflict** means the runner already has a different `xinput1_4.dll`. The installer leaves it alone. Use a separate compatible runner folder. The same applies to other VISE versions.
 - **Phone stops responding?** Hold **F10** (also opens VODKA settings) to exit even from the trading controls. If the display fails to attach or refresh, the app closes after two seconds of script time. These safeguards require script ticks to be running.
 - **Missing after a VISE update?** Confirm that you have the official Windows 0.6.0 core. Check `vise.log` for LeonidaExchange plugin load errors. Newer builds require separate verification.
-- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.1.0 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
+- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.1.1 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
 - **Trading disabled?** Wait for Story Mode to finish loading. Missing or inconsistent save blocks block trading to protect the portfolio. VISE shares 16 blocks of 4 KiB across scripts. Keep a backup of your save.
 - **Remove the app** with the game closed by moving `plugins/LeonidaExchange.asi`, `LeonidaExchange/` and `scripts/leonida_exchange/` outside the runner. Leave shared VISE files in place.
 

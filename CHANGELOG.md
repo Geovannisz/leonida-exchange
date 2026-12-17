@@ -1,3 +1,29 @@
+# Leonida Exchange 1.1.1
+
+[Changes since 1.1.0](https://github.com/Geovannisz/leonida-exchange/releases/tag/v1.1.0) · [Player guide](https://github.com/Geovannisz/leonida-exchange#readme)
+
+**Updating** — Back up your story saves and LeonidaExchange.history, close the game and run Leonida-Setup.cmd against the same runner. You can keep your existing positions. Keep the backup if you might return to 1.1.0.
+
+## Repeated purchases
+
+- Fixed the 13th quick buy being refused even with sufficient BuckMe funds. Chart purchases now accumulate in one holding per ticker, allowing a quick holding in each of the 106 assets alongside 12 separate orders and 12 alerts.
+- Buying at different prices adds the fractional units acquired at each price. The average entry is total cost divided by total units. The save retains fractional price precision and the original opening time. Corrected rounding at whole-cent boundaries.
+- Every purchase still debits BuckMe and records a separate transaction in the rolling ledger. A failed payment or save restores the previous holding. The quick bar stays active between purchases.
+- Existing lots and orders stay separate. A grouped position can be closed from Order. Sell all still closes all eligible unleveraged longs for the selected ticker, including earlier lots without a stop or target. Shorts, leveraged positions and protected orders remain separate.
+
+## Smoother trading
+
+- Removed a redundant search for the bank display on each trade. The plugin updates the combined BuckMe display after transaction verification and checkpointing. It reuses a cached field only after checking its location, object type and balances, with a fresh lookup when needed.
+- Cached compressed history for completed candles. The open candle is still encoded on every save. The writer checks the time slot and frozen bars before reuse, including after a rollover, rewind or reload. Account checks, save checksums and rollback remain active.
+
+## News and compatibility
+
+- Added a 24-hour game clock below the News counter, visible even with an empty feed. Headlines retain their individual timestamps.
+- Extended the LX4 portfolio records for grouped holdings and increased the portfolio text allowance within the same 64 KiB save budget. Reads previous LX1–LX4 saves. **1.1.0 cannot read a save with grouped quick holdings.** Restore a matching backup to downgrade.
+- Updated the Windows plugin, scripts, installer and guide. VISE 0.6.0 and game profile 1.0.2.1 remain unchanged. Documented conditional support for Larp More Better, VIctory-Bogdy and GIMZZY based on simulated installer layouts. Gameplay on these ports remains unverified.
+
+---
+
 # Leonida Exchange 1.1.0
 
 Changes since [1.0.3](https://github.com/Geovannisz/leonida-exchange/releases/tag/v1.0.3) · [Player guide](https://github.com/Geovannisz/leonida-exchange#readme)
