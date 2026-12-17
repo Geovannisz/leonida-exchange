@@ -4,6 +4,7 @@
 <h1 align="center">Leonida Exchange</h1>
 <p align="center"><strong>Trade 106 fictional assets from your in-game phone in Story Mode.</strong></p>
 <p align="center"><a href="https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd"><strong>Download for Windows x64</strong></a> · <a href="CHANGELOG.md">What's new in 1.1.1</a> · <a href="#installation">Install</a> · <a href="#controls">Controls</a> · <a href="#asset-directory">Asset directory</a></p>
+<p align="center"><a href="https://buymeacoffee.com/geovanni"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" width="166"></a></p>
 
 A report comes in from Oldby Island. RON has fallen and rival LTD has gained. Open the headline to check the chart, step back a few candles to see when the move started, then decide whether to trade. Prices keep moving with the phone closed.
 
@@ -197,6 +198,12 @@ For a move to another PC, copy **both the story saves and `LeonidaExchange.histo
 - **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.1.1 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
 - **Trading disabled?** Wait for Story Mode to finish loading. Missing or inconsistent save blocks block trading to protect the portfolio. VISE shares 16 blocks of 4 KiB across scripts. Keep a backup of your save.
 - **Remove the app** with the game closed by moving `plugins/LeonidaExchange.asi`, `LeonidaExchange/` and `scripts/leonida_exchange/` outside the runner. Leave shared VISE files in place.
+
+## Support the project
+
+Leonida Exchange is free to play. If you enjoy the mod, you can help me spend more time testing updates, fixing bugs and building new features. Thank you for supporting the project!
+
+<a href="https://buymeacoffee.com/geovanni"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" width="166"></a>
 
 ## Credits
 
