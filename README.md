@@ -2,7 +2,7 @@
   <img src="scripts/leonida_exchange/icon.png" width="112" alt="Leonida Exchange sunset chart icon">
 </p>
 <h1 align="center">Leonida Exchange</h1>
-<p align="center"><strong>Trade 106 fictional assets from your phone in GTA VI Story Mode.</strong></p>
+<p align="center"><strong>Trade 106 fictional assets from your in-game phone in Story Mode.</strong></p>
 <p align="center"><a href="https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd"><strong>Download for Windows x64</strong></a> · <a href="CHANGELOG.md">What's new in 1.1.1</a> · <a href="#installation">Install</a> · <a href="#controls">Controls</a> · <a href="#asset-directory">Asset directory</a></p>
 
 A report comes in from Oldby Island. RON has fallen and rival LTD has gained. Open the headline to check the chart, step back a few candles to see when the move started, then decide whether to trade. Prices keep moving with the phone closed.
