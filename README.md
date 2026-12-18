@@ -38,7 +38,7 @@ Requires a working **Windows x64** runner that loads the VISE 0.8.0 XInput proxy
 | [Larp AMD](https://github.com/iceboerg00/larp-amd) | larp-amd.exe or larp.exe | Installer layout tested |
 | [LarpCity](https://github.com/larpcity/larp) | larp.exe | Installer layout tested |
 | [Larp More Better](https://github.com/larp-more-better/larp-more-better) | bin/larp.exe or bin/larp-znver5.exe | Both names tested separately in simulated layouts |
-| VIctory-Bogdy | Select the actual runner, never the launcher | Conditional. Tested victory.exe and victory-bogdy.exe as example names only |
+| VIctory-Bogdy | `victory-amd.exe` (select the runner, not the launcher) | Tested in Story Mode on v2.6.0 (AMD) |
 | GIMZZY (Gimmzy) | Select the actual runner in bin | Conditional. Tested larp.exe, gimzzy.exe and gimmzy.exe as example names only |
 
 **These three ports still need in-game verification.** If a folder contains multiple runners, use Browse and select the exact executable your launcher starts. The installer checks the filename and x64 architecture. The runner must also load the local `xinput1_4.dll` and support the matching VISE profile, phone rendering, BuckMe and save callbacks. Keep conflicting loaders in separate runner folders.
