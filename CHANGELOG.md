@@ -1,3 +1,28 @@
+# Leonida Exchange 1.2.2 · Controller recovery
+
+Thanks to [@FranciscoGP92](https://github.com/FranciscoGP92) for reporting a Bluetooth DualSense that stopped responding inside Leonida Exchange on VODKA via Americas Launcher and for following up with details in [issue #4](https://github.com/Geovannisz/leonida-exchange/issues/4).
+
+### What changed
+
+- Moving the mouse or pressing an unrelated Windows key no longer replaces controller prompts while a controller is connected. Using a phone keyboard shortcut still switches prompts.
+- A new optional input path reads ten menu actions directly from the game. It waits for all buttons to be released before accepting input and treats overlapping signals for the same button as one press.
+- The app logs the controller type and input backend on opening and records when recovery activates. No edits to bindings.ini are required.
+
+### Controller recovery
+
+If the game responds to your controller but Leonida Exchange only responds to the keyboard, open the app and hold **L1 + R1** (Xbox **LB + RB**) together for about a second. Release both buttons and let the other buttons go before navigating. Try the D-pad first, then open a chart and return. No trade is needed to test this.
+
+- The fallback reads the game's menu actions when VISE misses the shoulder buttons. It needs both tab actions to be available in the game. If your usual controls work, keep using them.
+- On PlayStation, use Cross to confirm, Circle to go back, Square for the secondary action and Triangle for the company report on Chart. The right stick is unavailable in this mode. Generic button labels can appear if the controller model is unknown.
+- A phone navigation key on the keyboard or closing the app returns you to normal input. Hold the shoulders again to reactivate recovery.
+- If the shortcut does nothing, check `vise.log` for `[LX] opened from native phone tile` and `[LX] game menu controls enabled by shoulder chord`. Include the runner version, USB or Bluetooth connection and those lines in a report. Remove personal paths first.
+
+### Compatibility and testing
+
+Keep VISE 0.8.0. Close the game and back up your story saves and LeonidaExchange.history before updating. The Windows ZIP includes the runtime. The Vice Mods VI plugin requires it separately. The LX5 save format and trading rules are unchanged.
+
+Tested with simulated inputs, including overlapping confirmation signals and keyboard handoff. The original Bluetooth setup still needs player confirmation. Feedback on [issue #4](https://github.com/Geovannisz/leonida-exchange/issues/4) is welcome.
+
 # Leonida Exchange 1.2.1 · Phone and trading performance
 
 A small performance update for Living Economy. Thanks to the players who reported pauses when opening the app and trading.
