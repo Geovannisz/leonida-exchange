@@ -1,3 +1,13 @@
+# Leonida Exchange 1.2.1 · Phone and trading performance
+
+A small performance update for Living Economy. Thanks to the players who reported pauses when opening the app and trading.
+
+- Opening Leonida Exchange now reads the live BuckMe balance without requesting a full HUD resync.
+- Buying, selling, automatic settlements and refunds no longer request a second display refresh after VISE processes a payment. This removes a redundant script-memory search on the game thread.
+- Trades still check the live balance, verify settlement and commit the portfolio before reporting success. A failed save still triggers rollback. The LX5 save format, prices and trading rules are unchanged.
+
+**Updating from 1.2.0** — Close the game, back up your story saves and LeonidaExchange.history, then run Install.cmd from the extracted Windows ZIP. Keep VISE 0.8.0. If you use an older runtime, follow the [upgrade guide](https://github.com/Geovannisz/leonida-exchange#installation) and use a clean runner folder.
+
 # Leonida Exchange 1.2.0 · Living Economy
 
 [Previous release 1.1.1](https://github.com/Geovannisz/leonida-exchange/releases/tag/v1.1.1) · [Player guide](README.md)
