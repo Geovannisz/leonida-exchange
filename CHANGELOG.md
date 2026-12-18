@@ -1,3 +1,34 @@
+# Leonida Exchange 1.2.0 · Living Economy
+
+[Previous release 1.1.1](https://github.com/Geovannisz/leonida-exchange/releases/tag/v1.1.1) · [Player guide](README.md)
+
+**Living Economy** brings the market out of the phone. Lose a fuel shipment and the distributor can run short, a rival can pick up customers and freight costs can rise. Open the company report to see who supplies whom and follow the recovery in News.
+
+### Before you update
+
+Use **VISE 0.8.0 for Windows x64**. The full ZIP includes it. Close the game and back up your story saves and `LeonidaExchange.history`. If your runner uses an older VISE or another loader, use a clean runner folder and copy your history alongside the new runner. The installer protects existing loaders. LX5 imports older accounts through LX4. Older versions cannot read LX5, so keep both backups together.
+
+### A market that remembers
+
+- Inventory, capacity, supplier exposure and regional disruptions persist across saves. Shortages can spread downstream and ease over time. Economic conditions change how individual stocks react.
+- 72 reciprocal rival pairs can share displaced demand after 3–5 in-game minutes. Repeated sabotage has diminishing returns. A delivery van and a fuel shipment carry different risks.
+- Open a report from Chart with **F, Y or Triangle**. Follow suppliers, competitors and operational changes across 240 event combinations. Reports keep these details off the trading controls.
+
+### What moves prices
+
+- Spending at identifiable checkouts can help businesses. Jewelry robberies take priority over generic shop reports. Suspected vehicle or cargo theft needs a recent interaction plus a cash gain or an increase in wanted level. These are inferred signals.
+- Vehicle coverage grows from 208 to 244 models, including 45 service and freight classifications. Unidentified tankers affect the sector. Proximity to a station no longer decides ownership.
+- Fires, sustained pursuits, severe weather and incidents near mapped facilities can affect local businesses. Four story signals establish a baseline on first load to avoid replaying earlier events.
+- Optional HUD tips cover price alerts, automatic exits and selected news. Toggle them with F or Y in News. The game can defer tips while the phone is unavailable.
+
+### Trading and controls
+
+- Trade **LDX**, a weighted index tracking six companies. Its report shows each constituent's weight and return. The market now has 107 symbols across 16 sectors.
+- Sell eligible holdings directly from Chart in 10% steps. Sales start at 100%. Large trades add volume and briefly change volatility without guaranteeing a price direction.
+- A 1024 × 2048 phone canvas sharpens text and curves. Six logos use game textures when available. Compatible PlayStation controllers get matching prompts. Opening a report while driving blocks the exit action, and Back returns to the phone menu.
+- All 14 languages include the new controls and reports. Vehicle checks now span multiple frames, closed-phone input work is reduced and unchanged chart data can be reused during trades.
+- The standalone plugin uses official VISE interfaces for phone rendering and BuckMe. Install the scripts and plugin together.
+
 # Leonida Exchange 1.1.1
 
 [Changes since 1.1.0](https://github.com/Geovannisz/leonida-exchange/releases/tag/v1.1.0) · [Player guide](https://github.com/Geovannisz/leonida-exchange#readme)
