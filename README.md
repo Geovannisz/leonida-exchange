@@ -3,7 +3,7 @@
 </p>
 <h1 align="center">Leonida Exchange</h1>
 <p align="center"><strong>Trade 107 fictional assets from your in-game phone in Story Mode.</strong></p>
-<p align="center">1.2.3 · Market Signals · VISE 0.9.0</p>
+<p align="center">1.2.4 · Market Signals · VISE 0.9.0</p>
 <p align="center"><a href="https://buymeacoffee.com/geovanni"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" width="166"></a></p>
 
 A fuel delivery goes missing. Dealers draw down reserves, freight gets more expensive and a competitor may pick up new business. Follow that story from the first local report to the next shipment, with your phone open or closed.
@@ -14,7 +14,9 @@ A fuel delivery goes missing. Dealers draw down reserves, freight gets more expe
 
 ## Installation
 
-[Download the Windows ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.2.3/Leonida-Exchange-1.2.3-win64.zip) · [Setup](https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd) · [Changelog](CHANGELOG.md)
+[Download the Windows ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.2.4/Leonida-Exchange-1.2.4-win64.zip) · [Setup](https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd) · [Changelog](CHANGELOG.md)
+
+This installer update keeps the 1.2.3 game plugin. Use **Scan folder** to search a local library, including nested folders. Automatic search is time-limited. Use **Browse** to select a runner directly. Verified 0.8.0 vise-mnk and vise-vfs plugins are upgraded only when already installed. If another plugin blocks migration, choose a separate runner.
 
 Use **VISE 0.9.0 for Windows x64**. The full ZIP includes it. Close the game and back up your story saves and `LeonidaExchange.history`. The installer can upgrade a verified standalone Leonida 0.8.0 runtime in place. For other older VISE installations or another loader, use a clean runner folder and copy your history alongside the new runner. The installer protects existing loaders. LX5 imports older accounts through LX4. Older versions cannot read LX5, so keep both backups together.
 

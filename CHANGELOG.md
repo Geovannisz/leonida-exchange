@@ -1,3 +1,13 @@
+# Leonida Exchange 1.2.4 · Windows installer
+
+- Choose from 14 languages, with Windows language detection.
+- Search local libraries with custom folder names. Scan a specific folder for a deeper search.
+- Show the VISE version and location before installation. Retry with a different runner after a conflict.
+- Upgrade verified VISE 0.8.0 mouse/keyboard and virtual filesystem plugins when already present.
+- Verify backups before updating. Report the exact files if recovery fails.
+
+The game plugin and scripts are unchanged from 1.2.3. The in-game log still reports 1.2.3.
+
 # Leonida Exchange 1.2.3 · Market Signals
 
 A fuel truck goes down. A distributor loses capacity. A rival starts picking up customers. **Market Signals** lets you follow that sequence from the first notification to the exact candle where each story broke. A rival can gain business while its stock still falls in a weak market. The marker tells you what happened, and the candle tells you how the price moved.
