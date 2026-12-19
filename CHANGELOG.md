@@ -1,3 +1,42 @@
+# Leonida Exchange 1.2.3 · Market Signals
+
+A fuel truck goes down. A distributor loses capacity. A rival starts picking up customers. **Market Signals** lets you follow that sequence from the first notification to the exact candle where each story broke. A rival can gain business while its stock still falls in a weak market. The marker tells you what happened, and the candle tells you how the price moved.
+
+### Follow a story through the chart
+
+- Select a company headline in **News** to open its chart. If the story is outside the current window, the app brings the relevant interval into view. Return to live prices or go back to the story you selected.
+- Green and red arrows indicate positive and negative events. Blue marks neutral reports, amber flags conflicting signals, and a white outline identifies the selected story. A short underline means several reports share the candle.
+- Markers follow the hourly, daily and weekly views. They use the latest 24 retained headlines, so older price history can extend beyond the news coverage. Archived stories do not create new signals.
+- Simultaneous reports now keep the same game minute. A late-night incident and its immediate price reaction no longer drift across midnight just to keep the feed in order.
+
+### Decide how much news reaches you
+
+In **News**, press **F**, **Y** or **Triangle** to cycle through four settings for the current story save.
+
+- **Essential** is the default for new saves. It prioritizes price triggers, liquidations, protective orders, tracked assets and significant events. Direct losses caused by your actions can now surface below the old 10.5% threshold.
+- **Expanded** adds broader market, economy and supply-chain updates with a separate cooldown for lower-priority stories.
+- **All** queues individual headlines, including smaller incidents and manual sales. The queue holds up to 24 reports and spaces deliveries at least 5.5 seconds apart.
+- **Off** clears pending notices. Trading, order processing and the in-app news feed continue.
+
+Close the phone to receive cards during normal play. Missions, cutscenes and phone restrictions can delay delivery. News already displayed in the app drops out of the HUD queue. Unseen stories stay eligible, and price and position alerts retain their own priority. A later event involving the same company can still reach you.
+
+### Know who is affected
+
+- Native GameUI cards replace the icon-only banner. The message itself identifies the company, sector or whole market, including a signed move when reported. Linked stories name both sides when known. If the game refuses a card, the app retries with a text toast.
+- Reworked 98 symbols with more legible silhouettes, sector pictograms and consistent spacing. Circular company portraits use a colored rim to distinguish the direction of the report. Native artwork remains available where supported.
+- Context and percentages follow all 14 supported languages. Thanks to [FranciscoGP92](https://github.com/Geovannisz/leonida-exchange/issues/4) for following up on controller behavior and missing notifications.
+
+### Phone, controllers and installation
+
+- Rebuilt the standalone plugin for **VISE 0.9.0**. The app rechecks the home grid when it moves in memory, restores the link to its tile and recognizes Shift when the tile has focus.
+- Controller recovery combines input signals, guards against accidental shoulder-button presses and waits for release before accepting a command.
+- Setup checks launcher settings, versioned folders and registered installs. It highlights the selected Bogdy version and filters candidates by executable name, architecture and runner signatures. Manual selection remains available.
+- The Windows installer includes a native loading adapter for the tested VODKA 0.8.0 executable only. It loads the verified VISE proxy when Windows supplies XInput instead. Leave native mods enabled on that build.
+
+### Updating from 1.2.2
+
+Close the game and back up your story saves and `LeonidaExchange.history` together. Run **Leonida-Setup.cmd** or extract the full Windows ZIP and run **Install.cmd**. The installer can upgrade a verified standalone VISE 0.8.0 installation. For a shared or customized runtime, use a separate runner folder with the official Windows VISE 0.9.0 files. Existing notification preferences are preserved. The account format remains LX5.
+
 # Leonida Exchange 1.2.2 · Controller recovery
 
 Thanks to [@FranciscoGP92](https://github.com/FranciscoGP92) for reporting a Bluetooth DualSense that stopped responding inside Leonida Exchange on VODKA via Americas Launcher and for following up with details in [issue #4](https://github.com/Geovannisz/leonida-exchange/issues/4).

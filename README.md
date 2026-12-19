@@ -3,34 +3,36 @@
 </p>
 <h1 align="center">Leonida Exchange</h1>
 <p align="center"><strong>Trade 107 fictional assets from your in-game phone in Story Mode.</strong></p>
-<p align="center">1.2.2 · VISE 0.8.0 · Living Economy</p>
+<p align="center">1.2.3 · Market Signals · VISE 0.9.0</p>
 <p align="center"><a href="https://buymeacoffee.com/geovanni"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" width="166"></a></p>
 
 A fuel delivery goes missing. Dealers draw down reserves, freight gets more expensive and a competitor may pick up new business. Follow that story from the first local report to the next shipment, with your phone open or closed.
 
-**1.2.2 · Living Economy** offers 107 tradable symbols across 16 sectors in the same four tabs. Trades settle through BuckMe. The app follows your language, calendar and story save. See [how a shortage spreads](#follow-a-supply-chain) and [which reports can reach your HUD](#alerts-while-playing).
+**1.2.3 · Living Economy** offers 107 tradable symbols across 16 sectors in the same four tabs. Trades settle through BuckMe. The app follows your language, calendar and story save. See [how a shortage spreads](#follow-a-supply-chain) and [which reports can reach your HUD](#alerts-while-playing).
 
 ![Leonida Exchange selected on the in-game phone](docs/screens/home.png)
 
 ## Installation
 
-[Download the Windows ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.2.2/Leonida-Exchange-1.2.2-win64.zip) · [Setup](https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd) · [Changelog](CHANGELOG.md)
+[Download the Windows ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.2.3/Leonida-Exchange-1.2.3-win64.zip) · [Setup](https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd) · [Changelog](CHANGELOG.md)
 
-Use **VISE 0.8.0 for Windows x64**. The full ZIP includes it. Close the game and back up your story saves and `LeonidaExchange.history`. If your runner uses an older VISE or another loader, use a clean runner folder and copy your history alongside the new runner. The installer protects existing loaders. LX5 imports older accounts through LX4. Older versions cannot read LX5, so keep both backups together.
+Use **VISE 0.9.0 for Windows x64**. The full ZIP includes it. Close the game and back up your story saves and `LeonidaExchange.history`. The installer can upgrade a verified standalone Leonida 0.8.0 runtime in place. For other older VISE installations or another loader, use a clean runner folder and copy your history alongside the new runner. The installer protects existing loaders. LX5 imports older accounts through LX4. Older versions cannot read LX5, so keep both backups together.
 
-1. Use a separate runner folder with a clean loader slot or an official Windows VISE 0.8.0 installation. Back up story saves and LeonidaExchange.history first.
-2. Close the game. Extract the entire ZIP and run Install.cmd. Select the separate runner executable.
-3. Check vise.log for [LX] 1.2.2 loaded (VISE 0.8.0), open the phone and check the chart, input prompts and BuckMe. Keep the old runner as a backup.
+1. Use a separate runner folder with a clean loader slot or an official Windows VISE 0.9.0 installation. Back up story saves and LeonidaExchange.history first.
+2. Close the game. Extract the entire ZIP and run Install.cmd. Choose your runner from the detected paths. **Bogdy (selected)** follows the version chosen in the Bogdy launcher. **Installed** means Leonida Exchange was found there. If several versions appear, check the folder before confirming. Use **Browse** if a custom build is missing. Discovery checks local installation folders, launcher settings and Windows installation records. It reads x64 executable headers and runtime markers without launching any candidates.
+3. Check vise.log for [LX] 1.2.3 loaded (VISE 0.9.0), open the phone and check the chart, input prompts and BuckMe. Keep the old runner as a backup.
 
 The installer runs offline using Windows PowerShell 5.1. It checks the runner architecture, required Windows graphics libraries and packaged runtime hashes. It installs the VISE loader, game profiles, official core, Luau plugin and standalone Leonida Exchange plugin. No separate Python, compiler or VISE download is required. Existing settings stay in place. Changed files are backed up under `Leonida-backups` in the runner directory.
 
+**VODKA 0.8.0** — On the tested build (7fc1ea06e380), Windows can load system XInput before the VISE proxy. The Windows installer recognizes this executable by SHA-256 and installs `mods/LeonidaViseVodka.dll`. Leave Native mods enabled. If the launcher reports a VISE manifest conflict, repair the managed installation with its matching official bundle before playing. Remove the adapter separately when uninstalling through a launcher that does not track it.
+
 ### Compatibility
 
-Requires a working **Windows x64** runner that loads the VISE 0.8.0 XInput proxy and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
+Requires a working **Windows x64** runner that loads the VISE 0.9.0 XInput proxy and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
 
 | Runner family | Select | Evidence |
 | --- | --- | --- |
-| [VODKA](https://github.com/skuza-oss/vodka) | vodka.exe | Prior gameplay and BuckMe checks on the development setup |
+| [VODKA](https://github.com/skuza-oss/vodka) | vodka.exe | 0.8.0 tested with the bundled native adapter |
 | [Whiskey](https://github.com/nerofrizzy/Whiskey) | whiskey.exe | Installer layout tested |
 | [LarpCity Neo](https://github.com/larpcity/larpcity-neo) | larp-neo.exe or larp.exe | Installer layout tested |
 | [VODKA RDNA](https://github.com/VGLALALA/vodka-rdna) | vodka-rdna.exe or vodka.exe | Tested in Story Mode |
@@ -38,7 +40,7 @@ Requires a working **Windows x64** runner that loads the VISE 0.8.0 XInput proxy
 | [Larp AMD](https://github.com/iceboerg00/larp-amd) | larp-amd.exe or larp.exe | Installer layout tested |
 | [LarpCity](https://github.com/larpcity/larp) | larp.exe | Installer layout tested |
 | [Larp More Better](https://github.com/larp-more-better/larp-more-better) | bin/larp.exe or bin/larp-znver5.exe | Both names tested separately in simulated layouts |
-| [VIctory Bogdy](https://victorybogdy.com/en/releases) | `victory-amd.exe` (select the runner, not the launcher) | Tested in Story Mode on v2.6.0 (AMD) |
+| [VIctory Bogdy](https://victorybogdy.com/en/releases) | `victory-amd.exe` (select the runner, not the launcher) | Tested in Story Mode on v2.6.0 and v2.7.0 (AMD) |
 | [GIMZZY Larp](https://git.gtahub.st/gimzzy/GimzzyLarp) | Select the actual runner in bin | Conditional. Tested larp.exe, gimzzy.exe and gimmzy.exe as example names only |
 
 **Installer layout tests alone do not confirm in-game compatibility.** If a folder contains multiple runners, use Browse and select the exact executable your launcher starts. The installer checks the filename and x64 architecture. The runner must also load the local `xinput1_4.dll` and support the matching VISE profile, phone rendering, BuckMe and save callbacks. Keep conflicting loaders in separate runner folders.
@@ -49,7 +51,7 @@ Layout tests use stand-in x64 executables to check installation, repeat installa
 
 LX5 preserves the existing history file and upgrades LX1–LX4 accounts on the next successful checkpoint. Earlier releases cannot read LX5. Restore matching story and history backups before rolling back.
 
-The ASI checks the exact 0.8.0 Windows core before accessing its phone prompt structures. RGBA uploads, combined BuckMe reads and bank transactions use the official interfaces. The app tracks phone screen occupancy and releases its token on exit. Other VISE versions require their own build.
+The ASI checks the exact 0.9.0 Windows core before accessing its phone prompt structures. RGBA uploads, combined BuckMe reads and bank transactions use the official interfaces. The app tracks phone screen occupancy and releases its token on exit. Other VISE versions require their own build.
 
 ## Your first trade
 
@@ -100,7 +102,7 @@ For example, a $500 margin at 2× gives $1,000 exposure. A 15% stop corresponds 
 
 The clock beneath the story counter shows current game time. Each card keeps its own event timestamp.
 
-**News** shows the latest 24 headlines, including local incidents, rival moves, story reports, alerts and closed positions. Scroll to keep a story selected as new reports arrive. Events sharing a game minute are spaced one minute apart in causal order. Older archived reports remain readable. Existing story flags are recorded silently when the save opens.
+**News** shows the latest 24 headlines, including local incidents, rival moves, story reports, alerts and closed positions. Scroll to keep a story selected as new reports arrive. Simultaneous events keep their actual game minute and appear newest first. Older archived reports remain readable. Existing story flags are recorded silently when the save opens.
 
 | Selected report | Where Select takes you |
 | --- | --- |
@@ -112,6 +114,13 @@ The clock beneath the story counter shows current game time. Each card keeps its
 ![News showing a crypto sector report and its Market destination](docs/screens/news.png)
 
 Back retraces a selection. Open a sector story, choose a company and press Back twice to return to the original report. Changing tabs manually starts a new route.
+
+### Follow a story through the chart
+
+- Select a company headline in **News** to open its chart. If the story is outside the current window, the app brings the relevant interval into view. Return to live prices or go back to the story you selected.
+- Green and red arrows indicate positive and negative events. Blue marks neutral reports, amber flags conflicting signals, and a white outline identifies the selected story. A short underline means several reports share the candle.
+- Markers follow the hourly, daily and weekly views. They use the latest 24 retained headlines, so older price history can extend beyond the news coverage. Archived stories do not create new signals.
+- Simultaneous reports now keep the same game minute. A late-night incident and its immediate price reaction no longer drift across midnight just to keep the feed in order.
 
 ## What moves prices?
 
@@ -145,24 +154,43 @@ The supplier links include GLO → GP, XRO → CEL, GP → TFS, CEL → LTD, LTD
 
 ### Alerts while playing
 
-Press **F** or **Y** in **News** to toggle game HUD notices for this save. Liquidations take priority over stops and targets, then price alerts and selected major events, including reports on holdings and favorites. Related alerts are grouped. The queue holds up to twelve notices, waits at least eight seconds between successful displays and drops stale items. Mission, cutscene and phone availability checks can defer delivery.
+In **News**, press **F** on the keyboard, **Y** on Xbox or **Triangle** on PlayStation to cycle through four settings. The displayed label is the current setting for this story save.
 
-These are native GameUI HUD tips. They do not create phone messages or open a chart when clicked. The News tab keeps the underlying reports even with HUD alerts off. Reloading a save drops transient tips.
+- **Essential** (default) covers liquidations, stops, targets, price alerts, tracked assets and significant reports. Player-caused losses can now appear even below the previous 10.5% threshold.
+- **Expanded** adds general market bulletins, shifts in the economy and supply chain updates. Extra tips are spaced at least 30 seconds apart.
+- **All** queues each new headline separately, including ordinary incidents and manual sales. Up to 24 tips wait for up to three minutes, spaced at least 5.5 seconds apart.
+- **Off** clears pending tips. The market, orders and News keep working.
+
+In Essential and Expanded, the queue groups similar reports and holds up to twelve. Tips are spaced at least eight seconds apart. Financial alerts take priority. Missions, cutscenes and phone restrictions can delay tips until they expire.
+
+The first line identifies the company, sector or market even if the HUD hides the sender. A linked report can show the source and beneficiary together. The phone removes a news item from the delivery queue only after displaying it on a visible News page. Scrolling through six stories will not silence a seventh that you have not seen. Price triggers and protective orders remain independent.
+
+After changing the alert level, close the phone completely. An enabled level requests a confirmation card once the HUD is available. Financial alerts take priority. These are native GameUI cards with the company name and a circular badge when available with a toast fallback on refusal. The [LX] HUD entries in vise.log distinguish blocked, refused and accepted requests. Acceptance does not confirm visibility. They do not create phone messages or open a chart when clicked. The News tab keeps the underlying reports even with HUD alerts off. Reloading a save drops transient tips.
 
 ## Controls
 
 ### Controller recovery
 
-If the game responds to your controller but Leonida Exchange only responds to the keyboard, open the app and hold **L1 + R1** (Xbox **LB + RB**) together for about a second. Release both buttons and let the other buttons go before navigating. Try the D-pad first, then open a chart and return. No trade is needed to test this.
+**Bluetooth DualSense on VODKA** — If L1 + R1 only changes tabs, close the game completely. Check that SDL3 is installed for the runner. In the launcher's VODKA environment settings, add these two entries for this runner only, saving any previous values first.
+
+```ini
+LARP_DUALSENSE=auto
+LARP_DS_SDL=1
+```
+
+Restart with the controller connected. Try the D-pad, Cross, Triangle on Chart and Circle before using the recovery shortcut. Close and reopen the app to check again. Restore the previous launch settings if input doubles. [Issue #4](https://github.com/Geovannisz/leonida-exchange/issues/4) reports success with environment settings on one Bluetooth setup. No bindings.ini edits required.
+
+
+If the game responds to your controller but Leonida Exchange only responds to the keyboard, open the app, release all buttons, then hold **L1 + R1** (Xbox **LB + RB**) together for at least one second without pressing other buttons. Release both buttons and let the other buttons go before navigating. Try the D-pad first, then open a chart and return. No trade is needed to test this.
 
 - The fallback reads the game's menu actions when VISE misses the shoulder buttons. It needs both tab actions to be available in the game. If your usual controls work, keep using them.
-- On PlayStation, use Cross to confirm, Circle to go back, Square for the secondary action and Triangle for the company report on Chart. The right stick is unavailable in this mode. Generic button labels can appear if the controller model is unknown.
+- On PlayStation, use Cross to confirm, Circle to go back, Square for the secondary action and Triangle for the company report on Chart. The right stick works only if VISE receives its axis directly. Generic button labels can appear if the controller model is unknown.
 - A phone navigation key on the keyboard or closing the app returns you to normal input. Hold the shoulders again to reactivate recovery.
 - If the shortcut does nothing, check `vise.log` for `[LX] opened from native phone tile` and `[LX] game menu controls enabled by shoulder chord`. Include the runner version, USB or Bluetooth connection and those lines in a report. Remove personal paths first.
 
 ### Default controls
 
-In News, **F / Y** toggles HUD alerts. The label beside the key shows the current setting.
+In News, **F / Y / Triangle** cycles through HUD alert levels. The label beside the key shows the current setting.
 
 | Action | Keyboard | Xbox |
 | --- | --- | --- |
@@ -229,8 +257,8 @@ For a move to another PC, copy **both the story saves and `LeonidaExchange.histo
 - **Balance looks sufficient but a trade fails?** Check that BuckMe is unlocked, the main account can cover the order and the story save is available. If transfers lock after a failed bank operation, check the balance before reloading.
 - **Loader conflict** means the runner already has a different `xinput1_4.dll`. The installer leaves it alone. Use a separate compatible runner folder. The same applies to other VISE versions.
 - **Phone stops responding?** Hold **F10** (also opens VODKA settings) to exit even from the trading controls. If the display fails to attach or refresh, the app closes after two seconds of script time. These safeguards require script ticks to be running.
-- **Missing after a VISE update?** Confirm that you have the official Windows 0.8.0 core. Check `vise.log` for LeonidaExchange plugin load errors. Newer builds require separate verification.
-- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.2.2 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
+- **Missing after a VISE update?** Confirm that you have the official Windows 0.9.0 core. Check `vise.log` for LeonidaExchange plugin load errors. Newer builds require separate verification.
+- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.2.3 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
 - **Trading disabled?** Wait for Story Mode to finish loading. Missing or inconsistent save blocks block trading to protect the portfolio. VISE shares 16 blocks of 4 KiB across scripts. Keep a backup of your save.
 - **Remove the app** with the game closed by moving `plugins/LeonidaExchange.asi`, `LeonidaExchange/` and `scripts/leonida_exchange/` outside the runner. Leave shared VISE files in place.
 
@@ -242,7 +270,7 @@ Leonida Exchange is free to play. If you enjoy the mod, you can help me spend mo
 
 ## Credits
 
-Built on [VISE 0.8.0](https://github.com/letilav0/VISE/releases/tag/v0.8.0) with phone, rendering and banking support inside a separate plugin. Location data comes from [LeonidaPedia](https://www.leonidapedia.wiki/map/). New icons are original interpretations. Earlier brand references are catalogued in [badges.csv](i18n/badges.csv). Third-party notices are included in the ZIP. This is an independent story mode mod.
+Built on [VISE 0.9.0](https://github.com/letilav0/VISE/releases/tag/v0.9.0) with phone, rendering and banking support inside a separate plugin. Location data comes from [LeonidaPedia](https://www.leonidapedia.wiki/map/). New icons are original interpretations. Earlier brand references are catalogued in [badges.csv](i18n/badges.csv). Third-party notices are included in the ZIP. This is an independent story mode mod.
 
 ## License
 
