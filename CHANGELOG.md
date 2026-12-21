@@ -1,3 +1,17 @@
+# Leonida Exchange 1.2.5 - VISE 0.9.5
+
+- Rebuilt the Windows plugin and VODKA adapter for the official VISE 0.9.5 Windows x64 bundle.
+- Settle purchases and sales on the same BuckMe stack without the queued credit slot check. Verify the resulting balance before recording an order.
+- Upgrade verified Leonida 0.8.0, 0.9.0 and 0.9.1 runtimes with backups. Preserve existing settings, portfolio history and the 14-language installer.
+- Recognize 14 additional runner families from VISE 0.9.5 and follow the active phone grid when recovering a relocated tile.
+- Verify trades against the spendable stack, avoiding duplicate payouts when the HUD balance lags.
+- Release phone input when the home screen closes and bound recovery retries.
+- Request a native money HUD refresh once after each saved trade that changes the bank balance.
+- Delay local player incident headlines and repricing by 2–5 game minutes. Most of the response arrives in the first half of the candles.
+- Spread the leading rival’s gain across 4–10 uneven candles, with a Gaussian response averaging two thirds of the percentage loss and a 0.1% chance of exceeding it before rounding.
+- Independent outlet losses give local brands a smaller demand lift. Active effects resume from the saved candle.
+- The story save format remains LX5.
+
 # Leonida Exchange 1.2.4 · Windows installer
 
 - Choose from 14 languages, with Windows language detection.

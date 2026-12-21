@@ -1,9 +1,9 @@
 {
-  "tag_name": "v1.2.4",
+  "tag_name": "v1.2.5",
   "assets": [
     {
-      "name": "Leonida-Exchange-1.2.4-win64.zip",
-      "digest": "sha256:2ba04be4411bdaa47925d794a3dd6e463ee911ec32c9a830d8e2c829cc670030"
+      "name": "Leonida-Exchange-1.2.5-win64.zip",
+      "digest": "sha256:fdedfdcf2ded0188a02150865ff88a7554f19cf9cdd7bac60c70f26096329084"
     }
   ]
 }
