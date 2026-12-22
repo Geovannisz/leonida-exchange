@@ -1,3 +1,60 @@
+# 🌴 Leonida Exchange 1.3.0 · Living Dividends
+
+**What happens if you never press Sell?** Your shares can now earn income, buy more shares and keep working while you sleep. Trading still works. Holding a business through good days and bad news now gives you something else to watch.
+
+💡 This update grew out of [issue #3](https://github.com/Geovannisz/leonida-exchange/issues/3). Thank you, [@dividendlover93](https://github.com/dividendlover93), for explaining how you evaluate income stocks, why yield moves with price and what would make a buy-and-hold portfolio worth building. Those ideas shaped the entire release.
+
+## 📱 Your first payment
+
+1. Open **Market** and press **I / click RS / R3**. The calendar lists eligible symbols alphabetically. Select one to check its next cutoff and payment time. Use **Left / Right** to switch to the statement.
+2. Buy a cash long before the cutoff. For a 09:00 cutoff, buying at 08:55 qualifies. Buying after 09:00 starts you on the next cycle. There is no minimum holding period or hourly proration.
+3. Hold through the cutoff. You can then sell and keep the payment you earned. Sell earlier and the units you sold no longer qualify. There is no scheduled trading lock.
+4. Check the statement 30 minutes later. **BuckMe** is the default destination. Press **F / Y / Triangle** on either dividend page to switch future payments to reinvestment. The screen shows the current destination and the button names the next action.
+
+**Example** · 100 shares paying $0.50 earn $50 gross. The exchange withholds $5 and you receive $45 net. With reinvestment on and a payment price of $14, you get three more shares and $3 goes to BuckMe. The purchase uses the quote at payment, not the quote at cutoff.
+
+## 📊 How income and prices interact
+
+- **88 dividend-paying stocks and 11 indices** have payout policies. Six other companies retain their earnings. The two crypto assets pay nothing. Banking, fuel and consumer businesses can pay very different amounts. Conditions can raise, cut, suspend or restore a distribution.
+- **One daily decision per issuer.** The six cutoff times are 09:00, 10:30, 12:00, 14:00, 16:00 and 18:00. Estimates become declarations an hour before cutoff. The calendar shows the amount per share and yield for that cycle.
+- **Yield changes with price.** A $1 payment on a $50 share yields 2%. At $40 the same payment yields 2.5%. A higher yield can reflect a falling price. Check the company report before chasing it.
+- **Ex-dividend pricing.** The quote falls by the distribution at cutoff. Owning a share just before cutoff does not create free profit. Charts mark the event. Alerts and protective thresholds account for the adjustment. Shorts and leveraged positions receive no income and the mechanical drop is excluded from their result.
+- **Eligibility.** Unleveraged 1× longs qualify, including protected positions. Reinvestment opens or adds to an ordinary, unprotected cash holding in that symbol. If you have exited entirely, the price is too high or the purchase cannot fit, the available net amount goes to BuckMe. No automatic re-entry.
+- **Tax and accounting.** A fictional 10% withholding applies to distributions at payment. Fractional tax cents carry forward. The statement separates confirmed claims, pending cash, net earnings, tax, reinvested income and the last 12 receipts. Total P&L counts income once. BuckMe settles whole dollars and the save retains the change.
+- **Reports.** On a live chart press **F / Y / Triangle**, then use Up / Down to switch report pages. The same shortcut in **Order** opens the statement. Back returns you to where you came from.
+
+## 🏢 Corporate actions
+
+- **Special dividends** can accompany the regular payment for a healthy company on its staggered 11-day review. The extra is capped at the smaller of 0.9% of the quote and half the ordinary distribution. It does not become the next regular payment.
+- **Buybacks** can retire 1% of remaining shares on a qualifying 13-day review, up to ten times. A profitable issuer trading below its reference can qualify. The model passes part of the effect into price and future per-share payouts. Your own share count stays unchanged.
+- **2-for-1 splits** can occur once per qualifying company at or above 170% of its base price. Ten shares at $200 become twenty at $100. Cost basis, candles, alerts and contract adjustments follow the split. It waits when contract prices cannot be halved exactly.
+- **Index distributions** use independent baseline rates of 0.65%–1.55% per cycle before adjustments. LDX also considers its constituents. The exchange adjusts its basket tracking so a constituent’s ex-date does not cause a second mechanical drop.
+- **Longer campaigns** use rising valuation references for companies and sector indices. Mature issuers retain more earnings over time to moderate compounding. Prices can still fall, payments can stop and reinvestment increases exposure. These are simulation settings, never guaranteed returns.
+
+## 🎮 Trading, sleep and the HUD
+
+- The live chart now buys and sells **whole units**. Tap Up / Down for one unit or hold to accelerate. Buy respects spendable funds. Sell defaults to your full available position immediately, remembers a smaller manual selection per symbol and resets after exit or reload. Advanced orders retain margin controls. Unprotected 1× lots sell in order. Old quick-position fractions convert to cash at the saved quote.
+- **Sleep and time skips** process elapsed minutes in order, including prices, candles, news, declarations, payments, stops and alerts. Wait for catch-up before trading. Buybacks and ex-dates stay chronological. Rewinding the clock does not repay a distribution. Loading an earlier save restores that timeline.
+- **News and alerts** add corporate stories, pink and turquoise highlights, company badges and localized reports across 14 languages. In News, **F / Y / Triangle** changes alert level. Opening any phone screen clears outstanding notices. Only new events after closing can notify you. The news archive and account records remain available.
+- Eligible notices use the **VISE 0.9.7 native phone feed and notification sound**, with card and toast fallbacks. A confirmed BuckMe movement shows a signed whole-dollar amount on the right for three seconds. Credits use white with a purple badge. Debits use red. The amount uses one reusable texture and no second payment sound.
+- Rejected orders show a red explanation and play a short cue. Right-stick drift no longer steals confirmation in the action bar. The Market page and log identify the installed version.
+
+## 🛠️ Settlement, saves and upgrading from 1.2.5
+
+- Sales and distributions handle an empty BuckMe account and limited capacity. Unpaid proceeds remain pending. When a native credit is required, the exchange saves a reservation first and waits for confirmation without resending it. Check the statement before repeating an order.
+- Purchases retain verified synchronous debits. Removed redundant balance scans after trades. Slow settlements and migration counts are logged. Incomplete portfolio reads retry before trading is enabled.
+- **LX6** imports previous saves through LX5 and stores claims, tax, payout preference, company state and a compact ledger. When space is tight, embedded candle history is reduced first. Keep the matching story save and `LeonidaExchange.history` together. Older versions cannot read LX6.
+- The standalone plugin and VODKA adapter were rebuilt for **VISE 0.9.7 · Windows x64 · profile 1.0.2.1**. Verified standalone 0.8.0, 0.9.0, 0.9.1 and 0.9.5 installations can upgrade in place. A missing 0.9.5 manifest can be recovered when the required components match. Unknown loaders, altered profiles and conflicting plugins can block migration. The installer preserves settings and backs up changed files.
+
+## 📦 Install or update
+
+1. Close the game. Back up your story saves and `LeonidaExchange.history` together.
+2. Run **Leonida-Setup.cmd** or extract the entire **Leonida-Exchange-1.3.0-win64.zip** and run **Install.cmd**. Pick your runner executable. The full ZIP includes VISE. Use the full installer when upgrading the runtime.
+3. If migration is blocked, keep the reported DLL intact. Use a separate clean runner or [open an issue](https://github.com/Geovannisz/leonida-exchange/issues) with the runner version, VISE version and the exact error. Never overwrite an unknown loader to force installation.
+4. Check **Market** for 1.3.0. Let the portfolio finish loading and verify holdings before your first trade. To roll back, restore the matching pre-upgrade save, history and runner files.
+
+📖 [Full controls and compatibility guide](https://github.com/Geovannisz/leonida-exchange#readme) · 💬 [Dividend discussion](https://github.com/Geovannisz/leonida-exchange/issues/3)
+
 # Leonida Exchange 1.2.5 - VISE 0.9.5
 
 - Rebuilt the Windows plugin and VODKA adapter for the official VISE 0.9.5 Windows x64 bundle.

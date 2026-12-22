@@ -3,26 +3,30 @@
 </p>
 <h1 align="center">Leonida Exchange</h1>
 <p align="center"><strong>Trade 107 fictional assets from your in-game phone in Story Mode.</strong></p>
-<p align="center">1.2.5 · Market Reactions · VISE 0.9.5</p>
+<p align="center">1.3.0 · Living Dividends · VISE 0.9.7</p>
 <p align="center"><a href="https://buymeacoffee.com/geovanni"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" width="166"></a></p>
 
 A fuel delivery goes missing. Dealers draw down reserves, freight gets more expensive and a competitor may pick up new business. Follow that story from the first local report to the next shipment, with your phone open or closed.
 
-**1.2.5 · Living Economy** offers 107 tradable symbols across 16 sectors in the same four tabs. Trades settle through BuckMe. The app follows your language, calendar and story save. See [how a shortage spreads](#follow-a-supply-chain) and [which reports can reach your HUD](#alerts-while-playing).
+**1.3.0 · Living Dividends** offers 107 tradable symbols across 16 sectors in the same four tabs. Trades settle through BuckMe. The app follows your language, calendar and story save. See [how a shortage spreads](#follow-a-supply-chain) and [which reports can reach your HUD](#alerts-while-playing).
 
 ![Leonida Exchange selected on the in-game phone](docs/screens/home.png)
 
 ## Installation
 
-[Download the Windows ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.2.5/Leonida-Exchange-1.2.5-win64.zip) · [Setup](https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd) · [Changelog](CHANGELOG.md)
+[Download the Windows ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.0/Leonida-Exchange-1.3.0-win64.zip) · [Setup](https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd) · [Changelog](CHANGELOG.md)
 
-Sales and payouts verify the spendable balance synchronously. Use **Scan folder** to search a local library, including nested folders. Automatic search is time-limited. Use **Browse** to select a runner directly. Verified 0.8.0, 0.9.0 and 0.9.1 vise-mnk and vise-vfs plugins are upgraded only when already installed. If another plugin blocks migration, choose a separate runner.
+🏦 [Start earning dividends](#living-dividends) · Inspired by [@dividendlover93 in issue #3](https://github.com/Geovannisz/leonida-exchange/issues/3).
 
-Use **VISE 0.9.5 for Windows x64**. The full ZIP includes it. Close the game and back up your story saves and `LeonidaExchange.history`. The installer can upgrade a verified standalone Leonida 0.8.0, 0.9.0 or 0.9.1 runtime in place. For other older VISE installations or another loader, use a clean runner folder and copy your history alongside the new runner. The installer protects existing loaders. LX5 imports older accounts through LX4. Older versions cannot read LX5, so keep both backups together.
+Check the version beside Dividends in Market or look for the latest [LX] load entry in vise.log. Sales and payouts can remain pending while BuckMe has limited capacity. Check the dividend statement before repeating an order. If the portfolio is still loading, wait for the save to finish loading before trading.
 
-1. Use a separate runner folder with a clean loader slot or an official Windows VISE 0.9.5 installation. Back up story saves and LeonidaExchange.history first.
+Use **Scan folder** to search a local library, including nested folders. Automatic search is time-limited. Use **Browse** to select a runner directly. Verified 0.8.0, 0.9.0, 0.9.1 and 0.9.5 vise-mnk and vise-vfs plugins are upgraded only when already installed. If another plugin blocks migration, choose a separate runner.
+
+Use **VISE 0.9.7 for Windows x64**. The full ZIP includes it. Close the game and back up your story saves and `LeonidaExchange.history`. The installer can upgrade a verified standalone Leonida 0.8.0, 0.9.0, 0.9.1 or 0.9.5 runtime in place. For other older VISE installations or another loader, use a clean runner folder and copy your history alongside the new runner. The installer protects existing loaders. LX6 imports older accounts through LX5. Older versions cannot read LX6, so keep both backups together.
+
+1. Use a separate runner folder with a clean loader slot or an official Windows VISE 0.9.7 installation. Back up story saves and LeonidaExchange.history first.
 2. Close the game. Extract the entire ZIP and run Install.cmd. Choose your runner from the detected paths. **Bogdy (selected)** follows the version chosen in the Bogdy launcher. **Installed** means Leonida Exchange was found there. If several versions appear, check the folder before confirming. Use **Browse** if a custom build is missing. Discovery checks local installation folders, launcher settings and Windows installation records. It reads x64 executable headers and runtime markers without launching any candidates.
-3. Check vise.log for [LX] 1.2.5 loaded (VISE 0.9.5), open the phone and check the chart, input prompts and BuckMe. Keep the old runner as a backup.
+3. Check vise.log for [LX] 1.3.0 loaded (VISE 0.9.7), open the phone and check the chart, input prompts and BuckMe. Keep the old runner as a backup.
 
 The installer runs offline using Windows PowerShell 5.1. It checks the runner architecture, required Windows graphics libraries and packaged runtime hashes. It installs the VISE loader, game profiles, official core, Luau plugin and standalone Leonida Exchange plugin. No separate Python, compiler or VISE download is required. Existing settings stay in place. Changed files are backed up under `Leonida-backups` in the runner directory.
 
@@ -30,7 +34,7 @@ The installer runs offline using Windows PowerShell 5.1. It checks the runner ar
 
 ### Compatibility
 
-Requires a working **Windows x64** runner that loads the VISE 0.9.5 XInput proxy and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
+Requires a working **Windows x64** runner that loads the VISE 0.9.7 XInput proxy and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
 
 | Runner family | Select | Evidence |
 | --- | --- | --- |
@@ -51,9 +55,21 @@ Layout tests use stand-in x64 executables to check installation, repeat installa
 
 ## Compatibility with existing saves
 
-LX5 preserves the existing history file and upgrades LX1–LX4 accounts on the next successful checkpoint. Earlier releases cannot read LX5. Restore matching story and history backups before rolling back.
+LX6 preserves the existing history file and upgrades LX1–LX5 accounts on the next successful checkpoint. Earlier releases cannot read LX6. Restore matching story and history backups before rolling back.
 
-The ASI checks the exact 0.9.5 Windows core before accessing its phone prompt structures. RGBA uploads, combined BuckMe reads and bank transactions use the official interfaces. The app tracks phone screen occupancy and releases its token on exit. Other VISE versions require their own build.
+The ASI checks the exact 0.9.7 Windows core before accessing its phone prompt structures. RGBA uploads, combined BuckMe reads and bank transactions use the official interfaces. The app tracks phone screen occupancy and releases its token on exit. Other VISE versions require their own build.
+
+## Living Dividends
+
+To view the dividend calendar, open **Market** and press **I / RS click / R3**. The calendar lists companies alphabetically by ticker. No minimum holding time applies. Use the up and down arrows to select a company, left or right to switch to the income statement, and confirm to inspect a company. On a live Chart, use **F / Y / Triangle** for the company report and up or down to switch pages. **Order** also opens the statement with F / Y / Triangle. Back retraces the selection.
+
+- Each paying company has one decision daily. Cut times are 09:00, 10:30, 12:00, 14:00, 16:00 and 18:00, depending on the company. An estimate can change until declared one hour before the cut. Yield is per cycle. Suspension and recovery depend on simulated operating conditions. Some companies reinvest everything. Tokens do not pay. Eleven indices distribute independently at baseline daily rates of 0.65% to 1.55%, adjusted for performance.
+- Own a 1× long before the cut to qualify, including protected orders and fractional shares. The price drops by the distribution at the cut. Selling before the cut removes the units sold from eligibility. Selling after the cut preserves the entitlement. A rejected order plays a short cue and displays its cause in red. Existing alerts and risk thresholds take the adjustment into account. Shorts and leveraged contracts receive no cash and their result excludes the mechanical price drop. LDX tracks constituent market moves excluding this adjustment.
+- Thirty minutes after the cut the payment becomes due. A fictional 10% withholding applies to distributions only. The statement reports net income and tax separately. BuckMe settles whole dollars automatically and keeps the remainder pending in the save. Income history shows the last twelve amounts earned. Pending includes bank delays. Total P&L includes open and closed trading results, earned income and fixed claims once. Pink and turquoise identify corporate news. A failed HUD refresh does not repeat the booking.
+- On the calendar or statement press **F / Y / Triangle** to switch all future payments between BuckMe (default) and reinvestment. Reinvestment buys whole shares at the payment quote in a regular, unprotected cash position. Any change, including a payment below one share, goes to BuckMe. If you exited entirely or the purchase cannot fit, the net proceeds go to BuckMe.
+- Profitable issuers may announce a special dividend alongside the regular payment or retire 1% of remaining shares in a buyback, up to ten times. A buyback leaves your units untouched. At 170% of its reference price or higher, a qualifying company may split 2 for 1 once. The exchange adjusts charts, alerts and positions together and waits if contract prices cannot be halved exactly.
+- During rest and time skips, the exchange processes every elapsed minute, including trading, news, corporate actions, stops and alerts. Trading resumes once quotes have caught up. BuckMe settles accumulated proceeds after the simulation finishes. Rewinding the clock inside the same save does not replay distributions. Loading an earlier save restores its own timeline. The long-term valuation reference grows slowly during observed play. Prices can still fall.
+- To try it quickly, buy several shares just before an upcoming cut, keep the phone closed through the payment and check Income. Compare the remaining holding, the right and the bank separately. The native money animation needs in-game verification.
 
 ## Your first trade
 
@@ -83,9 +99,9 @@ Move through history three candles at a time, up to one calendar month back. One
 
 ### Buy and sell with BuckMe
 
-At Live, confirm to focus the action bar. Choose **Buy**, set the amount with Up/Down ($5 to $50,000) and confirm. Each confirmation adds to one quick holding per ticker. Its average price is total invested divided by total units bought. Each purchase still has its own transaction record. Switch to **Sell** to preview 100% of this symbol's unleveraged longs without stops or targets. Press Down to reduce the share in 10 percentage point steps and Up to increase it. Confirm to sell the displayed share of each eligible lot. Each remaining lot keeps its entry price. Tiny portions below one cent of cost or proceeds are skipped on partial sales. Use **Order** to close a grouped holding or an individual order. Earlier lots remain separate.
+At Live, confirm to focus the action bar. Choose **Buy** and set the whole-unit quantity with Up/Down. Hold to accelerate and tap for single units. The maximum uses the spendable bank stack. Purchases round the bank debit up to a whole dollar and carry the change in the save. Advanced orders still use margin. Each confirmation adds to one quick holding per ticker. Its average price is total invested divided by total units bought. Each purchase still has its own transaction record. **Sell** tracks the full holding until you choose a smaller quantity. The selection is remembered per ticker until you sell out or reload. Reduce the quantity with Down or hold to accelerate, then confirm. Eligible unprotected 1× longs sell in lot order. The chart only sells whole units. Older fractional quick holdings are converted to whole units with their remainder credited at the saved quote. Use **Order** to close a grouped holding or an individual order. Earlier lots remain separate.
 
-Buying takes money directly from BuckMe. Closing pays back the remaining position value. For example, closing a $100 lot worth $112.75 returns $112 immediately and carries 75 cents into the next payout. Automatic exits can wait for the bank to reconnect. The displayed total may include secondary funds that BuckMe cannot debit.
+Buying takes money directly from BuckMe. Closing pays back the remaining position value. For example, closing a $100 lot worth $112.75 requests $112 and carries 75 cents into the next payout. Automatic exits can wait for the bank to reconnect. The displayed total may include secondary funds that BuckMe cannot debit.
 
 ## Advanced orders
 
@@ -140,7 +156,7 @@ Large executions add to the next volume bar. For individual symbols, they also i
 
 1. Star **RON**, **LTD** and **GP** in Market. Open a live chart. Press F, Y or Triangle on the live chart to inspect supplier, rival and customer links in the company report. Inventory and capacity appear only in the report. The app suppresses vehicle entry and exit while its controls are active. These are simulation relationships. A real station can keep selling fuel throughout.
 2. Watch for a report from a mapped RON site. A blast has to reach the installation itself. A tanker nearby does not establish who owns the load. Unidentified fuel trailers affect **FGX**.
-3. Local damage reports and repricing arrive together after 2–5 in-game minutes. Most of the response comes in the first half of the move. The rival named in News gains demand over 4–10 new candles on the one-hour chart (usually around seven). Uneven installments compound with normal market moves. Its total event contribution follows a bell curve centered on two thirds of the percentage loss. A 9% drop gives the leading rival 6% on average. Before cent rounding, the chance of gaining more than the victim lost is 0.1%. When an outlet has no direct rival, local brands in its sector share a smaller lift, capped at 1.2% per company. A fuel truck loss still affects supply. Ambient incidents keep their 3–5 minute delay. Later trades and market moves can still reverse the gain.
+3. Local damage reports and repricing arrive together after 2–5 minutes. Most of the response comes in the first half of the move. The rival named in News gains demand over 4–10 new candles on the one-hour chart (usually around seven). Uneven installments compound with normal market moves. Its total event contribution follows a bell curve centered on two thirds of the percentage loss. A 9% drop gives the leading rival 6% on average. Before cent rounding, the chance of gaining more than the victim lost is 0.1%. When an outlet has no direct rival, local brands in its sector share a smaller lift, capped at 1.2% per company. A fuel truck loss still affects supply. Ambient incidents keep their 3–5 minute delay. Later trades and market moves can still reverse the gain.
 4. Delays can reach freight and passenger services, then food and retail margins. Look for the **Forecast** label in News. An arrow identifies the source and beneficiary when both are known. Open a report for its chart, sector or the whole market. Capacity and inventories recover on different schedules over several minutes. The price can settle elsewhere.
 
 The supplier links include GLO → GP, XRO → CEL, GP → TFS, CEL → LTD, LTD → RME, RON → SCO, ECL → BSH and SPK → CLK. More general sector links cover credit, security, insurance, manufacturing, distribution and demand. All weights are design choices. The model also varies consumer confidence across irregular expansions, slowdowns and neutral periods. Position size, leverage and settlement rules are unchanged.
@@ -165,9 +181,9 @@ In **News**, press **F** on the keyboard, **Y** on Xbox or **Triangle** on PlayS
 
 In Essential and Expanded, the queue groups similar reports and holds up to twelve. Tips are spaced at least eight seconds apart. Financial alerts take priority. Missions, cutscenes and phone restrictions can delay tips until they expire.
 
-The first line identifies the company, sector or market even if the HUD hides the sender. A linked report can show the source and beneficiary together. The phone removes a news item from the delivery queue only after displaying it on a visible News page. Scrolling through six stories will not silence a seventh that you have not seen. Price triggers and protective orders remain independent.
+The first line identifies the company, sector or market even if the HUD hides the sender. A linked report can show the source and beneficiary together. Opening any phone screen clears pending alerts. Events that happen during phone use still update News and the account, but only fresh events after closing the phone can trigger HUD alerts. Price triggers and protective orders remain independent.
 
-After changing the alert level, close the phone completely. An enabled level requests a confirmation card once the HUD is available. Financial alerts take priority. These are native GameUI cards with the company name and a circular badge when available with a toast fallback on refusal. The [LX] HUD entries in vise.log distinguish blocked, refused and accepted requests. Acceptance does not confirm visibility. They do not create phone messages or open a chart when clicked. The News tab keeps the underlying reports even with HUD alerts off. Reloading a save drops transient tips.
+Confirmed BuckMe transfers show a signed amount beside the badge at the right edge for three seconds, independent of news preferences. The [LX] HUD entries in vise.log distinguish blocked, refused and accepted requests. Acceptance does not confirm visibility. They do not create phone messages or open a chart when clicked. The News tab keeps the underlying reports even with HUD alerts off. Reloading a save drops transient tips.
 
 ## Controls
 
@@ -191,6 +207,8 @@ If the game responds to your controller but Leonida Exchange only responds to th
 - If the shortcut does nothing, check `vise.log` for `[LX] opened from native phone tile` and `[LX] game menu controls enabled by shoulder chord`. Include the runner version, USB or Bluetooth connection and those lines in a report. Remove personal paths first.
 
 ### Default controls
+
+Eligible alerts use the native phone notification feed and sound. If the feed is unavailable, existing cards and toasts remain available. No messages are added to the inbox.
 
 In News, **F / Y / Triangle** cycles through HUD alert levels. The label beside the key shows the current setting.
 
@@ -259,8 +277,8 @@ For a move to another PC, copy **both the story saves and `LeonidaExchange.histo
 - **Balance looks sufficient but a trade fails?** Check that BuckMe is unlocked, the main account can cover the order and the story save is available. If transfers lock after a failed bank operation, check the balance before reloading.
 - **Loader conflict** means the runner already has a different `xinput1_4.dll`. The installer leaves it alone. Use a separate compatible runner folder. The same applies to other VISE versions.
 - **Phone stops responding?** Hold **F10** (also opens VODKA settings) to exit even from the trading controls. If the display fails to attach or refresh, the app closes after two seconds of script time. These safeguards require script ticks to be running.
-- **Missing after a VISE update?** Confirm that you have the official Windows 0.9.5 core. Check `vise.log` for LeonidaExchange plugin load errors. Newer builds require separate verification.
-- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.2.5 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
+- **Missing after a VISE update?** Confirm that you have the official Windows 0.9.7 core. Check `vise.log` for LeonidaExchange plugin load errors. Newer builds require separate verification.
+- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.3.0 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
 - **Trading disabled?** Wait for Story Mode to finish loading. Missing or inconsistent save blocks block trading to protect the portfolio. VISE shares 16 blocks of 4 KiB across scripts. Keep a backup of your save.
 - **Remove the app** with the game closed by moving `plugins/LeonidaExchange.asi`, `LeonidaExchange/` and `scripts/leonida_exchange/` outside the runner. Leave shared VISE files in place.
 
@@ -272,7 +290,7 @@ Leonida Exchange is free to play. If you enjoy the mod, you can help me spend mo
 
 ## Credits
 
-Built on [VISE 0.9.5](https://github.com/letilav0/VISE/releases/tag/v0.9.5) with phone, rendering and banking support inside a separate plugin. Location data comes from [LeonidaPedia](https://www.leonidapedia.wiki/map/). New icons are original interpretations. Earlier brand references are catalogued in [badges.csv](i18n/badges.csv). Third-party notices are included in the ZIP. This is an independent story mode mod.
+Built on [VISE 0.9.7](https://github.com/letilav0/VISE/releases/tag/v0.9.7) with phone, rendering and banking support inside a separate plugin. Location data comes from [LeonidaPedia](https://www.leonidapedia.wiki/map/). New icons are original interpretations. Earlier brand references are catalogued in [badges.csv](i18n/badges.csv). Third-party notices are included in the ZIP. This is an independent story mode mod.
 
 ## License
 
