@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="scripts/leonida_exchange/icon.png" width="112" alt="Leonida Exchange sunset chart icon">
+  <img src="docs/living-dividends.png" width="100%" alt="Leonida Exchange — Living Dividends">
 </p>
 <h1 align="center">Leonida Exchange</h1>
 <p align="center"><strong>Trade 107 fictional assets from your in-game phone in Story Mode.</strong></p>
