@@ -1,3 +1,47 @@
+# 🌆 Leonida Exchange 1.3.1 · After Hours
+
+**Your portfolio goes wherever your story goes.** This update gives long campaigns more room to save, keeps market alerts timely and makes opening and closing the exchange more reliable.
+
+## 💾 More room for long campaigns
+
+A busy portfolio and detailed chart history could fill the space shared by VISE plugins. That could leave you looking at **Story save unavailable** when you wanted to sell.
+
+- Your holdings, pending dividends, account records and recent headlines stay in the **LX6 story save**. Existing portfolios load automatically.
+- The writer now aims for 12 of the 16 shared pages and can use fewer when space is tight. It reduces stored chart detail first. If essential records still cannot fit, the exchange refuses the order.
+- An optional folder named `LeonidaExchange.history.cache` keeps up to 128 rotating chart snapshots. A snapshot has to match the loaded save before the app uses it. Loading an earlier save cannot pull a newer portfolio from the cache.
+- Keep `LeonidaExchange.history` when moving to another runner. If the cache is missing or damaged, the app can still read your portfolio. Some older candles may have less detail if the history file is also missing.
+
+## 📱 A new opening and a cleaner exit
+
+The first second belongs to the Leonida skyline. While the sun sets over the waterfront, the app prepares Market and requests company logos. Confirm is ignored during the opening so the same press cannot select a stock. Back still works.
+
+The exchange now retries a rejected phone release, checks for a leftover overlay when the phone reopens and gives control back if rendering stalls or a required interface disappears. **F10** is the emergency exit while the plugin is running.
+
+## 🚘 News while you drive
+
+A restriction on opening the phone could also silence market reports. Fresh alerts can now reach the HUD on foot or in a vehicle, subject to your alert settings and gameplay restrictions. Overlapping market stories share a HUD slot, with urgent financial alerts taking priority. Check **News** for the individual reports.
+
+Opening the phone clears pending market alerts. Stories from phone use, sleep or restricted scenes stay off the HUD when you return. The market keeps moving in the background.
+
+## 🛠️ A smarter installer
+
+The new runner picker shows the executable path, detected VISE version and installed exchange version. Existing installations are easier to spot. Manual selection, folder search, keyboard navigation and all 14 installer languages remain available.
+
+**Windows x64 · game profile 1.0.2.1.** The full ZIP includes VISE 0.9.7. For recognized newer bundles, the installer preserves the existing runtime. The plugin checks the host ABI and required GameUI functions at startup. Compatible newer cores use stock phone prompts and grid refresh. The custom phone integration stays exclusive to the verified 0.9.7 core. Future releases and changed XInput loaders may still require an update.
+
+## 📥 Updating from 1.3.0 or earlier
+
+1. Close the game. Back up your story saves, `LeonidaExchange.history` and current runner files together.
+2. Run [Leonida Setup](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.1/Leonida-Setup.cmd) or extract the [full Windows ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.1/Leonida-Exchange-1.3.1-win64.zip) and run `Install.cmd`. Use the **full update** so the plugin and scripts match.
+3. Choose the executable you actually launch. If migration is blocked, keep the existing loader intact and use a separate compatible runner folder.
+4. Load your usual story save, open Market and check your holdings before trading. To roll back, restore the matching backup set.
+
+## 🧪 What we tested
+
+A 300-day accelerated simulation using a copy of an existing portfolio peaked at **49,117 bytes** in the story save. Each day included a reload, a missing-cache check and a sale on a separate copy. We also tested keyboard and controller input, 12 installation layouts and simulated newer VISE manifests. These are offline checks. VISE 0.9.7 remains the tested release.
+
+📖 [Controls and troubleshooting](https://github.com/Geovannisz/leonida-exchange#readme) · 🌴 [Living Dividends](https://github.com/Geovannisz/leonida-exchange/releases/tag/v1.3.0) · 💡 [The original dividend discussion](https://github.com/Geovannisz/leonida-exchange/issues/3)
+
 # 🌴 Leonida Exchange 1.3.0 · Living Dividends
 
 **What happens if you never press Sell?** Your shares can now earn income, buy more shares and keep working while you sleep. Trading still works. Holding a business through good days and bad news now gives you something else to watch.

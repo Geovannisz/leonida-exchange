@@ -3,18 +3,20 @@
 </p>
 <h1 align="center">Leonida Exchange</h1>
 <p align="center"><strong>Trade 107 fictional assets from your in-game phone in Story Mode.</strong></p>
-<p align="center">1.3.0 · Living Dividends · VISE 0.9.7</p>
+<p align="center">1.3.1 · After Hours · VISE 0.9.7</p>
 <p align="center"><a href="https://buymeacoffee.com/geovanni"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" width="166"></a></p>
+
+**[New in 1.3.1](CHANGELOG.md)** · More room for long campaigns, a one-second skyline opening, phone recovery and a redesigned installer. Your LX6 portfolio stays in the story save. The optional `LeonidaExchange.history.cache` stores matching chart snapshots. Keep `LeonidaExchange.history` with your saves.
 
 A fuel delivery goes missing. Dealers draw down reserves, freight gets more expensive and a competitor may pick up new business. Follow that story from the first local report to the next shipment, with your phone open or closed.
 
-**1.3.0 · Living Dividends** offers 107 tradable symbols across 16 sectors in the same four tabs. Trades settle through BuckMe. The app follows your language, calendar and story save. See [how a shortage spreads](#follow-a-supply-chain) and [which reports can reach your HUD](#alerts-while-playing).
+**1.3.1 · After Hours** offers 107 tradable symbols across 16 sectors in the same four tabs. Trades settle through BuckMe. The app follows your language, calendar and story save. See [how a shortage spreads](#follow-a-supply-chain) and [which reports can reach your HUD](#alerts-while-playing).
 
 ![Leonida Exchange selected on the in-game phone](docs/screens/home.png)
 
 ## Installation
 
-[Download the Windows ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.0/Leonida-Exchange-1.3.0-win64.zip) · [Setup](https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd) · [Changelog](CHANGELOG.md)
+[Download the Windows ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.1/Leonida-Exchange-1.3.1-win64.zip) · [Setup](https://github.com/Geovannisz/leonida-exchange/releases/latest/download/Leonida-Setup.cmd) · [Changelog](CHANGELOG.md)
 
 🏦 [Start earning dividends](#living-dividends) · Inspired by [@dividendlover93 in issue #3](https://github.com/Geovannisz/leonida-exchange/issues/3).
 
@@ -22,11 +24,11 @@ Check the version beside Dividends in Market or look for the latest [LX] load en
 
 Use **Scan folder** to search a local library, including nested folders. Automatic search is time-limited. Use **Browse** to select a runner directly. Verified 0.8.0, 0.9.0, 0.9.1 and 0.9.5 vise-mnk and vise-vfs plugins are upgraded only when already installed. If another plugin blocks migration, choose a separate runner.
 
-Use **VISE 0.9.7 for Windows x64**. The full ZIP includes it. Close the game and back up your story saves and `LeonidaExchange.history`. The installer can upgrade a verified standalone Leonida 0.8.0, 0.9.0, 0.9.1 or 0.9.5 runtime in place. For other older VISE installations or another loader, use a clean runner folder and copy your history alongside the new runner. The installer protects existing loaders. LX6 imports older accounts through LX5. Older versions cannot read LX6, so keep both backups together.
+Use **VISE 0.9.7 for Windows x64** for full integration. Recognized newer bundles are preserved and checked at startup. The full ZIP includes it. Close the game and back up your story saves and `LeonidaExchange.history`. The installer can upgrade a verified standalone Leonida 0.8.0, 0.9.0, 0.9.1 or 0.9.5 runtime in place. For other older VISE installations or another loader, use a clean runner folder and copy your history alongside the new runner. The installer protects existing loaders. LX6 imports older accounts through LX5. Older versions cannot read LX6, so keep both backups together.
 
 1. Use a separate runner folder with a clean loader slot or an official Windows VISE 0.9.7 installation. Back up story saves and LeonidaExchange.history first.
 2. Close the game. Extract the entire ZIP and run Install.cmd. Choose your runner from the detected paths. **Bogdy (selected)** follows the version chosen in the Bogdy launcher. **Installed** means Leonida Exchange was found there. If several versions appear, check the folder before confirming. Use **Browse** if a custom build is missing. Discovery checks local installation folders, launcher settings and Windows installation records. It reads x64 executable headers and runtime markers without launching any candidates.
-3. Check vise.log for [LX] 1.3.0 loaded (VISE 0.9.7), open the phone and check the chart, input prompts and BuckMe. Keep the old runner as a backup.
+3. Check vise.log for [LX] 1.3.1 loaded (VISE 0.9.7+), open the phone and check the chart, input prompts and BuckMe. Keep the old runner as a backup.
 
 The installer runs offline using Windows PowerShell 5.1. It checks the runner architecture, required Windows graphics libraries and packaged runtime hashes. It installs the VISE loader, game profiles, official core, Luau plugin and standalone Leonida Exchange plugin. No separate Python, compiler or VISE download is required. Existing settings stay in place. Changed files are backed up under `Leonida-backups` in the runner directory.
 
@@ -34,7 +36,7 @@ The installer runs offline using Windows PowerShell 5.1. It checks the runner ar
 
 ### Compatibility
 
-Requires a working **Windows x64** runner that loads the VISE 0.9.7 XInput proxy and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
+Requires a working **Windows x64** runner that loads VISE (0.9.7 recommended) and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
 
 | Runner family | Select | Evidence |
 | --- | --- | --- |
@@ -57,7 +59,7 @@ Layout tests use stand-in x64 executables to check installation, repeat installa
 
 LX6 preserves the existing history file and upgrades LX1–LX5 accounts on the next successful checkpoint. Earlier releases cannot read LX6. Restore matching story and history backups before rolling back.
 
-The ASI checks the exact 0.9.7 Windows core before accessing its phone prompt structures. RGBA uploads, combined BuckMe reads and bank transactions use the official interfaces. The app tracks phone screen occupancy and releases its token on exit. Other VISE versions require their own build.
+The ASI checks the exact 0.9.7 Windows core before accessing its phone prompt structures. RGBA uploads, combined BuckMe reads and bank transactions use the official interfaces. The app tracks phone screen occupancy and releases its token on exit. Compatible newer Windows bundles for profile 1.0.2.1 can use the public GameUI v1 path with host ABI major 1, minor 10 or newer. They use stock prompts and grid refresh. Changed proxies may need separate VISE startup support.
 
 ## Living Dividends
 
@@ -179,7 +181,7 @@ In **News**, press **F** on the keyboard, **Y** on Xbox or **Triangle** on PlayS
 - **All** queues each new headline separately, including ordinary incidents and manual sales. Up to 24 tips wait for up to three minutes, spaced at least 5.5 seconds apart.
 - **Off** clears pending tips. The market, orders and News keep working.
 
-In Essential and Expanded, the queue groups similar reports and holds up to twelve. Tips are spaced at least eight seconds apart. Financial alerts take priority. Passive notices can appear while driving or riding as a passenger, even when the handset cannot be opened. Leaving a vehicle clears the backlog. Mission and cutscene restrictions still apply.
+In Essential and Expanded, the queue groups similar reports and holds up to twelve. Tips are spaced at least eight seconds apart. Financial alerts take priority. Passive notices can appear while driving or riding as a passenger, even when the handset cannot be opened. Overlapping market alerts share a slot. Opening the phone clears queued market alerts. Check News for individual stories. Mission and cutscene restrictions still apply.
 
 The first line identifies the company, sector or market even if the HUD hides the sender. A linked report can show the source and beneficiary together. Opening any phone screen clears pending alerts. Events that happen during phone use still update News and the account, but only fresh events after closing the phone can trigger HUD alerts. Price triggers and protective orders remain independent.
 
@@ -277,8 +279,8 @@ For a move to another PC, copy **both the story saves and `LeonidaExchange.histo
 - **Balance looks sufficient but a trade fails?** Check that BuckMe is unlocked, the main account can cover the order and the story save is available. If transfers lock after a failed bank operation, check the balance before reloading.
 - **Loader conflict** means the runner already has a different `xinput1_4.dll`. The installer leaves it alone. Use a separate compatible runner folder. The same applies to other VISE versions.
 - **Phone stops responding?** Hold **F10** (also opens VODKA settings) to exit even from the trading controls. If the display fails to attach or refresh, the app closes after two seconds of script time. These safeguards require script ticks to be running.
-- **Missing after a VISE update?** Confirm that you have the official Windows 0.9.7 core. Check `vise.log` for LeonidaExchange plugin load errors. Newer builds require separate verification.
-- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.3.0 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
+- **Missing after a VISE update?** Check for the public GameUI v1 or verified 0.9.7 startup message. Check `vise.log` for LeonidaExchange plugin load errors. If incompatible, try the bundled 0.9.7 runtime in a separate runner folder.
+- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.3.1 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
 - **Trading disabled?** Wait for Story Mode to finish loading. Missing or inconsistent save blocks block trading to protect the portfolio. VISE shares 16 blocks of 4 KiB across scripts. Keep a backup of your save.
 - **Remove the app** with the game closed by moving `plugins/LeonidaExchange.asi`, `LeonidaExchange/` and `scripts/leonida_exchange/` outside the runner. Leave shared VISE files in place.
 
