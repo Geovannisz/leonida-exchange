@@ -179,7 +179,7 @@ In **News**, press **F** on the keyboard, **Y** on Xbox or **Triangle** on PlayS
 - **All** queues each new headline separately, including ordinary incidents and manual sales. Up to 24 tips wait for up to three minutes, spaced at least 5.5 seconds apart.
 - **Off** clears pending tips. The market, orders and News keep working.
 
-In Essential and Expanded, the queue groups similar reports and holds up to twelve. Tips are spaced at least eight seconds apart. Financial alerts take priority. Missions, cutscenes and phone restrictions can delay tips until they expire.
+In Essential and Expanded, the queue groups similar reports and holds up to twelve. Tips are spaced at least eight seconds apart. Financial alerts take priority. Passive notices can appear while driving or riding as a passenger, even when the handset cannot be opened. Leaving a vehicle clears the backlog. Mission and cutscene restrictions still apply.
 
 The first line identifies the company, sector or market even if the HUD hides the sender. A linked report can show the source and beneficiary together. Opening any phone screen clears pending alerts. Events that happen during phone use still update News and the account, but only fresh events after closing the phone can trigger HUD alerts. Price triggers and protective orders remain independent.
 
