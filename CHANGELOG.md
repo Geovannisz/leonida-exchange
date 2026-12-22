@@ -1,3 +1,36 @@
+# Leonida Exchange 1.3.2 · Safety Net
+
+**A blocked upgrade or an oversized save should never cost you a portfolio.** Safety Net focuses on getting back into Market with your holdings, payments and history intact. Gameplay and controls carry over from After Hours.
+
+## Updating from an older release
+
+Close the game and launcher. Back up your story saves, runner and both Leonida history locations. Run Setup or extract the full ZIP and launch `Install.cmd`. Choose the executable you actually play. Reopen your usual save and check your holdings before trading.
+
+[Leonida Setup](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.2/Leonida-Setup.cmd) · [Full Windows ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.2/Leonida-Exchange-1.3.2-win64.zip) · [Recovery guide](https://github.com/Geovannisz/leonida-exchange#automatic-recovery)
+
+The installer recognizes the VISE components shipped with every previous Windows release, including 0.5.2 and 0.6.0, plus independent official bundles such as 0.9.5. It stages replacements and checks their hashes. If installation stops halfway, run it again to restore the previous files before retrying. Keep unfamiliar loaders intact. Modified files require review.
+
+## When a portfolio no longer fits
+
+If the game repeatedly runs out of shared save entries while reading a portfolio, the recovery helper looks for a unique matching Vodka save. **Close the game and launcher to let recovery finish.** The helper checks the slot again, exports a compact LX6 copy and backs up the original before installing the next version. Check `Leonida-Recovery/automatic.log` in your Windows user folder before restarting.
+
+- Ambiguous or changed saves stay untouched. Missing pages or damaged data may require an earlier backup.
+- For manual recovery, run `Recover.cmd` from the extracted ZIP. Choose by date. The action shown beside the save runs immediately. A ZIP-only entry leaves the game unchanged.
+- Vodka can prune earlier versions when loading. Keep the external backup. To disable automatic recovery, create `disable-auto-recovery.txt` in the installed `LeonidaExchange` folder.
+
+## What we checked
+
+We tested direct upgrades from all 14 previous Windows releases in isolated installations, including repeat installs, loader conflicts and interrupted writes. A recovered portfolio went from 16 pages to 11 while retaining 10,700 candles with its matching cache. It stayed within 12 pages across 300 simulated days. Automatic insertion was tested in a temporary profile. These checks do not establish compatibility with every custom runner or mod combination.
+
+Windows x64 · Game profile 1.0.2.1 · VISE 0.9.7 included
+
+## Additional fixes
+
+- Story loading distinguishes missing, unread, malformed and stale pages. It protects previously seen roots, retries late reads and registers pages in order. Failed writes restore earlier pages where supported. The VISE API cannot make multi-page updates atomic.
+- Fixed provisional cash left by an interrupted order and compensation that could include unrelated balance changes. Pending credits remain protected against resubmission. Dividend validation rejects overlapping income allocations.
+- Applied the existing reserve check to sector funds depleted by accelerated calendar jumps. The digital basket still tracks its constituents.
+- Restricted the production plugin to its two VISE entry points. History access skips linked cache entries and linked history files. Phone artwork, controls and translations carry forward from After Hours.
+
 # 🌆 Leonida Exchange 1.3.1 · After Hours
 
 **Your portfolio goes wherever your story goes.** This update gives long campaigns more room to save, keeps market alerts timely and makes opening and closing the exchange more reliable.
