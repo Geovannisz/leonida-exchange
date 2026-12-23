@@ -3,14 +3,14 @@
 </p>
 <h1 align="center">Leonida Exchange</h1>
 <p align="center"><strong>Trade 107 fictional assets from your in-game phone in Story Mode.</strong></p>
-<p align="center">1.3.2 · Safety Net · VISE 0.9.7</p>
+<p align="center">1.3.3 · Lifeline · VISE 0.9.8</p>
 <p align="center"><a href="https://buymeacoffee.com/geovanni"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" width="166"></a></p>
 
-**[New in 1.3.2](CHANGELOG.md)** · Repair installations, protect payments and [recover oversized portfolios](#story-save-recovery). [Leonida Setup](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.2/Leonida-Setup.cmd) · [Full Windows ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.2/Leonida-Exchange-1.3.2-win64.zip) · [Recovery guide](https://github.com/Geovannisz/leonida-exchange#automatic-recovery)
+**[New in 1.3.3](CHANGELOG.md)** · Repair installations, protect payments and [recover oversized portfolios](#story-save-recovery). [Leonida Setup](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.3/Leonida-Setup.cmd) · [Full Windows ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.3/Leonida-Exchange-1.3.3-win64.zip) · [Recovery guide](https://github.com/Geovannisz/leonida-exchange#automatic-recovery)
 
 A fuel delivery goes missing. Dealers draw down reserves, freight gets more expensive and a competitor may pick up new business. Follow that story from the first local report to the next shipment, with your phone open or closed.
 
-**1.3.2 · Safety Net** offers 107 tradable symbols across 16 sectors in the same four tabs. Trades settle through BuckMe. The app follows your language, calendar and story save. See [how a shortage spreads](#follow-a-supply-chain) and [which reports can reach your HUD](#alerts-while-playing).
+**1.3.3 · Lifeline** offers 107 tradable symbols across 16 sectors in the same four tabs. Trades settle through BuckMe. The app follows your language, calendar and story save. See [how a shortage spreads](#follow-a-supply-chain) and [which reports can reach your HUD](#alerts-while-playing).
 
 ![Leonida Exchange selected on the in-game phone](docs/screens/home.png)
 
@@ -25,20 +25,34 @@ Check the version beside Dividends in Market or look for the latest [LX] load en
 Use **Scan folder** for nested libraries or **Browse** to select the executable you launch. The installer checks standalone and independent VISE components by destination and SHA-256. Recognized optional components are upgraded only when present. Other mods, vise.ini and campaign files stay in place.
 
 1. Back up the runner, saves, LeonidaExchange.history and its cache together. Older builds may not read LX6.
-2. Close the game. Extract the entire ZIP and run Install.cmd. Choose your runner from the detected paths. **Bogdy (selected)** follows the version chosen in the Bogdy launcher. **Installed** means Leonida Exchange was found there. If several versions appear, check the folder before confirming. Use **Browse** if a custom build is missing. Discovery checks local installation folders, launcher settings and Windows installation records. It reads x64 executable headers and runtime markers without launching any candidates.
-3. Check vise.log for [LX] 1.3.2 loaded (VISE 0.9.7+), open the phone and check the chart, input prompts and BuckMe. Keep the old runner as a backup.
+2. Close the game and launcher. Extract the entire ZIP and run Install.cmd. Choose your runner from the detected paths. **Bogdy (selected)** follows the version chosen in the Bogdy launcher. **Installed** means Leonida Exchange was found there. If several versions appear, check the folder before confirming. Use **Browse** if a custom build is missing. Discovery checks local installation folders, launcher settings and Windows installation records. It reads x64 executable headers and runtime markers without launching any candidates.
+3. Check vise.log for [LX] 1.3.3 loaded (VISE 0.9.7+), open the phone and check the chart, input prompts and BuckMe. Keep the old runner as a backup.
 
 The installer runs offline using Windows PowerShell 5.1. It checks the runner architecture, required Windows graphics libraries and packaged runtime hashes. It installs the VISE loader, game profiles, official core, Luau plugin and standalone Leonida Exchange plugin. No separate Python, compiler or VISE download is required. Existing settings stay in place. Changed files are backed up under `Leonida-backups` in the runner directory.
 
 **VODKA 0.8.0** — On the tested build (7fc1ea06e380), Windows can load system XInput before the VISE proxy. The Windows installer recognizes this executable by SHA-256 and installs `mods/LeonidaViseVodka.dll`. Leave Native mods enabled. If the launcher reports a VISE manifest conflict, repair the managed installation with its matching official bundle before playing. Remove the adapter separately when uninstalling through a launcher that does not track it.
 
-Direct upgrades from all 14 published Windows packages (1.0.0 through 1.3.1) were tested in isolated runner layouts. Use the full installer. Unrecognized replacement loaders and cores still require review or repair.
+If Market disappears after installing ViceHook, run **Install.cmd** again. The recognized loader is preserved as xinput1_4_orig.dll. Never copy the Vodka adapter manually. Check the timestamp of vise.log before diagnosing a missing app.
 
 ### Repair and rollback
 
 Close the game and run Install.cmd again to repair missing files. A failed replacement triggers rollback. After an interruption, rerun the full installer in the same directory. Keep Leonida-backups intact. If a file changed during recovery, compare it with its backup before retrying. To revert a completed update, restore the matching backup including the runner, scripts, history and campaign.
 
 Use `./Install.ps1 -Runner "C:\Games\Vodka\vodka.exe" -CheckOnly` in PowerShell to inspect a target. Modified Leonida files and unfamiliar manifests require approval. Only add `-ConfirmReplacement` after reviewing the paths. Keep unknown xinput1_4.dll files intact. Repair the original loader or choose a separate compatible runner. Verify that only one loader starts VISE and check third-party plugin requirements.
+
+### Uninstalling Leonida Exchange
+
+Close the game and launcher. Extract the full Windows package and run **Uninstall.cmd**. Choose the installation you play. By default the external market history is kept for a later reinstall. Check the history option before clicking Uninstall to permanently remove the runner's shared Leonida chart history and recognized chart cache files for all campaigns using that runner.
+
+The tool removes recognized Leonida scripts, sounds, icon, recovery worker, plugin and the Leonida-specific Vodka adapter. It preserves VISE, shared loaders, unrelated files, existing backups and story saves, including any portfolio data inside them. Modified or unrecognized components may need manual review. If removal is interrupted, run the tool again to restore the unfinished transaction before retrying.
+
+### Installer recovery
+
+Close the game and launcher and run **Install.cmd**, even if Leonida is already installed. Leave the recovery box checked. The installer checks the selected Vodka runner's portable data folder or, if absent, a single recognized AppData profile. Each eligible slot is handled separately. Healthy saves are left alone. The installer never picks between multiple profiles or replaces an existing version.
+
+The installer compacts complete oversized portfolios. It can also salvage an untraded LX5 account with a short final page. The original checksum cannot be verified in that case. This narrow repair requires zero cash, realized gains, positions and trades, a complete asset list, and a byte-for-byte match of the decoded and re-encoded account section. It discards the damaged embedded chart history. Keep the backup until you have checked your progress in game.
+
+The original ZIP, repaired ZIP and installation log are in **Leonida-Recovery** under your Windows user folder. Vodka can prune older versions when loading. Keep those external backups. If the launcher was open, close it and rerun Install.cmd. If a slot is still skipped, check the latest install log before trying manual recovery. The disable-auto-recovery.txt flag also disables this installer pass.
 
 ### Automatic recovery
 
@@ -48,7 +62,7 @@ Only one matching, unchanged Vodka slot can be updated. The helper verifies the 
 
 ### Story save recovery
 
-Wait for the campaign to load. Check vise.log for the page and status. Missing data or a checksum mismatch requires a complete backup. VISE 0.9.7 shares 16 names of 4 KiB each. The social service uses one and other mods can register more. Allocation errors can leave complete older portfolios inaccessible.
+Wait for the campaign to load. Check vise.log for the page and status. Missing data or a checksum mismatch requires a complete backup. VISE 0.9.8 shares 16 names of 4 KiB each. The social service uses one and other mods can register more. Allocation errors can leave complete older portfolios inaccessible.
 
 1. Close the game and launcher. Back up your profile and histories. Run Recover.cmd. Choose the affected save by date and number. D shows details and A accepts a backup folder or a ZIP containing a single v-number folder. Never select the mod ZIP.
 2. Enter the save number once to run the action shown beside its date. Enter alone cancels. Every successful recovery creates a verified ZIP in Leonida-Recovery under your Windows user folder.
@@ -59,9 +73,9 @@ The converter validates complete checksummed LX2–LX6 records in recognized SAR
 
 ### Compatibility
 
-The table includes earlier releases. The 1.3.2 phone app, LX6 loading and BuckMe transactions were observed in game. Automatic recovery was tested in an isolated profile. The reference runtime is VISE 0.9.7. Launcher integration depends on the installed version. Launcher removal may leave optional components behind.
+The table includes earlier releases. Version 1.3.3 was tested in game on Vodka. Automatic recovery was tested in an isolated profile. The reference runtime is VISE 0.9.8. Launcher integration depends on the installed version. Launcher removal may leave optional components behind.
 
-Requires a working **Windows x64** runner that loads VISE (0.9.7 recommended) and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
+Requires a working **Windows x64** runner that loads VISE (0.9.8 recommended) and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
 
 | Runner family | Select | Evidence |
 | --- | --- | --- |
@@ -84,7 +98,7 @@ Layout tests use stand-in x64 executables to check installation, repeat installa
 
 LX6 preserves the existing history file and upgrades LX1–LX5 accounts on the next successful checkpoint. Earlier releases cannot read LX6. Restore matching story and history backups before rolling back.
 
-The ASI checks the exact 0.9.7 Windows core before accessing its phone prompt structures. RGBA uploads, combined BuckMe reads and bank transactions use the official interfaces. The app tracks phone screen occupancy and releases its token on exit. Compatible newer Windows bundles for profile 1.0.2.1 can use the public GameUI v1 path with host ABI major 1, minor 10 or newer. They use stock prompts and grid refresh. Changed proxies may need separate VISE startup support.
+The ASI checks the exact 0.9.8 Windows core before accessing its phone prompt structures. RGBA uploads, combined BuckMe reads and bank transactions use the official interfaces. The app tracks phone screen occupancy and releases its token on exit. Compatible newer Windows bundles for profile 1.0.2.1 can use the public GameUI v1 path with host ABI major 1, minor 10 or newer. They use stock prompts and grid refresh. Changed proxies may need separate VISE startup support.
 
 ## Living Dividends
 
@@ -304,8 +318,8 @@ For a move to another PC, copy **both the story saves and `LeonidaExchange.histo
 - **Balance looks sufficient but a trade fails?** Check that BuckMe is unlocked, the main account can cover the order and the story save is available. If transfers lock after a failed bank operation, check the balance before reloading.
 - **Loader conflict** means the runner already has a different `xinput1_4.dll`. The installer leaves it alone. Use a separate compatible runner folder. The same applies to other VISE versions.
 - **Phone stops responding?** Hold **F10** (also opens VODKA settings) to exit even from the trading controls. If the display fails to attach or refresh, the app closes after two seconds of script time. These safeguards require script ticks to be running.
-- **Missing after a VISE update?** Check for the public GameUI v1 or verified 0.9.7 startup message. Check `vise.log` for LeonidaExchange plugin load errors. If incompatible, try the bundled 0.9.7 runtime in a separate runner folder.
-- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.3.2 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
+- **Missing after a VISE update?** Check for the public GameUI v1 or verified 0.9.8 startup message. Check `vise.log` for LeonidaExchange plugin load errors. If incompatible, try the bundled 0.9.8 runtime in a separate runner folder.
+- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.3.3 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
 - **Trading disabled?** Wait for Story Mode to finish loading. Missing or inconsistent pages suspend trading. See [story save recovery](#story-save-recovery). VISE shares 16 blocks of 4 KiB across scripts. Keep a backup of your save.
 - **Remove the app** with the game closed by moving `plugins/LeonidaExchange.asi`, `LeonidaExchange/` and `scripts/leonida_exchange/` outside the runner. Leave shared VISE files in place.
 
@@ -317,7 +331,7 @@ Leonida Exchange is free to play. If you enjoy the mod, you can help me spend mo
 
 ## Credits
 
-Built on [VISE 0.9.7](https://github.com/letilav0/VISE/releases/tag/v0.9.7) with phone, rendering and banking support inside a separate plugin. Location data comes from [LeonidaPedia](https://www.leonidapedia.wiki/map/). New icons are original interpretations. Earlier brand references are catalogued in [badges.csv](i18n/badges.csv). Third-party notices are included in the ZIP. This is an independent story mode mod.
+Built on [VISE 0.9.8](https://github.com/letilav0/VISE/releases/tag/v0.9.8) with phone, rendering and banking support inside a separate plugin. Location data comes from [LeonidaPedia](https://www.leonidapedia.wiki/map/). New icons are original interpretations. Earlier brand references are catalogued in [badges.csv](i18n/badges.csv). Third-party notices are included in the ZIP. This is an independent story mode mod.
 
 ## License
 

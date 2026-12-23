@@ -1,3 +1,43 @@
+# 🛟 Leonida Exchange 1.3.3 — Lifeline
+
+**Market missing from your phone after installing another mod? Seeing Story Save Unavailable before your first trade?** Lifeline fixes two ways those problems can happen and brings save repair into the installer. Your trading rules, economy and portfolio format stay the same.
+
+## 📲 Getting Market back on the phone
+
+- **VISE 0.9.8 is included.** The standalone plugin now uses the updated phone layout. Private phone controls and grid repair run only on the verified Windows core. Compatible public GameUI runtimes keep their standard prompts.
+- A registration received while the home screen is closed can be pending. Leonida keeps its ID and retries by name when you open the phone. A lost registration gets a fresh ID after a short delay. A temporary outage keeps the existing one.
+- On the verified core, Leonida can restore a missing tile in an empty, previously allocated single slot. It leaves occupied slots and multipage layouts alone. A missing icon now produces a repair hint in vise.log.
+- **Income and Dividends** now show ← → to switch views and ↑ ↓ to scroll, alongside the reinvestment or payout control on keyboard and controller.
+
+## 🔌 Playing alongside other mods
+
+- A ViceHook installation can replace the XInput loader that starts VISE. In that case the entire app disappears before Leonida can log anything. Install.cmd now recognizes the tested ViceHook loader, backs it up and keeps it working as xinput1_4_orig.dll behind the VISE proxy.
+- A conflicting existing chain or an unknown replacement loader stops the repair. Keep those files and review the reported path. Other ViceHook builds may need a separate setup.
+- **Do not copy LeonidaViseVodka.dll into mods by hand.** The adapter checks the exact Vodka 0.8.0 executable and supported official proxies. Setup archives recognized misplaced copies and protects unknown files.
+- Repair supports the official 0.9.8 bundle and upgrades from 0.9.7. Compatible newer runtimes are preserved.
+
+## 💾 Story save repair, even before your first trade
+
+- **Run Install.cmd again even if you are up to date.** It checks eligible Vodka slots after installation or repair. A portable runner takes priority over AppData. Ambiguous profiles, unfinished writes and changed saves are skipped.
+- An older LX5 portfolio can run out of shared VISE entries before the game can convert it. The offline repair can compact a complete portfolio into LX6 and retain matching chart history externally. One regression case went from 16 pages to 11 with all 3 positions, 55 records and 10,700 candles preserved.
+- A different LX5 failure left the final chart page short on an account that had never traded. Recovery can now keep the verified account section and omit damaged charts in this narrowly defined case. It refuses this shortcut if trades or balances are present.
+- Automatic repair checks the latest eligible version of each slot even when older versions remain. Background recovery follows the same profile selection. Manual recovery gives clearer reasons for skipped saves and distinguishes an empty search from a failed scan.
+- **Originals stay backed up.** Check Leonida-Recovery in your Windows user folder for backups, repaired copies and logs. Verify your campaign and holdings before removing backups. Missing financial data or unreadable pages may still require an earlier complete save. Never delete numbered save files.
+
+## 🧹 Uninstall and reinstall
+
+- **Uninstall.cmd** lists recognized installations and checks ownership before removal. Leftover history alone does not qualify. Modified files, other mods, VISE, backups and campaign saves stay in place.
+- Keep external market history by default or explicitly remove shared charts and cache for that runner. Removing the app does not erase portfolio data embedded in a story save.
+- Installation and removal are available in all 14 supported languages.
+
+## 🚀 Updating from 1.3.2 or earlier
+
+Back up your runner, saves and external market history. Close the game and launcher. Extract the entire Windows ZIP and run **Install.cmd** against the executable you play. Keep the recovery option enabled for a save check. Open your usual campaign and verify Market before trading.
+
+For a missing icon, check that vise.log was updated during this launch and look for **[LX] 1.3.3 loaded**. An old log can mean VISE never started.
+
+🖥️ Windows x64 · Profile 1.0.2.1 · VISE 0.9.8 included in the full Windows package
+
 # Leonida Exchange 1.3.2 · Safety Net
 
 **A blocked upgrade or an oversized save should never cost you a portfolio.** Safety Net focuses on getting back into Market with your holdings, payments and history intact. Gameplay and controls carry over from After Hours.
