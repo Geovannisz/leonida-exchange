@@ -2,8 +2,16 @@
   <img src="scripts/leonida_exchange/icon.png" width="112" alt="Leonida Exchange sunset chart icon">
 </p>
 <h1 align="center">Leonida Exchange</h1>
-<p align="center"><strong>Trade 107 fictional assets from your in-game phone in Story Mode.</strong></p>
-<p align="center">1.3.3 · Lifeline · VISE 0.9.8</p>
+<p align="center">Trade stocks and crypto, follow local news and collect dividends from your phone in Story Mode.</p>
+
+<p align="center">
+  <strong><a href="https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.3/Leonida-Setup.cmd">Download for Windows</a></strong> &nbsp; · &nbsp;
+  <a href="https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.3/Leonida-Exchange-1.3.3-win64.zip">Full ZIP</a> &nbsp; · &nbsp;
+  <a href="#installation">Installation</a> &nbsp; · &nbsp;
+  <a href="#controls">Controls</a> &nbsp; · &nbsp;
+  <a href="#troubleshooting">Troubleshooting</a> &nbsp; · &nbsp;
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
 <div align="center">
 
@@ -11,13 +19,13 @@ https://github.com/user-attachments/assets/8bc220bf-bc33-4b07-bcbe-f1a1cbeb9ea9
 
 </div>
 
-<p align="center"><a href="https://buymeacoffee.com/geovanni"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" width="166"></a></p>
+## A market that moves while you play
 
-**[New in 1.3.3](CHANGELOG.md)** · Repair installations, protect payments and [recover oversized portfolios](#story-save-recovery). [Leonida Setup](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.3/Leonida-Setup.cmd) · [Full Windows ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.3/Leonida-Exchange-1.3.3-win64.zip) · [Recovery guide](https://github.com/Geovannisz/leonida-exchange#automatic-recovery)
+A fuel truck goes up in flames. Minutes later, a shortage hits the news and a rival supplier starts gaining ground. Open your phone to [follow the story](#follow-a-supply-chain), or [turn on alerts](#alerts-while-playing) and keep driving.
 
-A fuel delivery goes missing. Dealers draw down reserves, freight gets more expensive and a competitor may pick up new business. Follow that story from the first local report to the next shipment, with your phone open or closed.
-
-**1.3.3 · Lifeline** offers 107 tradable symbols across 16 sectors in the same four tabs. Trades settle through BuckMe. The app follows your language, calendar and story save. See [how a shortage spreads](#follow-a-supply-chain) and [which reports can reach your HUD](#alerts-while-playing).
+- **Trade** [107 assets across 16 sectors](#asset-directory). Compare price charts and settle trades through BuckMe.
+- **Earn dividends** while you explore. Check the [dividend calendar](#living-dividends) for upcoming payouts and your statement for payments received.
+- **Manage risk** with [stop-loss and take-profit orders](#advanced-orders). Your positions stay with your story save.
 
 ![Leonida Exchange selected on the in-game phone](docs/screens/home.png)
 
