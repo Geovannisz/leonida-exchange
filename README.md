@@ -5,11 +5,7 @@
 <p align="center"><strong>Trade 107 fictional assets from your in-game phone in Story Mode.</strong></p>
 <p align="center">1.3.3 · Lifeline · VISE 0.9.8</p>
 
-<div align="center">
-
-https://github.com/user-attachments/assets/28af66d8-33c6-422b-893f-0cf2924ce0fa
-
-</div>
+<video controls width="100%" src="https://github.com/user-attachments/assets/28af66d8-33c6-422b-893f-0cf2924ce0fa"></video>
 
 <p align="center"><a href="https://buymeacoffee.com/geovanni"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" width="166"></a></p>
 
