@@ -5,18 +5,11 @@
 <p align="center"><strong>Trade 107 fictional assets from your in-game phone in Story Mode.</strong></p>
 <p align="center">1.3.3 · Lifeline · VISE 0.9.8</p>
 
-<p align="center"><a href="https://youtu.be/GzXHZlDPydE"><img src="https://i.ytimg.com/vi/GzXHZlDPydE/maxresdefault.jpg" width="720" alt="Watch Leonida Exchange gameplay on YouTube"></a></p>
-<p align="center"><a href="https://youtu.be/GzXHZlDPydE"><strong>▶ Watch Leonida Exchange in action on YouTube</strong></a></p>
-
-
-
-<details>
-<summary>Watch the compact MP4 on GitHub (1080p, 20 MB)</summary>
+<div align="center">
 
 https://github.com/user-attachments/assets/28af66d8-33c6-422b-893f-0cf2924ce0fa
 
-</details>
-
+</div>
 
 <p align="center"><a href="https://buymeacoffee.com/geovanni"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" width="166"></a></p>
 
