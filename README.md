@@ -364,7 +364,7 @@ Built on [VISE 0.9.10](https://github.com/letilav0/VISE/releases/tag/v0.9.10) wi
 
 You can play, make personal changes, share the unchanged release for free with credit, and publish separate community patches. Any launcher or port, including Americas Launcher and Jaxe, may bundle, install and update the official mod without asking first. Keep the mod free and credit [Leonida Exchange by Geovannisz](https://github.com/Geovannisz/leonida-exchange) in the listing or credits. Monetized gameplay videos are welcome. Selling the mod or distributing a modified build requires written permission. See the [Leonida Exchange Community License](LICENSE) for details.
 
-Releases through 1.3.3 and material previously released under [MIT](LICENSE-MIT) keep their original terms. Third-party components retain their own licenses. See the notices in the Windows ZIP.
+Releases through 1.3.3 and material previously released under [MIT](docs/licenses/MIT-Legacy.txt) keep their original terms. Third-party components retain their own licenses. See the notices in the Windows ZIP.
 
 ## Support the project
 
