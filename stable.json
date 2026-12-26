@@ -1,9 +1,21 @@
 {
-  "tag_name": "v1.3.3",
+  "tag_name": "v1.3.4",
   "assets": [
     {
-      "name": "Leonida-Exchange-1.3.3-win64.zip",
-      "digest": "sha256:c26d577ade4affa3db127c6d9fe78203d177975ded4adf2bfa9a09686d1c82d6"
+      "name": "Leonida-Exchange-1.3.4-linux-experimental.zip",
+      "digest": "sha256:7d6f9b6ae852ec21bbd5272a22086b38dafdafba2a41290d1ed242e1f2e47153"
+    },
+    {
+      "name": "Leonida-Exchange-1.3.4-win64.zip",
+      "digest": "sha256:a8970156a64d55dda7fa8ceb4c37b4deee09fa8d1c607f8b9923fde52c64ca1d"
+    },
+    {
+      "name": "Leonida-Setup.cmd",
+      "digest": "sha256:76d11d8ba23dd845bfcc73274bd8264b431abe84f522c4f54fc1591776f17471"
+    },
+    {
+      "name": "Leonida-Setup.sh",
+      "digest": "sha256:a64f7b70affb03d8034237bcedcc34d55a7508f6060867ed82d6fa88d32733f7"
     }
   ]
 }

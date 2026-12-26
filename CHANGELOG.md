@@ -1,3 +1,38 @@
+# 🧭 Leonida Exchange 1.3.4 — Wayfinder
+
+**Which runner actually starts your game?** Wayfinder helps you find it, check what loaded and get support when Market is missing. Your trading rules, portfolio format and market balance stay the same.
+
+## 📍 Choose the right runner
+
+- The Windows installer checks launcher settings, active executables, installed copies and known libraries. It recognizes more Americas Launcher layouts, including Jaxe and ReVictory, and checks selected Bogdy versions.
+- Drop a folder or executable onto Install.cmd. Large executable sections are sampled where runtime strings can occur. Renamed tools, build intermediates and small launcher wrappers are filtered out.
+- Multiple results stay visible for your selection. Experimental detection still needs a working VISE phone interface.
+
+## 🔌 VISE 0.9.10
+
+- The standalone plugin uses the 0.9.10 SDK. Exact 0.9.9 and 0.9.10 Windows cores enable the private HUD, phone prompts and grid repair. Other compatible builds retain public GameUI v1.
+- The optional adapter checks the specific Vodka 0.8.0 executable and recognized XInput proxies. Leave it to the installer.
+- Updated component inventories cover earlier releases and independent bundles. Reinstalling recognizes its own runtime, so missing files can be repaired without replacing custom settings. The installer preserves compatible newer runtimes.
+
+## 🩺 Diagnose a missing app
+
+- Diagnose.cmd checks files and the latest VISE session separately. It flags old logs, loader chains, missing phone registration, duplicate scripts and common startup errors. A first launch can still be pending after a successful installation.
+- Save a filtered report locally. The **Get support · Fluxer** button opens the [mod forum](https://fluxer.com/channels/1574511353316511744/1582249230783741953). You decide what to share.
+- A Windows process snapshot replaces the recovery helper’s timed external process query. Keep the game and launcher closed for save repair.
+
+## 📦 Pick your package
+
+- **Windows** includes offline setup, repair, diagnostics and removal. Use the full ZIP for updates from earlier versions.
+- **🎮 Built-in launcher options.** Use Americas Launcher or Jaxe to manage the mod directly. Manual Windows instructions now use the same Windows ZIP.
+- **🐧 Experimental Linux needs more testers.** Wine/Proton includes SteamOS discovery, verification, rollback and ZIP recovery. The separate native PengVIn F8 viewer shows charts, news and dividends using demo data or an imported copy. No live trading, BuckMe or save writes.
+- **🌐 Linux updates.** The SHA-256 verified updater and offline menu share a dynamic port catalog, status labels and 14 languages. The viewer supports those languages too. Technical diagnostics may appear in English.
+
+## 📜 Community License
+
+Free official redistribution and launcher integration are welcome with credit and a link. Earlier releases through 1.3.3 and previously MIT-licensed material retain their original terms. See LICENSE, LICENSE-MIT and the third-party notices.
+
+---
+
 # 🛟 Leonida Exchange 1.3.3 — Lifeline
 
 **Market missing from your phone after installing another mod? Seeing Story Save Unavailable before your first trade?** Lifeline fixes two ways those problems can happen and brings save repair into the installer. Your trading rules, economy and portfolio format stay the same.

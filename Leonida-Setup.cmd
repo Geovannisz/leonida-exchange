@@ -4,7 +4,9 @@ set "PSModulePath="
 set "LX_SELF=%~f0"
 set "LX_TARGET=%~1"
 set "LX_CHECK=%~2"
-powershell.exe -NoProfile -STA -Command "$src=[IO.File]::ReadAllText($env:LX_SELF); & ([scriptblock]::Create($src.Substring($src.LastIndexOf('# LX-BEGIN')+10)))"
+set "PS=%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe"
+if defined PROCESSOR_ARCHITEW6432 set "PS=%SystemRoot%\Sysnative\WindowsPowerShell\v1.0\powershell.exe"
+"%PS%" -NoProfile -STA -Command "$src=[IO.File]::ReadAllText($env:LX_SELF); & ([scriptblock]::Create($src.Substring($src.LastIndexOf('# LX-BEGIN')+10)))"
 set "result=%errorlevel%"
 if not defined LX_TARGET pause
 exit /b %result%
@@ -38,7 +40,7 @@ try {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     [IO.Compression.ZipFile]::ExtractToDirectory($zip,$dir)
     $setup = Join-Path $dir 'Leonida-Exchange\Install.ps1'
-    $options = @()
+    $options = @("-AutoRepair")
     if ($env:LX_TARGET) { $options += @('-Runner',$env:LX_TARGET) }
     if ($env:LX_CHECK -eq '-CheckOnly') { $options += '-CheckOnly' }
     & "$PSHOME\powershell.exe" -NoProfile -STA -ExecutionPolicy Bypass -File $setup @options

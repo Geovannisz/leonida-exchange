@@ -1,21 +1,80 @@
-MIT License
-
+Leonida Exchange Community License 1.0
 Copyright (c) 2026 Geovannisz
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Official project: https://github.com/Geovannisz/leonida-exchange
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. Scope
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+This license covers original Leonida Exchange code, documentation and assets
+that Geovannisz owns and distributes under these terms ("the Mod"). You
+receive a worldwide, non-exclusive, royalty-free license on the terms below.
+You retain ownership of your own original contributions.
+
+Earlier releases through 1.3.3 retain their original terms. Material already
+offered under MIT remains available under MIT, including when reused here.
+See LICENSE-MIT. These conditions apply only to rights you need from this
+license. They do not limit independent implementations of ideas or mechanics,
+rights under applicable law, or the viewing and forking rights granted by
+GitHub's terms for a public repository.
+
+Third-party components and content remain subject to their own terms, even
+when embedded in a binary. Keep their notices and follow their licenses.
+This license grants no rights to the underlying game or third-party marks.
+
+2. What you may do
+
+- Play, study, back up and privately modify the Mod. You may share changes
+  privately with collaborators for development and testing.
+- Publish gameplay, screenshots, tutorials, reviews and streams, including
+  monetized content. No special credit format is required for these uses.
+- Anyone may promote, mirror and freely redistribute official releases with
+  credit as described in Section 3. This includes Americas Launcher, Jaxe
+  and every other launcher, port, modpack or distribution platform. No prior
+  approval or separate agreement is required.
+- You may bundle, preinstall, download, install and automatically update the
+  Mod. You may change packaging and installation paths or use a separate
+  installer, provided the Mod's contents and notices remain intact. Other
+  features of your platform may be paid as long as users can obtain the Mod
+  through your platform without paying.
+- Publish free, separate translations, fixes, compatibility patches and
+  add-ons that require the original Mod. You may include the excerpts or
+  replacement resources reasonably needed for that purpose. Do not include
+  a working copy of the Mod or enough material to substitute for it.
+- Submit changes to the official project and use GitHub forks to collaborate.
+
+3. Credit and fair distribution
+
+For redistribution, name Leonida Exchange, credit Geovannisz and link to the
+official project prominently where people obtain the files. A suitable
+credit is "Leonida Exchange by Geovannisz" followed by the URL above. In a
+launcher or collection, the Mod's own listing or credits panel is enough.
+Include this license and preserve all applicable copyright and license
+notices. Label community changes as unofficial, describe what changed and
+identify their author separately. Do not claim authorship or ownership of
+the original work, imply endorsement, or pass off a copy as your own mod.
+
+Without prior written permission from Geovannisz, you may not:
+
+- Sell, rent, sublicense for a fee or charge for access to the Mod or its
+  covered parts, including through paid bundles, subscriptions, mandatory
+  donations or early access. Ordinary hosting ads and voluntary donations
+  are fine if the same files are freely available without payment.
+- Publish or distribute a modified build, renamed copy, standalone fork or
+  another product incorporating covered parts, except as allowed above.
+  Giving credit alone does not authorize a reupload with minor edits.
+
+4. Other permissions and termination
+
+For other uses, contact Geovannisz through the official project. Separate
+written permissions remain valid on their own terms. All rights not granted
+are reserved. If you violate these terms, your permissions under this license
+end automatically. They are restored if you fully correct the violation
+within 30 days of learning of it. This does not affect compliant recipients.
+
+5. Warranty
+
+To the extent permitted by law, the Mod is provided "as is", without express
+or implied warranties, including merchantability, fitness for a particular
+purpose and noninfringement. To the extent permitted by law, the authors and
+copyright holders are not liable for claims or damages arising from the Mod
+or its use.
