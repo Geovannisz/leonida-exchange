@@ -101,7 +101,7 @@ A headline lands. Open it from the notification, inspect the price move, plan yo
 
 ## 📜 Community License
 
-Free official redistribution and launcher integration are welcome with credit and a link. Earlier releases through 1.3.3 and previously MIT-licensed material retain their original terms. See LICENSE, [the legacy MIT notice](LICENSE-MIT) and the third-party notices.
+Free official redistribution and launcher integration are welcome with credit and a link. Earlier releases through 1.3.3 and previously MIT-licensed material retain their original terms. See LICENSE, [the legacy MIT notice](docs/licenses/MIT-Legacy.txt) and the third-party notices.
 
 ---
 
