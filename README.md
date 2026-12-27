@@ -191,13 +191,31 @@ Buying takes money directly from BuckMe. Closing pays back the remaining positio
 
 **Trading Desk** is one tab right of Chart. Switch sections with Q/E or the right stick. Preview risk, place conditional orders, fund recurring buys, manage positions and review receipts. [Read the trading rules, controls and save guide](docs/Trading-Desk.md).
 
-| Wallet | Trade | Manage |
-| --- | --- | --- |
-| ![Portfolio](docs/screens/wallet.png) | ![Ticket](docs/screens/order.png) | ![Position](docs/screens/manage.png) |
-| **Pending** | **History** | **Performance** |
-| ![Orders](docs/screens/pending.png) | ![Receipt](docs/screens/receipt.png) | ![Statistics](docs/screens/stats.png) |
+### Follow a trade from entry to exit
 
-These six images use the internal HD renderer with sample portfolios. Earlier screenshots elsewhere on this page show previous releases.
+The eCola ticket shows what happens if the price moves against you. Read the stop and liquidation levels before confirming. Once the position opens, adjust protection or close just part of it.
+
+| Plan the trade | Review exposure | Manage a position |
+| --- | --- | --- |
+| ![Plan the trade](docs/screens/desk-trade.png) | ![Review exposure](docs/screens/desk-review.png) | ![Manage a position](docs/screens/desk-manage.png) |
+
+### Build a portfolio
+
+Open **Wallet** to see your holdings. Switch to the sector view to spot concentration, then open a company to compare its market value with your cost and dividend income.
+
+| My Portfolio | Sector weights | Holding details |
+| --- | --- | --- |
+| ![My Portfolio](docs/screens/desk-wallet.png) | ![Sector weights](docs/screens/desk-sectors.png) | ![Holding details](docs/screens/desk-holding.png) |
+
+### Check your record
+
+**Desk → Profile** shows how often your entries follow news, how widely you invest and how much dividends contribute to gains. Open **Wallet → Performance** to compare returns with LDX. Select an event in **History** to inspect the receipt.
+
+| Investor profile | Performance | Trade receipt |
+| --- | --- | --- |
+| ![Investor profile](docs/screens/desk-stats.png) | ![Performance](docs/screens/desk-performance.png) | ![Trade receipt](docs/screens/desk-receipt.png) |
+
+[Explore all order types, pending orders and history in the screenshot gallery](docs/Gallery.md). These English previews use the app’s HD renderer with simulated trades and news. Earlier gameplay images show previous releases.
 
 ## News · follow a story
 
@@ -212,7 +230,12 @@ The clock beneath the story counter shows current game time. Each card keeps its
 | Entire economy | Market with all filters cleared |
 | No linked destination | Stay in the feed |
 
-![News showing a crypto sector report and its Market destination](docs/screens/news.png)
+Open a headline to see the company and its reported price move. The buttons under the headline lead to the chart and sector. Scroll down to compare the event window with live quotes.
+
+| News feed | Full article | Market reaction |
+| --- | --- | --- |
+| ![News feed](docs/screens/desk-feed.png) | ![Full article](docs/screens/desk-top.png) | ![Market reaction](docs/screens/desk-impact.png) |
+
 
 Back retraces a selection. Open a sector story, choose a company and press Back twice to return to the original report. Changing tabs manually starts a new route.
 
