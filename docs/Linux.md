@@ -1,19 +1,11 @@
 # 🐧 Linux · Experimental
 
-Both paths need more gameplay testing. Back up your files and close the game and launcher. Use Python 3.11+. Run **one** of these commands.
+Wine and Proton need more gameplay testing. Back up your files and close the game and launcher. Use Python 3.11+. Run **one** of these commands.
 
 - Online, run `sh Leonida-Setup.sh` to check the latest published release and verify its download.
 - Offline, extract the complete Linux ZIP and run `python3 -IB setup.py` inside the extracted folder.
 
 Choose a port by name or number. Add `--list` to show options or `--language pt_BR` to override automatic detection. Supported codes are en, pt_BR, pt_PT, es_ES, es_MX, de, fr, it, pl, ru, ja, ko, zh_CN and zh_TW. Technical errors and some help text remain in English.
-
-## PengVIn · native x86-64, read only
-
-Select your configured mods directory, then enable Market Viewer in Mods. Open the phone and press F8. Press F8 again before closing the phone. While open, it can cover other 512 × 1024 surfaces. Use arrows to browse, Enter for charts, Tab for periods, I for dividends and N for news. No trading, live quotes, BuckMe access or save writes. The viewer starts with demo data. To remove, disable the module and move its folder out of mods.
-
-To import a portfolio from an intact VISE slot copy, run `python3 tools/export.py /copy/v3073 .` inside the installed leonida-exchange folder. Keep portfolio.lx private. Move an existing export elsewhere before refreshing. The installer stores your locale in language.txt.
-
-[Report results on Fluxer](https://fluxer.com/channels/1574511353316511744/1582249230783741953). Include distribution, runner version and steps. Keep personal data private.
 
 ## Wine, SteamOS and Proton
 
@@ -44,14 +36,10 @@ For Steam launch options with no existing DLL overrides, use the following line.
 env WINEDLLOVERRIDES="xinput1_4=n,b" %command%
 ```
 
-For Wine, replace %command% with the normal Wine command. If other overrides exist, merge the XInput entry into the existing list using a semicolon. Keep a single rule for XInput. The installer prints suggestions and leaves Steam settings, the registry, PengVIn run.sh and global overrides untouched. For a custom launch script set the variable for that invocation only. Start Story Mode, check the latest vise.log and open Market. To export just the filtered report, run python3 -IB linux/report.py "/path/to/runner-folder" en > Leonida-report.txt. Normal terminal output includes paths.
+For Wine, replace %command% with the normal Wine command. If other overrides exist, merge the XInput entry into the existing list using a semicolon. Keep a single rule for XInput. The installer prints suggestions and leaves Steam settings, the registry, and global overrides untouched. For a custom launch script set the variable for that invocation only. Start Story Mode, check the latest vise.log and open Market. To export just the filtered report, run python3 -IB linux/report.py "/path/to/runner-folder" en > Leonida-report.txt. Normal terminal output includes paths.
 
 ## Recovery and removal
 
 The Wine installation disables the Windows background importer. Find save roots with ./Recover.sh --list. Export from a **copy** using ./Recover.sh "/copies/v3073" "/copies/verified.zip" --luau "/path/to/luau". This requires the Luau CLI and a new output filename. Use --salvage only for the supported short final page of an unused LX5 portfolio. The tool never imports a ZIP into a live prefix. Keep the original and check the account before resuming play.
 
 Run sh Uninstall.sh "/path/to/runner.exe" to keep chart history. Add --remove-history only to discard shared history. Backups and the interrupted transaction journal are under Leonida-backups. Rerun the same operation after an interruption. Preserve that directory until recovery completes.
-
-## Native ELF runners
-
-The native Linux preload host lacks the required GameUI entry point. This applies to native PengVIn, Vesper and XMem configurations that use that host. An ELF executable cannot load the Windows plugin through LD_PRELOAD. Use a Windows PE runner under Wine or Proton for this experiment.

@@ -2,11 +2,16 @@
   <img src="scripts/leonida_exchange/icon.png" width="112" alt="Leonida Exchange sunset chart icon">
 </p>
 <h1 align="center">Leonida Exchange</h1>
+
+[📖 Full Trading Desk release notes](CHANGELOG.md) · [🎮 Controls and orders](docs/Trading-Desk.md)
+
+Windows setup detects Tequila, Anachronic, LMB 0.9.1, Darner Native, Coroq and Kelvaroq and uses VISE 1.1.0 for these runners. For Coroq and Kelvaroq, register `VISE-Hook\vise_kelvaroq_hook.dll` under Mods → Script hooks after installation. Detection does not guarantee in-game compatibility.
+
 <p align="center">Trade stocks and crypto, follow local news and collect dividends from your phone in Story Mode.</p>
 
 <p align="center">
-  <strong><a href="https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.4/Leonida-Setup.cmd">Download for Windows</a></strong> &nbsp; · &nbsp;
-  <a href="https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.4/Leonida-Exchange-1.3.4-win64.zip">Full ZIP</a> &nbsp; · &nbsp;
+  <strong><a href="https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.0/Leonida-Setup.cmd">Download for Windows</a></strong> &nbsp; · &nbsp;
+  <a href="https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.0/Leonida-Exchange-1.4.0-win64.zip">Full ZIP</a> &nbsp; · &nbsp;
   <a href="#installation">Installation</a> &nbsp; · &nbsp;
   <a href="#controls">Controls</a> &nbsp; · &nbsp;
   <a href="#troubleshooting">Troubleshooting</a> &nbsp; · &nbsp;
@@ -31,16 +36,25 @@ A fuel truck goes up in flames. Minutes later, a shortage hits the news and a ri
 
 ## Installation
 
+**Darner update** · Run Install.cmd directly. It checks the latest Darner logs for the native runner and preselects a validated match. The native runner uses the official VISE 1.1.0 core.
+
+**Dynamic Island** · Press F9 inside the app to move the header down 40 logical pixels and fit the remaining page below it. Press again to restore the standard layout. This session setting starts off. Inspired by [issue #11](https://github.com/Geovannisz/leonida-exchange/issues/11).
+
+
+**Testing 1.4.0 locally?** Use the full ZIP. Online updaters follow the published stable channel. Copy the runner, profile, history and cache together before opening a save. Updated portfolios require the new TD1 reader. Keep the matching old backup for a downgrade.
+
+**Darner on Windows** is experimental. Close the launcher and drag the root darner.exe onto Install.cmd. Verify the native destination before confirming. This route uses [VISE 1.1.0](https://github.com/letilav0/VISE/releases/tag/v1.1.0) and stock GameUI prompts. See [Darner setup and rollback](docs/Trading-Desk.md#darner--windows-preview). Use export only for recovery on this port.
+
 **Americas Launcher and Jaxe** include Leonida Exchange in their mod catalogs. Install or update it there if available. Use one installation method per runner.
 
-> 🐧 **Linux is experimental and needs more in-game testing.** The native PengVIn viewer is read only. Wine/Proton uses a Windows runner. [Linux setup and test instructions](docs/Linux.md)
+> 🐧 **Linux is experimental and needs more in-game testing.** Wine/Proton uses a Windows runner. [Linux setup and test instructions](docs/Linux.md)
 
 Choose **Leonida-Setup.cmd** to download the latest stable Windows ZIP, or extract the entire offline Windows ZIP to a separate folder and run **Install.cmd**. Drag a runner executable or folder onto Install.cmd to narrow the search. Compare the selected path with your launcher before continuing.
 
 | Package | When to use it |
 | --- | --- |
 | Windows win64.zip | First install, upgrade, repair, diagnosis or removal |
-| [Linux updater](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.4/Leonida-Setup.sh) · [Linux ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.3.4/Leonida-Exchange-1.3.4-linux-experimental.zip) | 🐧 Experimental. Wine/Proton or PengVIn (read only). [Guide](docs/Linux.md) |
+| [Linux updater](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.0/Leonida-Setup.sh) · [Linux ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.0/Leonida-Exchange-1.4.0-linux-experimental.zip) | 🐧 Experimental. Wine/Proton. [Guide](docs/Linux.md) |
 | [Manual installation](docs/Manual.md) | Advanced Windows users with compatible VISE. Use the files inside the Windows ZIP. |
 
 🏦 [Start earning dividends](#living-dividends) · Inspired by [@dividendlover93 in issue #3](https://github.com/Geovannisz/leonida-exchange/issues/3).
@@ -49,9 +63,9 @@ Check the version beside Dividends in Market or look for the latest [LX] load en
 
 Use **Scan folder** for nested libraries or **Browse** to select the executable you launch. The installer checks standalone and independent VISE components by destination and SHA-256. Recognized optional components are upgraded only when present. Other mods, vise.ini and campaign files stay in place.
 
-1. Back up the runner, saves, LeonidaExchange.history and its cache together. Older builds may not read LX6.
+1. Back up the runner, saves, LeonidaExchange.history and its cache together. Older builds cannot read a migrated TD1 portfolio.
 2. Close the game and launcher. Extract the entire ZIP and run Install.cmd. Choose your runner from the detected paths. **Bogdy (selected)** follows the version chosen in the Bogdy launcher. **Installed** means Leonida Exchange was found there. If several versions appear, check the folder before confirming. Use **Browse** if a custom build is missing. Discovery checks local installation folders, launcher settings and Windows installation records. It reads x64 executable headers and runtime markers without launching any candidates.
-3. Check vise.log for [LX] 1.3.4 loaded (VISE 0.9.7+), open the phone and check the chart, input prompts and BuckMe. Keep the old runner as a backup.
+3. Check vise.log for [LX] 1.4.0 loaded, open the phone and check the chart, input prompts and BuckMe. Keep the old runner as a backup.
 
 The installer runs offline using Windows PowerShell 5.1. It checks the runner architecture, required Windows graphics libraries and packaged runtime hashes. It installs the VISE loader, game profiles, official core, Luau plugin and standalone Leonida Exchange plugin. No separate Python, compiler or VISE download is required. Existing settings stay in place. Changed files are backed up under `Leonida-backups` in the runner directory.
 
@@ -98,9 +112,9 @@ The converter validates complete checksummed LX2–LX6 records in recognized SAR
 
 ### Compatibility
 
-Launcher integration and in-game compatibility are separate. ReVictory detection remains experimental. Other detected families include PengVIn, Vesper and XMem. Only Windows PE runners with the required APIs are candidates for installation. Native Linux hosts lack the required GameUI export in the tested VISE releases.
+Launcher integration and in-game compatibility are separate. ReVictory detection remains experimental. Other detected families include Vesper and XMem. Only Windows PE runners with the required APIs are candidates for installation. Native Linux hosts lack the required GameUI export in the tested VISE releases.
 
-The table includes earlier releases. Version 1.3.4 was tested in game on Windows. Automatic recovery was tested in an isolated profile. The reference runtime is VISE 0.9.10. Launcher integration depends on the installed version. Launcher removal may leave optional components behind.
+The table includes earlier releases. Version 1.3.4 was tested in game on Windows. Version 1.4.0 has offline test coverage. Darner has been tested in game. Automatic recovery was tested in an isolated profile. The reference runtime is VISE 0.9.10. Launcher integration depends on the installed version. Launcher removal may leave optional components behind.
 
 Requires a working **Windows x64** runner that loads VISE (0.9.10 recommended) and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
 
@@ -129,7 +143,7 @@ The ASI checks the exact 0.9.9 and 0.9.10 Windows cores before accessing its pho
 
 ## Living Dividends
 
-To view the dividend calendar, open **Market** and press **I / RS click / R3**. The calendar lists companies alphabetically by ticker. No minimum holding time applies. Use the up and down arrows to select a company, left or right to switch to the income statement, and confirm to inspect a company. On a live Chart, use **F / Y / Triangle** for the company report and up or down to switch pages. **Order** also opens the statement with F / Y / Triangle. Back retraces the selection.
+To view the dividend calendar, open **Market** and press **I / RS click / R3**. The calendar lists companies alphabetically by ticker. No minimum holding time applies. Use the up and down arrows to select a company, left or right to switch to the income statement, and confirm to inspect a company. On a live Chart, use **F / Y / Triangle** for the company report and up or down to switch pages. **Desk** also opens the statement with F / Y / Triangle. Back retraces the selection.
 
 - Each paying company has one decision daily. Cut times are 09:00, 10:30, 12:00, 14:00, 16:00 and 18:00, depending on the company. An estimate can change until declared one hour before the cut. Yield is per cycle. Suspension and recovery depend on simulated operating conditions. Some companies reinvest everything. Tokens do not pay. Eleven indices distribute independently at baseline daily rates of 0.65% to 1.55%, adjusted for performance.
 - Own a 1× long before the cut to qualify, including protected orders and fractional shares. The price drops by the distribution at the cut. Selling before the cut removes the units sold from eligibility. Selling after the cut preserves the entitlement. A rejected order plays a short cue and displays its cause in red. Existing alerts and risk thresholds take the adjustment into account. Shorts and leveraged contracts receive no cash and their result excludes the mechanical price drop. LDX tracks constituent market moves excluding this adjustment.
@@ -167,22 +181,23 @@ Move through history three candles at a time, up to one calendar month back. One
 
 ### Buy and sell with BuckMe
 
-At Live, confirm to focus the action bar. Choose **Buy** and set the whole-unit quantity with Up/Down. Hold to accelerate and tap for single units. The maximum uses the spendable bank stack. Purchases round the bank debit up to a whole dollar and carry the change in the save. Advanced orders still use margin. Each confirmation adds to one quick holding per ticker. Its average price is total invested divided by total units bought. Each purchase still has its own transaction record. **Sell** tracks the full holding until you choose a smaller quantity. The selection is remembered per ticker until you sell out or reload. Reduce the quantity with Down or hold to accelerate, then confirm. Eligible unprotected 1× longs sell in lot order. The chart only sells whole units. Older fractional quick holdings are converted to whole units with their remainder credited at the saved quote. Use **Order** to close a grouped holding or an individual order. Earlier lots remain separate.
+At Live, confirm to focus the action bar. Choose **Buy** and set the whole-unit quantity with Up/Down. Hold to accelerate and tap for single units. The maximum uses the spendable bank stack. Purchases round the bank debit up to a whole dollar and carry the change in the save. Advanced orders still use margin. Each confirmation adds to one quick holding per ticker. Its average price is total invested divided by total units bought. Each purchase still has its own transaction record. **Sell** tracks the full holding until you choose a smaller quantity. The selection is remembered per ticker until you sell out or reload. Reduce the quantity with Down or hold to accelerate, then confirm. Eligible unprotected 1× longs sell in lot order. The chart only sells whole units. Older fractional quick holdings are converted to whole units with their remainder credited at the saved quote. Use **Desk** to close a grouped holding or an individual order. Earlier lots remain separate.
 
 Buying takes money directly from BuckMe. Closing pays back the remaining position value. For example, closing a $100 lot worth $112.75 requests $112 and carries 75 cents into the next payout. Automatic exits can wait for the bank to reconnect. The displayed total may include secondary funds that BuckMe cannot debit.
 
 ## Advanced orders
 
-**Order** opens a ticket for the selected symbol. Choose **Long** to profit from a rise or **Short** to profit from a fall. Set margin and leverage, then confirm **Place order**. At 2×, a 5% price move changes the position by roughly 10% of margin. The available levels are 1×, 2×, 5× and 10×.
+**My Portfolio** is between Desk and News. See every holding without changing Favorites. Pick a row for cost, performance, income and links to the chart. Thanks to [@dividendlover93](https://github.com/dividendlover93) for the request.
 
-![Order ticket with margin, leverage, stop loss, take profit and alert settings](docs/screens/order.png)
+**Trading Desk** is one tab right of Chart. Switch sections with Q/E or the right stick. Preview risk, place conditional orders, fund recurring buys, manage positions and review receipts. [Read the trading rules, controls and save guide](docs/Trading-Desk.md).
 
-- **Stop loss and take profit** use a percentage of margin. Zero disables either rule. A sudden move can cross the threshold in one quote.
-- **Liquidation** closes leveraged positions at a loss of 95% of margin or more. Death or arrest also liquidates 5× and 10× positions. Liquidation consumes the margin.
-- **Price alerts** trigger when a quote crosses the target. Cancel an alert in Order. You can hold one quick position per symbol alongside 12 separate orders and 12 active alerts.
-- **Order** shows unrealized and realized gains separately. Scroll past the ticket to manage positions and alerts.
+| Wallet | Trade | Manage |
+| --- | --- | --- |
+| ![Portfolio](docs/screens/wallet.png) | ![Ticket](docs/screens/order.png) | ![Position](docs/screens/manage.png) |
+| **Pending** | **History** | **Performance** |
+| ![Orders](docs/screens/pending.png) | ![Receipt](docs/screens/receipt.png) | ![Statistics](docs/screens/stats.png) |
 
-For example, a $500 margin at 2× gives $1,000 exposure. A 15% stop corresponds to a $75 loss on that margin, roughly a 7.5% move against the position. The actual exit uses the quote that triggers the rule.
+These six images use the internal HD renderer with sample portfolios. Earlier screenshots elsewhere on this page show previous releases.
 
 ## News · follow a story
 
@@ -270,7 +285,7 @@ Restart with the controller connected. Try the D-pad, Cross, Triangle on Chart a
 If the game responds to your controller but Leonida Exchange only responds to the keyboard, open the app, release all buttons, then hold **L1 + R1** (Xbox **LB + RB**) together for at least one second without pressing other buttons. Release both buttons and let the other buttons go before navigating. Try the D-pad first, then open a chart and return. No trade is needed to test this.
 
 - The fallback reads the game's menu actions when VISE misses the shoulder buttons. It needs both tab actions to be available in the game. If your usual controls work, keep using them.
-- On PlayStation, use Cross to confirm, Circle to go back, Square for the secondary action and Triangle for the company report on Chart. The right stick works only if VISE receives its axis directly. Generic button labels can appear if the controller model is unknown.
+- On PlayStation, use Cross to confirm, Circle to go back, Square for phone reminders and Triangle for the company report on Chart. The right stick works only if VISE receives its axis directly. Generic button labels can appear if the controller model is unknown.
 - A phone navigation key on the keyboard or closing the app returns you to normal input. Hold the shoulders again to reactivate recovery.
 - If the shortcut does nothing, check `vise.log` for `[LX] opened from native phone tile` and `[LX] game menu controls enabled by shoulder chord`. Include the runner version, USB or Bluetooth connection and those lines in a report. Remove personal paths first.
 
@@ -288,12 +303,16 @@ In News, **F / Y / Triangle** cycles through HUD alert levels. The label beside 
 | Market · browse rows / change period | ↑ ↓ / ← → | D-pad ↑ ↓ / ← → |
 | Market · previous / next filter | Q / E | Right stick ← → |
 | Market · star / unstar | F | Y |
-| Market · Favorites / all | G | X |
 | Chart · change symbol / period | ← → / ↑ ↓ | D-pad ← → / ↑ ↓ |
 | Chart · browse history | Alt + ← / → | Right stick ← → |
 | Chart · choose Buy / Sell or adjust amount | ← → / ↑ ↓ | D-pad ← → / ↑ ↓ |
-| Order · move / edit | ↑ ↓ / ← → | D-pad ↑ ↓ / ← → |
-| News · scroll | ↑ ↓ | D-pad ↑ ↓ |
+| Desk · move / edit | ↑ ↓ / ← → | D-pad ↑ ↓ / ← → |
+| Desk sections | Q / E | Right stick left / right |
+| Desk · change step | I | RS click |
+| Wallet · performance | G | RS click |
+| News · open report or selected link | Enter | A |
+| News · scroll report | Wheel or ↑ ↓ | D-pad ↑ ↓ |
+| News · choose company or sector | ← → | D-pad ← → |
 
 The on-screen guide follows the last active device. Move the right stick past its dead zone and release to center for a single step. Camera suppression applies only while the app is visible. The triggers stay available for driving.
 
@@ -352,7 +371,7 @@ For a black screen or missing app, try the same runner in a clean copy and add o
 - **Loader conflict** means the runner already has a different `xinput1_4.dll`. The installer leaves it alone. Use a separate compatible runner folder. The same applies to other VISE versions.
 - **Phone stops responding?** Hold **F10** (also opens VODKA settings) to exit even from the trading controls. If the display fails to attach or refresh, the app closes after two seconds of script time. These safeguards require script ticks to be running.
 - **Missing after a VISE update?** Check for the public GameUI v1 or 0.9.9/0.9.10 verified UI startup message. Check `vise.log` for LeonidaExchange plugin load errors. If incompatible, try the bundled 0.9.10 runtime in a separate runner folder.
-- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.3.4 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
+- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.4.0 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
 - **Trading disabled?** Wait for Story Mode to finish loading. Missing or inconsistent pages suspend trading. See [story save recovery](#story-save-recovery). VISE shares 16 blocks of 4 KiB across scripts. Keep a backup of your save.
 - **Remove the app** with the game closed by moving `plugins/LeonidaExchange.asi`, `LeonidaExchange/` and `scripts/leonida_exchange/` outside the runner. Leave shared VISE files in place.
 
@@ -364,7 +383,7 @@ Built on [VISE 0.9.10](https://github.com/letilav0/VISE/releases/tag/v0.9.10) wi
 
 You can play, make personal changes, share the unchanged release for free with credit, and publish separate community patches. Any launcher or port, including Americas Launcher and Jaxe, may bundle, install and update the official mod without asking first. Keep the mod free and credit [Leonida Exchange by Geovannisz](https://github.com/Geovannisz/leonida-exchange) in the listing or credits. Monetized gameplay videos are welcome. Selling the mod or distributing a modified build requires written permission. See the [Leonida Exchange Community License](LICENSE) for details.
 
-Releases through 1.3.3 and material previously released under [MIT](docs/licenses/MIT-Legacy.txt) keep their original terms. Third-party components retain their own licenses. See the notices in the Windows ZIP.
+Releases through 1.3.3 and material previously released under [MIT](LICENSE-MIT) keep their original terms. Third-party components retain their own licenses. See the notices in the Windows ZIP.
 
 ## Support the project
 

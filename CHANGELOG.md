@@ -1,3 +1,75 @@
+# 📈 Leonida Exchange 1.4.0 — Trading Desk
+
+A headline lands. Open it from the notification, inspect the price move, plan your entry and see how the trade changed your portfolio. Trading Desk connects those steps on the phone.
+
+🧭 **Market → Chart → Desk → Wallet → News** · Quick Buy and Sell stay on Chart. Open a holding in Wallet and Back takes you home to that holding.
+
+## 📰 From the headline to the price
+
+- 🔔 Follow a news alert through the one-second opening screen straight into its article. Switch between the chart and sector links just below the headline. Return to the same reading position.
+- 🗞️ Read expanded stories in all 14 languages. Alternate versions, local place names when available and links between related events give follow-ups context. An article can distinguish the immediate reaction from later trading. Other events can affect the same price.
+- 📉 Compare the featured company, its price before and after the event and its peers. The reader groups quotes and timestamps, clips partially visible graphics at the panel edge and scrolls smoothly with the D-pad or mouse wheel. Language-aware wrapping includes Brazilian Portuguese hyphenation.
+
+## 🪪 Your investor profile
+
+- 📊 Profile replaces the old Return page. The style summary reflects your mix of event trading, income, focused holdings and diversified positions. A new account builds its profile as you trade.
+- 📰 **Entries after news** measures timing within 30 in-game minutes. Timing alone cannot establish why you traded.
+- 🧩 **Sector diversification** shows how much is invested outside your largest sector. **Dividends in gains** shows the contribution of income. Each bar has five localized descriptions in 20-point bands. Read these alongside your results and sample size.
+
+## 📱 Phone and controls
+
+- 🏝️ [#11 · Dynamic Island](https://github.com/Geovannisz/leonida-exchange/issues/11) — press **F9** inside the app for 40 logical pixels of clearance under the Real Florida Overhaul island. Press again to restore the standard layout. Starts off each session.
+- 🎮 Revised tile registration, opening and closing, dialer masking, navigation and input handling. The opening image is prepared while the tile has focus. X/Square stays free for reminders. Reach Favorites from Market, use the stick to switch Desk sections and click the right stick for Wallet performance.
+- 🧠 Rapid purchases could close the phone after BuckMe confirmed a debit. The default script budget rises from 22 to 32 MiB with earlier garbage collection under pressure. No extra purchase is submitted by this change.
+
+## 🔌 New Windows runner support
+
+- 🛠️ [#12 · VISE 1.1.0](https://github.com/Geovannisz/leonida-exchange/issues/12) — the new plugin supports the public GameUI v1 phone, image and save interfaces. Confirmed startup on Darner. The reported LMB mod combination still needs confirmation. Update the ASI and scripts together. Look for `[LX] public GameUI v1` in `vise.log`.
+- 🔎 Tequila uses the launcher configuration or adjacent tequila.exe. Anachronic targets bin/larp.exe or bin/hustler.exe. LMB 0.9.1 prefers the native runner. Darner checks recent logs and resolves native/darner.exe without moving folders.
+- 🧰 Coroq and Kelvaroq install into VISE-Hook. Register vise_kelvaroq_hook.dll in **Mods → Script hooks**. These six Windows routes use VISE 1.1.0. Classic routes retain 0.9.10. Detection was tested with simulated layouts for the five additional runners.
+- 🐧 Linux distribution now focuses on Wine and Proton. Direct PengVIn support has ended.
+
+## 💼 My Portfolio
+
+- Find your holdings independently of Favorites. Inspect average cost, current value, open and realized results, dividends, allocation and available funds.
+- Sort the list, check sector weight and open a company straight from your holdings. Track invested equity while keeping margin, reserves and outstanding payments separate.
+- Thank you **@dividendlover93** for requesting a dedicated portfolio and for inspiring Living Dividends.
+
+## 🎯 Plan an entry
+
+- Trade, Positions, Pending, History and Performance replace the old Order form. Switch sections with Q/E or the right stick. Follow the prompts for finer adjustments and confirmation.
+- Move a stop and watch the mini chart update. Labeled levels show entry, market price, targets, triggers, trailing protection and estimated liquidation. Arrows flag levels outside the chart.
+- Preview units, exposure, risk, potential gain and loss at 1×, 2×, 5× or 10×. A quote change can send a trade back for review.
+
+## ⏱️ Leave instructions
+
+- Choose Market, Limit, Stop, Stop Limit or One Cancels the Other. Set a 24-hour or seven-day deadline, or leave an instruction open until canceled. Armed stop limits survive a reload.
+- Fund up to 52 daily or weekly purchases in advance. Pause, resume or cancel a plan in Pending. Spare cash returns through settlement.
+- Orders follow observed market quotes, including during accelerated time. Stops can fill past their trigger. A limit can remain open after a gap.
+
+## 🛡️ Manage a position
+
+- Scale in, close a percentage or exit in full. Adjust margin independently of size where allowed. Update stops and targets, lock protection at entry or follow a favorable move with a trailing stop.
+- Inspect time held, extremes and realized results. Linked exits follow the remaining position and clear on closure.
+- Read current market sentiment, volatility, event exposure and dividend timing alongside the relevant headlines. Review forced exits and trade receipts even after a long time jump.
+
+## 📊 Check your record
+
+- Compare portfolio returns with LDX. Inspect win rate, average result and duration, streaks, drawdown, liquidation losses, leading companies and sectors, and long versus short results.
+- Partial exits count toward realized results without inflating the closed trade count. New statistics start with tracked activity. Existing saves keep their investments.
+- View the latest 96 events in History. Select an entry to see its receipt.
+
+## 🔧 Installation and compatibility
+
+- The Windows installer recognizes the Darner launcher and its native runner. This experimental route selects VISE 1.1.0 and uses public phone interfaces. The standard bundle keeps VISE 0.9.10 and the existing runner-specific checks.
+- Wine and Proton remain experimental.
+- The phone and installer support 14 languages. The desk includes keyboard, Xbox and PlayStation prompts.
+- Transfers record their intent before the bank call. Uncertain outcomes suspend further settlement until reconciliation. The new save extension protects updated accounts from older readers.
+
+**Before upgrading**, back up your runner, story saves, history and cache together. An older plugin needs its matching pre-upgrade save. Use the full Windows ZIP for offline installation. Confirm the new load entry in vise.log before trading.
+
+---
+
 # 🧭 Leonida Exchange 1.3.4 — Wayfinder
 
 **Which runner actually starts your game?** Wayfinder helps you find it, check what loaded and get support when Market is missing. Your trading rules, portfolio format and market balance stay the same.
@@ -24,12 +96,12 @@
 
 - **Windows** includes offline setup, repair, diagnostics and removal. Use the full ZIP for updates from earlier versions.
 - **🎮 Built-in launcher options.** Use Americas Launcher or Jaxe to manage the mod directly. Manual Windows instructions now use the same Windows ZIP.
-- **🐧 Experimental Linux needs more testers.** Wine/Proton includes SteamOS discovery, verification, rollback and ZIP recovery. The separate native PengVIn F8 viewer shows charts, news and dividends using demo data or an imported copy. No live trading, BuckMe or save writes.
+- **🐧 Experimental Linux needs more testers.** Wine/Proton includes SteamOS discovery, verification, rollback and ZIP recovery.
 - **🌐 Linux updates.** The SHA-256 verified updater and offline menu share a dynamic port catalog, status labels and 14 languages. The viewer supports those languages too. Technical diagnostics may appear in English.
 
 ## 📜 Community License
 
-Free official redistribution and launcher integration are welcome with credit and a link. Earlier releases through 1.3.3 and previously MIT-licensed material retain their original terms. See LICENSE, [the legacy MIT notice](docs/licenses/MIT-Legacy.txt) and the third-party notices.
+Free official redistribution and launcher integration are welcome with credit and a link. Earlier releases through 1.3.3 and previously MIT-licensed material retain their original terms. See LICENSE, [the legacy MIT notice](LICENSE-MIT) and the third-party notices.
 
 ---
 
