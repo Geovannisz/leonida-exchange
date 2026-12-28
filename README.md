@@ -5,10 +5,6 @@
 
 [📖 Full Trading Desk release notes](CHANGELOG.md) · [🎮 Controls and orders](docs/Trading-Desk.md)
 
-Windows setup detects Tequila, Anachronic, LMB 0.9.1, Darner Native, Coroq and Kelvaroq and uses VISE 1.2.0 for all supported runners, including Vodka, Jaxe and VIctory/Bogdy. For Coroq and Kelvaroq, register `VISE-Hook\vise_kelvaroq_hook.dll` under Mods → Script hooks after installation. Detection does not guarantee in-game compatibility.
-
-**Tequila** · Install beside tequila.exe. If the phone reports Story Save API offline, close the game and try the standard renderer with the same campaign. [Native renderer issue #508](https://github.com/letilav0/VISE/issues/508) can keep the save service offline. Check vise.log before trading. Never create a replacement account or import a save to resolve this warning.
-
 <p align="center">Trade stocks and crypto, follow local news and collect dividends from your phone in Story Mode.</p>
 
 <p align="center">
@@ -327,6 +323,8 @@ Save the game to retain active disruptions, recovery progress, regional exposure
 For a move to another PC, copy **both the story saves and `LeonidaExchange.history`** with the game closed. The file beside the runner holds extended price records. Without it, the portfolio stays in the save but older gaps use indicative prices. The file can grow as you play.
 
 ## Asset directory
+
+[![All 130 stocks in Leonida Exchange 1.4.1, with company logos and ticker symbols in alphabetical order](docs/stock-directory-141.png)](docs/stock-directory-141.png)
 
 | Sector | Symbols |
 | --- | --- |
