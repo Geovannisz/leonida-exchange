@@ -1,3 +1,42 @@
+# 📈 Leonida Exchange 1.4.1 — Market Expansion
+
+A delivery van goes missing. A retailer feels the supply squeeze. Open the follow-up story to see which companies took a hit, then check your exposure in Wallet.
+
+## 🏙️ 36 new listings, 143 instruments
+
+- Explore 36 new listings, including Boxtrax, Kirkwood Distribution, Marbles and Y Hotel. Existing holdings keep their original order.
+- Spot companies faster with 129 HD badges, revised colors and sharper notification portraits.
+- Sahara Mirage now trades under Logistics. BuckMe moves to Banking, Crowex and Cellerica to Consumer, Marbles and Allied Crystal to Food, and Game Horde and Ferruccio Tucci to Retail.
+
+## 🚚 From the street to the market
+
+- Observed thefts and losses involving Shifter, Boxville and Packer vehicles can put pressure on SHR, GP, BOX and KWD. The simulation models shared delivery capacity. It cannot identify the operator from the paintwork.
+- Supplier contracts connect the new listings to demand. Freight, weather, airport, port and industrial disruptions can trigger follow-up reports on affected companies.
+- A vehicle shop visit can refresh observations without moving prices by itself.
+
+## 📰 Phone and portfolio fixes
+
+- Fixed the first article closing the app when the runtime lacked a text library. Tested first-open layouts in all 14 languages.
+- Improved controller confirmation during phone grid refreshes, restored tiled uploads on Darner and fixed screen handoff on exit. The first intro lasts one second, then a quarter second on manual reopens.
+- Whole shares now display as **28** instead of **28.0000**. Fractional shares still show up to four decimal places.
+- Reduced temporary save allocations. If space runs short, the checkpoint trims chart history and older headlines before sacrificing any financial data. Offline stress tests covered 1,000 simulated days with all 143 instruments and a separate 12,000-action trading run.
+
+## 🎮 VISE 1.2.0
+
+- Windows and Wine/Proton packages include **VISE 1.2.0** for all supported runners. Updated the standalone and VI Apps plugins for ABI 1.11, the Vodka 0.8.0 adapter and the Coroq/Kelvaroq hook.
+- Setup shows installed and bundled versions separately. Updated detection covers launcher-managed installs. Detection alone does not establish in-game compatibility.
+- The phone distinguishes an offline story save service from damaged data. If Tequila Native reports this warning, try the standard renderer with the same campaign. See [VISE #508](https://github.com/letilav0/VISE/issues/508). Thanks to Glooms2828 for testing Tequila Standard.
+
+## 📦 Install or update
+
+**Back up your campaign, runner, LeonidaExchange.history and its cache together.** Close the game and launcher. The existing 1.4.0 story key and settings carry forward. Older versions cannot read expanded portfolios. Restore the matching backup if you roll back.
+
+- 🪟 Windows — run [Leonida-Setup.cmd](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.1/Leonida-Setup.cmd) or extract the [full Windows ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.1/Leonida-Exchange-1.4.1-win64.zip) and run Install.cmd.
+- 🐧 Linux — [experimental Wine/Proton ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.1/Leonida-Exchange-1.4.1-linux-experimental.zip) or Leonida-Setup.sh. Native Linux ELF runners lack the required Windows GameUI plugin.
+- Coroq and Kelvaroq — register VISE-Hook/vise_kelvaroq_hook.dll under Mods → Script hooks.
+
+[Controls and orders](https://github.com/Geovannisz/leonida-exchange/blob/v1.4.1/docs/Trading-Desk.md) · [Installation guide](https://github.com/Geovannisz/leonida-exchange/blob/v1.4.1/README.md)
+
 # 📈 Leonida Exchange 1.4.0 — Trading Desk
 
 A headline lands. Open it from the notification, inspect the price move, plan your entry and see how the trade changed your portfolio. Trading Desk connects those steps on the phone.

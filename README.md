@@ -5,13 +5,15 @@
 
 [📖 Full Trading Desk release notes](CHANGELOG.md) · [🎮 Controls and orders](docs/Trading-Desk.md)
 
-Windows setup detects Tequila, Anachronic, LMB 0.9.1, Darner Native, Coroq and Kelvaroq and uses VISE 1.1.0 for these runners. For Coroq and Kelvaroq, register `VISE-Hook\vise_kelvaroq_hook.dll` under Mods → Script hooks after installation. Detection does not guarantee in-game compatibility.
+Windows setup detects Tequila, Anachronic, LMB 0.9.1, Darner Native, Coroq and Kelvaroq and uses VISE 1.2.0 for all supported runners, including Vodka, Jaxe and VIctory/Bogdy. For Coroq and Kelvaroq, register `VISE-Hook\vise_kelvaroq_hook.dll` under Mods → Script hooks after installation. Detection does not guarantee in-game compatibility.
+
+**Tequila** · Install beside tequila.exe. If the phone reports Story Save API offline, close the game and try the standard renderer with the same campaign. [Native renderer issue #508](https://github.com/letilav0/VISE/issues/508) can keep the save service offline. Check vise.log before trading. Never create a replacement account or import a save to resolve this warning.
 
 <p align="center">Trade stocks and crypto, follow local news and collect dividends from your phone in Story Mode.</p>
 
 <p align="center">
-  <strong><a href="https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.0/Leonida-Setup.cmd">Download for Windows</a></strong> &nbsp; · &nbsp;
-  <a href="https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.0/Leonida-Exchange-1.4.0-win64.zip">Full ZIP</a> &nbsp; · &nbsp;
+  <strong><a href="https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.1/Leonida-Setup.cmd">Download for Windows</a></strong> &nbsp; · &nbsp;
+  <a href="https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.1/Leonida-Exchange-1.4.1-win64.zip">Full ZIP</a> &nbsp; · &nbsp;
   <a href="#installation">Installation</a> &nbsp; · &nbsp;
   <a href="#controls">Controls</a> &nbsp; · &nbsp;
   <a href="#troubleshooting">Troubleshooting</a> &nbsp; · &nbsp;
@@ -28,7 +30,7 @@ https://github.com/user-attachments/assets/8bc220bf-bc33-4b07-bcbe-f1a1cbeb9ea9
 
 A fuel truck goes up in flames. Minutes later, a shortage hits the news and a rival supplier starts gaining ground. Open your phone to [follow the story](#follow-a-supply-chain), or [turn on alerts](#alerts-while-playing) and keep driving.
 
-- **Trade** [107 assets across 16 sectors](#asset-directory). Compare price charts and settle trades through BuckMe.
+- **Trade** [143 assets across 16 sectors](#asset-directory). Compare price charts and settle trades through BuckMe.
 - **Earn dividends** while you explore. Check the [dividend calendar](#living-dividends) for upcoming payouts and your statement for payments received.
 - **Manage risk** with [stop-loss and take-profit orders](#advanced-orders). Your positions stay with your story save.
 
@@ -36,14 +38,14 @@ A fuel truck goes up in flames. Minutes later, a shortage hits the news and a ri
 
 ## Installation
 
-**Darner update** · Run Install.cmd directly. It checks the latest Darner logs for the native runner and preselects a validated match. The native runner uses the official VISE 1.1.0 core.
+**Darner update** · Run Install.cmd directly. It checks the latest Darner logs for the native runner and preselects a validated match. The native runner uses the official VISE 1.2.0 core.
 
 **Dynamic Island** · Press F9 inside the app to move the header down 40 logical pixels and fit the remaining page below it. Press again to restore the standard layout. This session setting starts off. Inspired by [issue #11](https://github.com/Geovannisz/leonida-exchange/issues/11).
 
 
-**Testing 1.4.0 locally?** Use the full ZIP. Online updaters follow the published stable channel. Copy the runner, profile, history and cache together before opening a save. Updated portfolios require the new TD1 reader. Keep the matching old backup for a downgrade.
+**Testing 1.4.1 locally?** Use the full ZIP. Online updaters follow the published stable channel. Copy the runner, profile, history and cache together before opening a save. Updated portfolios require the new TD1 reader. Keep the matching old backup for a downgrade.
 
-**Darner on Windows** is experimental. Close the launcher and drag the root darner.exe onto Install.cmd. Verify the native destination before confirming. This route uses [VISE 1.1.0](https://github.com/letilav0/VISE/releases/tag/v1.1.0) and stock GameUI prompts. See [Darner setup and rollback](docs/Trading-Desk.md#darner--windows-preview). Use export only for recovery on this port.
+**Darner on Windows** is experimental. Close the launcher and drag the root darner.exe onto Install.cmd. Verify the native destination before confirming. This route uses [VISE 1.2.0](https://github.com/letilav0/VISE/releases/tag/v1.2.0). See [Darner setup and rollback](docs/Trading-Desk.md#darner--windows-preview). Use export only for recovery on this port.
 
 **Americas Launcher and Jaxe** include Leonida Exchange in their mod catalogs. Install or update it there if available. Use one installation method per runner.
 
@@ -54,7 +56,7 @@ Choose **Leonida-Setup.cmd** to download the latest stable Windows ZIP, or extra
 | Package | When to use it |
 | --- | --- |
 | Windows win64.zip | First install, upgrade, repair, diagnosis or removal |
-| [Linux updater](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.0/Leonida-Setup.sh) · [Linux ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.0/Leonida-Exchange-1.4.0-linux-experimental.zip) | 🐧 Experimental. Wine/Proton. [Guide](docs/Linux.md) |
+| [Linux updater](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.1/Leonida-Setup.sh) · [Linux ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.1/Leonida-Exchange-1.4.1-linux-experimental.zip) | 🐧 Experimental. Wine/Proton. [Guide](docs/Linux.md) |
 | [Manual installation](docs/Manual.md) | Advanced Windows users with compatible VISE. Use the files inside the Windows ZIP. |
 
 🏦 [Start earning dividends](#living-dividends) · Inspired by [@dividendlover93 in issue #3](https://github.com/Geovannisz/leonida-exchange/issues/3).
@@ -65,7 +67,7 @@ Use **Scan folder** for nested libraries or **Browse** to select the executable 
 
 1. Back up the runner, saves, LeonidaExchange.history and its cache together. Older builds cannot read a migrated TD1 portfolio.
 2. Close the game and launcher. Extract the entire ZIP and run Install.cmd. Choose your runner from the detected paths. **Bogdy (selected)** follows the version chosen in the Bogdy launcher. **Installed** means Leonida Exchange was found there. If several versions appear, check the folder before confirming. Use **Browse** if a custom build is missing. Discovery checks local installation folders, launcher settings and Windows installation records. It reads x64 executable headers and runtime markers without launching any candidates.
-3. Check vise.log for [LX] 1.4.0 loaded, open the phone and check the chart, input prompts and BuckMe. Keep the old runner as a backup.
+3. Check vise.log for [LX] 1.4.1 loaded, open the phone and check the chart, input prompts and BuckMe. Keep the old runner as a backup.
 
 The installer runs offline using Windows PowerShell 5.1. It checks the runner architecture, required Windows graphics libraries and packaged runtime hashes. It installs the VISE loader, game profiles, official core, Luau plugin and standalone Leonida Exchange plugin. No separate Python, compiler or VISE download is required. Existing settings stay in place. Changed files are backed up under `Leonida-backups` in the runner directory.
 
@@ -101,7 +103,7 @@ Only one matching, unchanged Vodka slot can be updated. The helper verifies the 
 
 ### Story save recovery
 
-Wait for the campaign to load. Check vise.log for the page and status. Missing data or a checksum mismatch requires a complete backup. VISE 0.9.10 shares 16 names of 4 KiB each. The social service uses one and other mods can register more. Allocation errors can leave complete older portfolios inaccessible.
+Wait for the campaign to load. Check vise.log for the page and status. Missing data or a checksum mismatch requires a complete backup. VISE 1.2.0 shares 16 names of 4 KiB each. The social service uses one and other mods can register more. Allocation errors can leave complete older portfolios inaccessible.
 
 1. Close the game and launcher. Back up your profile and histories. Run Recover.cmd. Choose the affected save by date and number. D shows details and A accepts a backup folder or a ZIP containing a single v-number folder. Never select the mod ZIP.
 2. Enter the save number once to run the action shown beside its date. Enter alone cancels. Every successful recovery creates a verified ZIP in Leonida-Recovery under your Windows user folder.
@@ -114,9 +116,9 @@ The converter validates complete checksummed LX2–LX6 records in recognized SAR
 
 Launcher integration and in-game compatibility are separate. ReVictory detection remains experimental. Other detected families include Vesper and XMem. Only Windows PE runners with the required APIs are candidates for installation. Native Linux hosts lack the required GameUI export in the tested VISE releases.
 
-The table includes earlier releases. Version 1.3.4 was tested in game on Windows. Version 1.4.0 has offline test coverage. Darner has been tested in game. Automatic recovery was tested in an isolated profile. The reference runtime is VISE 0.9.10. Launcher integration depends on the installed version. Launcher removal may leave optional components behind.
+The table includes earlier releases. Version 1.3.4 was tested in game on Windows. Version 1.4.1 has offline test coverage. Test this build in game before release. Automatic recovery was tested in an isolated profile. The reference runtime is VISE 1.2.0. Launcher integration depends on the installed version. Launcher removal may leave optional components behind.
 
-Requires a working **Windows x64** runner that loads VISE (0.9.10 recommended) and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
+Requires a working **Windows x64** runner that loads VISE (1.2.0 recommended) and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
 
 | Runner family | Select | Evidence |
 | --- | --- | --- |
@@ -139,7 +141,7 @@ Layout tests use stand-in x64 executables to check installation, repeat installa
 
 LX6 preserves the existing history file and upgrades LX1–LX5 accounts on the next successful checkpoint. Earlier releases cannot read LX6. Restore matching story and history backups before rolling back.
 
-The ASI checks the exact 0.9.9 and 0.9.10 Windows cores before accessing its phone prompt structures. RGBA uploads, combined BuckMe reads and bank transactions use the official interfaces. The app tracks phone screen occupancy and releases its token on exit. Compatible newer Windows bundles for profile 1.0.2.1 can use the public GameUI v1 path with host ABI major 1, minor 10 or newer. They use stock prompts and grid refresh. Changed proxies may need separate VISE startup support.
+The ASI checks the exact 1.2.0 Windows core before accessing its phone prompt structures. RGBA uploads, combined BuckMe reads and bank transactions use the official interfaces. The app tracks phone screen occupancy and releases its token on exit. Compatible newer Windows bundles for profile 1.0.2.1 can use the public GameUI v1 path with host ABI major 1, minor 10 or newer. They use stock prompts and grid refresh. Changed proxies may need separate VISE startup support.
 
 ## Living Dividends
 
@@ -191,31 +193,13 @@ Buying takes money directly from BuckMe. Closing pays back the remaining positio
 
 **Trading Desk** is one tab right of Chart. Switch sections with Q/E or the right stick. Preview risk, place conditional orders, fund recurring buys, manage positions and review receipts. [Read the trading rules, controls and save guide](docs/Trading-Desk.md).
 
-### Follow a trade from entry to exit
-
-The eCola ticket shows what happens if the price moves against you. Read the stop and liquidation levels before confirming. Once the position opens, adjust protection or close just part of it.
-
-| Plan the trade | Review exposure | Manage a position |
+| Wallet | Trade | Manage |
 | --- | --- | --- |
-| ![Plan the trade](docs/screens/desk-trade.png) | ![Review exposure](docs/screens/desk-review.png) | ![Manage a position](docs/screens/desk-manage.png) |
+| ![Portfolio](docs/screens/wallet.png) | ![Ticket](docs/screens/order.png) | ![Position](docs/screens/manage.png) |
+| **Pending** | **History** | **Performance** |
+| ![Orders](docs/screens/pending.png) | ![Receipt](docs/screens/receipt.png) | ![Statistics](docs/screens/stats.png) |
 
-### Build a portfolio
-
-Open **Wallet** to see your holdings. Switch to the sector view to spot concentration, then open a company to compare its market value with your cost and dividend income.
-
-| My Portfolio | Sector weights | Holding details |
-| --- | --- | --- |
-| ![My Portfolio](docs/screens/desk-wallet.png) | ![Sector weights](docs/screens/desk-sectors.png) | ![Holding details](docs/screens/desk-holding.png) |
-
-### Check your record
-
-**Desk → Profile** shows how often your entries follow news, how widely you invest and how much dividends contribute to gains. Open **Wallet → Performance** to compare returns with LDX. Select an event in **History** to inspect the receipt.
-
-| Investor profile | Performance | Trade receipt |
-| --- | --- | --- |
-| ![Investor profile](docs/screens/desk-stats.png) | ![Performance](docs/screens/desk-performance.png) | ![Trade receipt](docs/screens/desk-receipt.png) |
-
-[Explore all order types, pending orders and history in the screenshot gallery](docs/Gallery.md). These English previews use the app’s HD renderer with simulated trades and news. Earlier gameplay images show previous releases.
+These six images use the internal HD renderer with sample portfolios. Earlier screenshots elsewhere on this page show previous releases.
 
 ## News · follow a story
 
@@ -230,12 +214,7 @@ The clock beneath the story counter shows current game time. Each card keeps its
 | Entire economy | Market with all filters cleared |
 | No linked destination | Stay in the feed |
 
-Open a headline to see the company and its reported price move. The buttons under the headline lead to the chart and sector. Scroll down to compare the event window with live quotes.
-
-| News feed | Full article | Market reaction |
-| --- | --- | --- |
-| ![News feed](docs/screens/desk-feed.png) | ![Full article](docs/screens/desk-top.png) | ![Market reaction](docs/screens/desk-impact.png) |
-
+![News showing a crypto sector report and its Market destination](docs/screens/news.png)
 
 Back retraces a selection. Open a sector story, choose a company and press Back twice to return to the original report. Changing tabs manually starts a new route.
 
@@ -354,33 +333,40 @@ For a move to another PC, copy **both the story saves and `LeonidaExchange.histo
 | Automotive | **ALB** Albany · **ANN** Annis · **ASC** Ascot · **BCK** Buckingham · **BEN** Benefactor |
 | Automotive | **BFF** BF · **BLD** Blade · **BRT** Brute · **BRV** Bravado · **CLQ** Classique |
 | Automotive | **CNS** Canis · **COI** Coil · **DEC** Declasse · **DNK** Dinka · **DUN** Dundreary |
-| Automotive | **DZY** DZY · **EMP** Emperor · **FTH** Fathom · **GAL** Gallivanter · **GRN** Granforma |
-| Automotive | **GRO** Grotti · **HVY** HVY · **IMP** Imponte · **INV** Invetero · **KAR** Karin |
-| Automotive | **LCC** LCC · **MAI** Maibatsu · **MAM** Mammoth · **MER** Mer-Can · **NAG** Nagasaki |
-| Automotive | **OBY** Obey · **OCE** Ocelot · **OSP** Osprey · **PEG** Pegassi · **PFS** Pfister |
-| Automotive | **PIC** Piccia · **PRN** Principe · **PRO** Progen · **REY** Reynolds · **SCH** Schyster |
-| Automotive | **SHT** Shitzu · **SIR** Sirius · **TAC** Taci · **TRU** Truffade · **UBM** Übermacht |
-| Automotive | **VAP** Vapid · **WES** Western · **WIL** Willard |
-| Banking | **FLC** Fleeca · **LMB** Lombank · **MZB** Maze Bank · **SHF** ShoreFront · **SIN** Sinfrontera |
-| Beverages | **ECL** eCola · **LOG** Logger Beer · **PAT** Patriot Beer · **PIN** Pindayho · **PIS** Pisswasser |
-| Beverages | **SPK** Sprunk |
-| Consumer | **DRP** Driip · **FTU** Ferruccio Tucci · **GHD** Game Horde · **ICE** Icegem · **NOL** Nola |
-| Consumer | **RED** Redwood |
+| Automotive | **DZY** DZY · **EMP** Emperor · **EUR** Euroforma · **FTH** Fathom · **GAL** Gallivanter |
+| Automotive | **GRN** Granforma · **GRO** Grotti · **HVY** HVY · **IMP** Imponte · **INV** Invetero |
+| Automotive | **KAR** Karin · **LCC** LCC · **MAI** Maibatsu · **MAM** Mammoth · **MER** Mer-Can |
+| Automotive | **NAG** Nagasaki · **OBY** Obey · **OCE** Ocelot · **OSP** Osprey · **PEG** Pegassi |
+| Automotive | **PFS** Pfister · **PIC** Piccia · **PRN** Principe · **PRO** Progen · **REY** Reynolds |
+| Automotive | **SCH** Schyster · **SHT** Shitzu · **SIR** Sirius · **TAC** Taci · **TRU** Truffade |
+| Automotive | **UBM** Übermacht · **VAP** Vapid · **WES** Western · **WIL** Willard |
+| Banking | **BKM** Buckme · **FLC** Fleeca · **LMB** Lombank · **MZB** Maze Bank · **SHF** ShoreFront |
+| Banking | **SIN** Sinfrontera |
+| Beverages | **AZG** Azteca Gold · **ECL** eCola · **FIZ** Fizzazz · **JLS** Juice Loose · **JNK** Junk |
+| Beverages | **LOG** Logger Beer · **PAT** Patriot Beer · **PIN** Pindayho · **PIS** Pisswasser · **SPK** Sprunk |
+| Beverages | **ZST** Zesta |
+| Consumer | **CEL** Cellerica · **CRW** Crowex · **DRP** Driip · **ERI** Eris · **ICE** Icegem |
+| Consumer | **KRO** Kronos · **NOL** Nola · **PHT** Phat Chips · **RED** Redwood · **SCP** Santo Capra |
+| Consumer | **SSN** Sessanta Nove |
 | Crypto | **LEO** Leonida Token · **VIC** ViceCoin |
-| Food | **BNM** Bean Machine · **BSH** Burger Shot · **CLK** Cluckin' Bell · **HTB** Hotbox · **POL** Pollo Diablo |
-| Food | **PWE** Peewees · **SIP** Sipster · **TKB** Taco Bomb |
+| Food | **ALC** Allied Crystal · **BKR** The Baker's Rack · **BNM** Bean Machine · **BSH** Burger Shot · **BUN** Bunditos |
+| Food | **CHH** Chihuahua Hotdogs · **CHY** Chacey's · **CLK** Cluckin' Bell · **CPP** Cherry Popper · **HNK** Hank's Waffles |
+| Food | **HTB** Hotbox · **MRB** Marbles · **POL** Pollo Diablo · **PSC** Plane & Simple · **PWE** Peewees |
+| Food | **SIP** Sipster · **TKB** Taco Bomb · **TTM** Tasty Temaki |
 | Fuel | **ARR** Arrow Gasoline · **GLO** Globe Oil · **LTD** LTD · **RON** RON · **TFS** 24/7 |
 | Fuel | **XRO** Xero |
-| Hospitality | **SHR** Sahara Mirage · **STR** Starlet Motel |
+| Hospitality | **STR** Starlet Motel · **VST** Visit Leonida · **YHT** Y Hotel |
 | Insurance | **ESP** Esperanza |
-| Logistics | **CEL** Cellerica · **GP** GoPostal |
-| Media | **MGM** Megamundo · **WZL** Weazel News |
-| Retail | **ALC** Allied Crystal · **LCH** Le Chien |
+| Logistics | **BLG** Bilgeco · **BOX** Boxtrax · **GP** GoPostal · **KWD** Kirkwood Distribution · **SHR** Sahara Mirage |
+| Media | **FFM** Flash FM · **MGM** Megamundo · **WZL** Weazel News |
+| Retail | **APS** Alpha Sports · **FTU** Ferruccio Tucci · **GHD** Game Horde · **KRP** Krapea · **LCH** Le Chien |
+| Retail | **PPC** Paperclips · **SUB** Suburban |
 | Sector Index | **AVX** Independent Motors · **CLX** Fashion · **CVX** Convenience Retail · **FDX** Dining · **FGX** Independent Fuel |
-| Sector Index | **LDX** Leonida Digital 6 · **JWX** Jewelry Retail · **MRX** Marine Fuel · **PNX** Pawn Shops · **RTX** Local Retail · **TCX** Electronics |
-| Security | **CRW** Crowex · **GRP** Gruppe Sechs |
-| Technology | **LFI** LifeInvader · **RNT** Ranter |
-| Transport | **RME** RydeMe · **SCO** Scooter Bros |
+| Sector Index | **JWX** Jewelry Retail · **LDX** Leonida Digital 6 · **MRX** Marine Fuel · **PNX** Pawn Shops · **RTX** Local Retail |
+| Sector Index | **TCX** Electronics |
+| Security | **BVS** Bravo Security · **GRP** Gruppe Sechs |
+| Technology | **BLT** Bleeter · **LFI** LifeInvader · **RNT** Ranter · **SNP** Snapmatic · **WHZ** Whiz |
+| Transport | **FLY** FlyUS · **RME** RydeMe · **SCO** Scooter Bros |
 
 ## Troubleshooting
 
@@ -393,20 +379,20 @@ For a black screen or missing app, try the same runner in a clean copy and add o
 - **Balance looks sufficient but a trade fails?** Check that BuckMe is unlocked, the main account can cover the order and the story save is available. If transfers lock after a failed bank operation, check the balance before reloading.
 - **Loader conflict** means the runner already has a different `xinput1_4.dll`. The installer leaves it alone. Use a separate compatible runner folder. The same applies to other VISE versions.
 - **Phone stops responding?** Hold **F10** (also opens VODKA settings) to exit even from the trading controls. If the display fails to attach or refresh, the app closes after two seconds of script time. These safeguards require script ticks to be running.
-- **Missing after a VISE update?** Check for the public GameUI v1 or 0.9.9/0.9.10 verified UI startup message. Check `vise.log` for LeonidaExchange plugin load errors. If incompatible, try the bundled 0.9.10 runtime in a separate runner folder.
-- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.4.0 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
+- **Missing after a VISE update?** Check for the public GameUI v1 or 1.2.0 verified UI startup message. Check `vise.log` for LeonidaExchange plugin load errors. If incompatible, try the bundled 1.2.0 runtime in a separate runner folder.
+- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.4.1 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
 - **Trading disabled?** Wait for Story Mode to finish loading. Missing or inconsistent pages suspend trading. See [story save recovery](#story-save-recovery). VISE shares 16 blocks of 4 KiB across scripts. Keep a backup of your save.
 - **Remove the app** with the game closed by moving `plugins/LeonidaExchange.asi`, `LeonidaExchange/` and `scripts/leonida_exchange/` outside the runner. Leave shared VISE files in place.
 
 ## Credits
 
-Built on [VISE 0.9.10](https://github.com/letilav0/VISE/releases/tag/v0.9.10) with phone, rendering and banking support inside a separate plugin. Location data comes from [LeonidaPedia](https://www.leonidapedia.wiki/map/). New icons are original interpretations. Earlier brand references are catalogued in [badges.csv](i18n/badges.csv). Third-party notices are included in the ZIP. This is an independent story mode mod.
+Built on [VISE 1.2.0](https://github.com/letilav0/VISE/releases/tag/v1.2.0) with phone, rendering and banking support inside a separate plugin. Location data comes from [LeonidaPedia](https://www.leonidapedia.wiki/map/). Selected badges use the supplied Breen Studio sheet and project artwork. Other issuers retain custom icons. Sources and crop coordinates are catalogued in [badges.csv](i18n/badges.csv). Third-party notices are included in the ZIP. This is an independent story mode mod.
 
 ## License
 
 You can play, make personal changes, share the unchanged release for free with credit, and publish separate community patches. Any launcher or port, including Americas Launcher and Jaxe, may bundle, install and update the official mod without asking first. Keep the mod free and credit [Leonida Exchange by Geovannisz](https://github.com/Geovannisz/leonida-exchange) in the listing or credits. Monetized gameplay videos are welcome. Selling the mod or distributing a modified build requires written permission. See the [Leonida Exchange Community License](LICENSE) for details.
 
-Releases through 1.3.3 and material previously released under [MIT](docs/licenses/MIT-Legacy.txt) keep their original terms. Third-party components retain their own licenses. See the notices in the Windows ZIP.
+Releases through 1.3.3 and material previously released under [MIT](LICENSE-MIT) keep their original terms. Third-party components retain their own licenses. See the notices in the Windows ZIP.
 
 ## Support the project
 
