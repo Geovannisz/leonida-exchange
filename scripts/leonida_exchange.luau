@@ -13,13 +13,15 @@ local Account = require("lx_account")
 
 local NAME = "Leonida Exchange 0.1" -- Stable story save key across releases.
 local LIMIT = 999999999
+local LOST_GRACE = 4.0
 local VERSION = "1.4.1"
 local phone = vise.gameui.phone
 local input = vise.input
 local app = {
     market = Market.new(Catalog), view = View.new(), game = Game.new(), handset = Handset.new(),
     locale = Locale.new("zh-CN"), nextLocaleCheck = 0, phoneHud = PhoneHud.new(),
-    account = Account.new(), linkPending = nil, pendingIncome = 0,
+    account = Account.new(), linkPending = nil, splitPending = nil, pendingIncome = 0,
+    laBalance = nil, bmBalance = nil, bmSpendable = nil, handsetLostAt = nil,
     sellChoices = {}, quantity = 1, tab = 3, asset = 1, frame = 1,
     filter = 1, newsRow = 1,
     amounts = {5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 50000},
@@ -28,20 +30,35 @@ local app = {
     invalidate = true, painted = -1, held = {},
 }
 
-app.account.onUpdate = function()
-    if app.account:active() then
-        local balance = app.account:balance()
-        local spendable = app.account:spendable()
-        if app.bankBalance ~= balance or app.spendable ~= spendable then
-            app.bankBalance = balance
-            app.spendable = spendable
-            app.invalidate = true
-        end
-        app.lastBank = app.time
-    else
-        app.lastBank = -1
-        app.invalidate = true
+function app:recomputeTotals()
+    local la = if self.account and self.account:active() then self.account:balance() else nil
+    local bm = self.bmBalance
+    local bmSpend = self.bmSpendable
+    local total = if la ~= nil or bm ~= nil then (la or 0) + (bm or 0) else nil
+    local spend = if la ~= nil or bmSpend ~= nil then (la or 0) + (bmSpend or 0) else nil
+    if self.laBalance ~= la or self.bankBalance ~= total or self.spendable ~= spend then
+        self.laBalance = la
+        self.bankBalance = total
+        self.spendable = spend
+        self.invalidate = true
     end
+end
+
+function app:pollBalances()
+    local ready = self.game:bankReady()
+    local bm = if ready then self.game:bank(0) else nil
+    local bmSpend = if ready then self.game:spendable() else nil
+    if self.bmBalance ~= bm or self.bmSpendable ~= bmSpend then
+        self.bmBalance = bm
+        self.bmSpendable = bmSpend
+        self.invalidate = true
+    end
+    self:recomputeTotals()
+    self.lastBank = self.time
+end
+
+app.account.onUpdate = function()
+    app:recomputeTotals()
 end
 
 function app:bankReady()
@@ -51,26 +68,25 @@ end
 
 function app:bankLabel(compact)
     if self.account and self.account:active() then
-        if self.locale.tag == "zh-CN" then
-            return if compact then "银行账户" else "雷奥尼达账户"
-        end
+        if self.locale.tag == "zh-CN" then return "银行账户" end
         return if compact then "Bank" else "Leonida Account"
     end
+    if self.locale.tag == "zh-CN" then return "元交账户" end
     return "BuckMe"
 end
 
 function app:readSpendable()
-    if self.account and self.account:active() then
-        return self.account:spendable()
-    end
-    return self.game:spendable()
+    local la = if self.account and self.account:active() then self.account:spendable() else nil
+    local bm = if self.game:bankReady() then self.game:spendable() else nil
+    if la == nil and bm == nil then return nil end
+    return (la or 0) + (bm or 0)
 end
 
 function app:readBankBalance()
-    if self.account and self.account:active() then
-        return self.account:balance()
-    end
-    return self.game:bank(0)
+    local la = if self.account and self.account:active() then self.account:balance() else nil
+    local bm = if self.game:bankReady() then self.game:bank(0) else nil
+    if la == nil and bm == nil then return nil end
+    return (la or 0) + (bm or 0)
 end
 
 local function sound(cue)
@@ -212,7 +228,8 @@ function app:session()
     self.quantity,self.quantityTicker,self.accel=1,nil,nil
     self.sellChoices={}
     self.nextCredit, self.desk, self.lastBank = self.time + 1.5, nil, -1
-    self.linkPending, self.pendingIncome = nil, 0
+    self.linkPending, self.splitPending, self.pendingIncome = nil, nil, 0
+    self.laBalance, self.bmBalance, self.bmSpendable = nil, nil, nil
     self.nextAlert,self.hudPreview,self.hudResume,self.hudReason = nil,nil,nil,nil
     self.checkHudAt,self.hudBlocked=nil,nil
     self.generation = generation
@@ -255,7 +272,8 @@ function app:observeCredit()
         local total,stack=self.game:bank(0),self.game:spendable()
         if total==pending.total and stack==pending.stack then
             self.market.desk.booking=nil
-            self.bankBalance,self.spendable,self.lastBank=total,stack,self.time
+            self.bmBalance,self.bmSpendable,self.lastBank=total,stack,self.time
+            self:recomputeTotals()
             self.market.dirty,self.invalidate=true,true
             self.bankFault=false
             log("BuckMe interrupted booking reconciled by readback")
@@ -276,7 +294,8 @@ function app:observeCredit()
         self.game.amountDelta=tx.amount
         if tx.income>0 then self.market:queueNotice(self.market:news("dividends","div_paid",{tx.income}),3) end
         self.market.dirty=true
-        self.bankBalance,self.spendable,self.lastBank=total,self.game:spendable(),self.time
+        self.bmBalance,self.bmSpendable,self.lastBank=total,self.game:spendable(),self.time
+        self:recomputeTotals()
         self.invalidate=true
         log("BuckMe native credit confirmed delta="..tx.amount)
     elseif not tx.deadline then tx.deadline=self.time+10
@@ -298,33 +317,280 @@ function app:trade(cost, mutate, automatic, onDone, note)
     local timer=vise.perf and vise.perf.now_ms
     local start=timer and timer()
     local previous=self.message
-    if self.account and self.account:active() then
-        local ok, pending = self:bookAccount(cost, mutate, automatic, onDone, note)
-        if not ok and not pending and not automatic then
-            self:rejectOrder(if self.message and self.message~=previous then self.message.key else "order_rejected")
-        end
-        if not ok and not pending and onDone then onDone(false) end
+    local function finishTiming()
         if start then
             local ms=timer()-start
             if ms>=30 then log(string.format("slow settlement %.1f ms, pages=%d",ms,#(self.pages or {}))) end
         end
+    end
+    local laActive = self.account and self.account:active()
+    if cost > 0 then
+        if laActive then
+            if self.market.wakeMinute then
+                self:messageFor("trade_sync")
+                if not automatic then self:rejectOrder("trade_sync") end
+                if onDone then onDone(false) end
+                finishTiming()
+                return false
+            end
+            if self.market.dividends.transfer or self.linkPending or self.splitPending or self.account:busy() then
+                self:messageFor("trade_wait")
+                if not automatic then self:rejectOrder("trade_wait") end
+                if onDone then onDone(false) end
+                finishTiming()
+                return false
+            end
+            if self.bankFault or self.market.desk.booking then
+                self:messageFor("bank_locked")
+                if not automatic then self:rejectOrder("bank_locked") end
+                if onDone then onDone(false) end
+                finishTiming()
+                return false
+            end
+            self:pollBalances()
+            local availLA = self.laBalance
+            local availBM = self.bmSpendable
+            if availLA == nil and availBM == nil then
+                self:messageFor("bank_unavailable")
+                if not automatic then self:rejectOrder("bank_unavailable") end
+                if onDone then onDone(false) end
+                finishTiming()
+                return false
+            end
+            local sumLA = availLA or 0
+            local sumBM = availBM or 0
+            if cost > LIMIT or cost > sumLA + sumBM then
+                self:messageFor("bank_limit")
+                if not automatic then self:rejectOrder("bank_limit") end
+                if onDone then onDone(false) end
+                finishTiming()
+                return false
+            end
+            local fromLA = math.min(cost, sumLA)
+            local fromBM = cost - fromLA
+            if fromLA == 0 then
+                local ok = self:book(fromBM, mutate)
+                if not ok and not automatic then
+                    self:rejectOrder(if self.message and self.message~=previous then self.message.key else "order_rejected")
+                end
+                if onDone then onDone(ok == true) end
+                finishTiming()
+                return ok
+            elseif fromBM == 0 then
+                local ok, pending = self:bookAccount(fromLA, mutate, automatic, onDone, note)
+                if not ok and not pending and not automatic then
+                    self:rejectOrder(if self.message and self.message~=previous then self.message.key else "order_rejected")
+                end
+                if not ok and not pending and onDone then onDone(false) end
+                finishTiming()
+                return ok
+            else
+                local ok, pending = self:bookSplit(cost, fromLA, fromBM, mutate, automatic, onDone, note)
+                if not ok and not pending and not automatic then
+                    self:rejectOrder(if self.message and self.message~=previous then self.message.key else "order_rejected")
+                end
+                if not ok and not pending and onDone then onDone(false) end
+                finishTiming()
+                return ok
+            end
+        end
+        local ok=self:book(cost,mutate)
+        if not ok and not automatic then
+            self:rejectOrder(if self.message and self.message~=previous then self.message.key else "order_rejected")
+        end
+        if onDone then onDone(ok == true) end
+        finishTiming()
         return ok
     end
-    local ok=self:book(cost,mutate)
+    if laActive then
+        local ok, pending = self:bookAccount(0, mutate, automatic, onDone, note)
+        if not ok and not pending and not automatic then
+            self:rejectOrder(if self.message and self.message~=previous then self.message.key else "order_rejected")
+        end
+        if not ok and not pending and onDone then onDone(false) end
+        finishTiming()
+        return ok
+    end
+    local ok=self:book(0,mutate)
     if not ok and not automatic then
         self:rejectOrder(if self.message and self.message~=previous then self.message.key else "order_rejected")
     end
     if onDone then onDone(ok == true) end
-    if start then
-        local ms=timer()-start
-        if ms>=30 then log(string.format("slow settlement %.1f ms, pages=%d",ms,#(self.pages or {}))) end
-    end
+    finishTiming()
     return ok
+end
+
+function app:bookSplit(cost, fromLA, fromBM, mutate, automatic, onDone, note)
+    if self.market.wakeMinute then self:messageFor("trade_sync") return false end
+    if self.market.dividends.transfer or self.linkPending or self.splitPending or self.account:busy() then
+        self:messageFor("trade_wait")
+        return false
+    end
+    if self.bankFault or self.market.desk.booking then self:messageFor("bank_locked") return false end
+    if not self:preflight() then return false end
+    local g, m = self.game, self.market
+    local laBefore = self.account:spendable()
+    local bmBefore = if g:bankReady() then g:bank(0) else nil
+    local bmStack = if g:bankReady() then g:spendable() else nil
+    self.bmBalance, self.bmSpendable = bmBefore, bmStack
+    self:recomputeTotals()
+    if not laBefore or not bmBefore or not bmStack then
+        self:messageFor(if self.account:busy() then "trade_wait" else "bank_unavailable")
+        return false
+    end
+    if laBefore < fromLA or bmBefore < fromBM or bmStack < fromBM or bmStack > bmBefore then
+        self:messageFor("bank_limit")
+        return false
+    end
+    if m.cash + cost * 100 > LIMIT * 100 then self:messageFor("trade_wait") return false end
+    local drySnap = snapshotOrders(m)
+    m.cash += cost * 100
+    local dryOk, dryAccepted, dryReason = pcall(mutate)
+    rollback(m, drySnap)
+    if not dryOk or not dryAccepted then
+        if not dryOk then log("split order dry-run aborted: "..tostring(dryAccepted)) end
+        self:messageFor(if type(dryReason) == "string" then dryReason else "order_rejected")
+        return false
+    end
+    local gen = self.generation
+    local takeNote = note or "交易结算"
+    self.linkPending = { op = "take", cost = cost, fromLA = fromLA, fromBM = fromBM, note = takeNote, startedAt = self.time }
+    self.splitPending = {
+        gen = gen, cost = cost, fromLA = fromLA, fromBM = fromBM,
+        mutate = mutate, automatic = automatic, onDone = onDone, note = takeNote, reply = nil,
+    }
+    self.invalidate = true
+    local sent, errKey = self.account:take(fromLA, takeNote, function(r)
+        if self.splitPending and self.splitPending.gen == gen then
+            self.splitPending.reply = r or { ok = false, error = "empty_reply" }
+        else
+            self.linkPending = nil
+        end
+    end)
+    if not sent then
+        self.linkPending = nil
+        self.splitPending = nil
+        self:messageFor(errKey or "bank_unavailable")
+        return false
+    end
+    return false, true
+end
+
+function app:finishSplit()
+    local sp = self.splitPending
+    if not sp or not sp.reply then return end
+    self.splitPending = nil
+    self.linkPending = nil
+    if self.generation ~= sp.gen or self.awaiting then return end
+    self:recomputeTotals()
+    self.invalidate = true
+    local r = sp.reply
+    if not r or not r.ok then
+        local reason = if r and r.timeout then "trade_wait"
+            elseif r and type(r.who) == "string" and r.who ~= "" and type(r.balance) == "number" and r.balance < sp.fromLA then "bank_limit"
+            elseif r and (type(r.who) ~= "string" or r.who == "") then "bank_unavailable"
+            else "bank_declined"
+        log("split take rejected fromLA="..tostring(sp.fromLA).." err="..tostring(r and r.error))
+        if not sp.automatic then self:rejectOrder(reason) end
+        if sp.onDone then sp.onDone(false, reason) end
+        return
+    end
+    local taken = math.floor(tonumber(r.amount) or 0)
+    local g, cur = self.game, self.market
+    local snap = snapshotOrders(cur)
+    local bookingPersisted = false
+    local function refundTaken(reason)
+        rollback(cur, snap)
+        if taken > 0 then
+            cur.cash += taken * 100
+            cur.dirty = true
+        end
+        local saved = if taken > 0 or bookingPersisted then self:checkpoint() else true
+        if taken > 0 then
+            self.nextCredit = 0
+            log("split take buffered for refund amount="..tostring(taken).." reason="..reason)
+        end
+        if bookingPersisted and not saved then
+            self.bankFault = true
+        end
+        self:pollBalances()
+        local finalReason = if self.bankFault then "bank_locked" else reason
+        if not sp.automatic then self:rejectOrder(finalReason) end
+        if sp.onDone then sp.onDone(false, finalReason) end
+    end
+    if taken ~= sp.fromLA then
+        refundTaken("bank_declined")
+        return
+    end
+    local bmBefore = if g:bankReady() then g:bank(0) else nil
+    local bmStackNow = if g:bankReady() then g:spendable() else nil
+    if not bmBefore or not bmStackNow or bmStackNow > bmBefore or bmStackNow < sp.fromBM then
+        refundTaken(if bmStackNow and bmStackNow < sp.fromBM then "bank_limit" else "bank_declined")
+        return
+    end
+    cur.cash += (taken + sp.fromBM) * 100
+    local completed, accepted, rejectKey = pcall(sp.mutate)
+    if not completed or not accepted then
+        if not completed then log("split order aborted after take: "..tostring(accepted)) end
+        refundTaken(if type(rejectKey) == "string" then rejectKey else "order_rejected")
+        return
+    end
+    local okEnc, payload = pcall(cur.encode, cur)
+    if not okEnc then
+        refundTaken("save_unavailable")
+        return
+    end
+    local expected = bmBefore - sp.fromBM
+    local booking = { total = expected, stack = bmStackNow - sp.fromBM }
+    cur.desk.booking = booking
+    if not self:checkpoint() then
+        refundTaken("save_unavailable")
+        return
+    end
+    bookingPersisted = true
+    local called, reported, observed, uncertain, stale = pcall(g.bank, g, -sp.fromBM, bmBefore)
+    local after = observed
+    local verified = called and reported == expected and after == expected
+    if verified then cur.desk.booking = nil end
+    if not verified or not self:checkpoint(payload) then
+        if called and after and after ~= bmBefore and after == reported then
+            local reverted, _, restored, mismatch = pcall(g.bank, g, bmBefore - after, after)
+            uncertain = not reverted or mismatch or restored ~= bmBefore
+        end
+        self.bmBalance, self.bmSpendable = g:bank(0), g:spendable()
+        self:recomputeTotals()
+        if not stale and (not called or uncertain or (after and after ~= bmBefore and after ~= reported)) then
+            cur.desk.booking = booking
+            self.bankFault = true
+            self:messageFor("bank_locked")
+            if not sp.automatic then self:rejectOrder("bank_locked") end
+            if sp.onDone then sp.onDone(false, "bank_locked") end
+        else
+            refundTaken(if not verified then "bank_declined" else "save_unavailable")
+        end
+        return
+    end
+    self.bmBalance, self.bmSpendable = after, g:spendable()
+    self:recomputeTotals()
+    self.lastBank = self.time
+    self.invalidate = true
+    g.amountDelta = -sp.cost
+    if self.overlay then
+        self.phoneDelta, self.phoneDeltaUntil = -sp.cost, self.time + 3
+        log("split receipt on handset delta=-"..tostring(sp.cost).." minute="..tostring(cur.gameMinute))
+    else
+        cur:queueNotice({
+            key = "bank_delta", category = "market", delta = -sp.cost,
+            provider = if self.locale.tag == "zh-CN" then "银行账户 + 元交账户" else "Bank + BuckMe",
+        }, 3)
+    end
+    log("split settled cost="..tostring(sp.cost).." fromLA="..tostring(taken).." fromBM="..tostring(sp.fromBM).." bmAfter="..tostring(after))
+    if sp.onDone then sp.onDone(true) end
 end
 
 function app:bookAccount(cost, mutate, automatic, onDone, note)
     if self.market.wakeMinute then self:messageFor("trade_sync") return false end
-    if self.market.dividends.transfer or self.linkPending or self.account:busy() then
+    if self.market.dividends.transfer or self.linkPending or self.splitPending or self.account:busy() then
         self:messageFor("trade_wait")
         return false
     end
@@ -333,8 +599,7 @@ function app:bookAccount(cost, mutate, automatic, onDone, note)
     local m = self.market
     local before = self.account:balance()
     local spend = self.account:spendable()
-    self.bankBalance = before
-    self.spendable = spend
+    self:recomputeTotals()
     if not before or not spend then
         self:messageFor(if self.account:busy() then "trade_wait" else "bank_unavailable")
         return false
@@ -359,9 +624,7 @@ function app:bookAccount(cost, mutate, automatic, onDone, note)
         local sent, errKey = self.account:take(cost, takeNote, function(r)
             self.linkPending = nil
             if self.generation ~= gen or self.awaiting then return end
-            self.bankBalance = self.account:balance()
-            self.spendable = self.account:spendable()
-            self.lastBank = self.time
+            self:recomputeTotals()
             self.invalidate = true
             if not r or not r.ok then
                 local reason = if r and r.timeout then "trade_wait"
@@ -401,7 +664,7 @@ function app:bookAccount(cost, mutate, automatic, onDone, note)
                 else
                     cur:queueNotice({key="bank_delta",category="market",delta=-taken,provider=self:bankLabel()},3)
                 end
-                log("leonida-account take settled amount="..tostring(taken).." balance="..tostring(self.bankBalance).." who="..tostring(r.who))
+                log("leonida-account take settled amount="..tostring(taken).." laBalance="..tostring(self.laBalance).." who="..tostring(r.who))
             end
             if onDone then onDone(true) end
         end)
@@ -453,9 +716,7 @@ function app:bookAccount(cost, mutate, automatic, onDone, note)
         local sent = self.account:add(credit, addNote, function(r)
             self.linkPending = nil
             if self.generation ~= gen or self.awaiting then return end
-            self.bankBalance = self.account:balance()
-            self.spendable = self.account:spendable()
-            self.lastBank = self.time
+            self:recomputeTotals()
             self.invalidate = true
             if r and r.ok then
                 local cur = self.market
@@ -478,7 +739,7 @@ function app:bookAccount(cost, mutate, automatic, onDone, note)
                     elseif paidIncome == 0 then
                         cur:queueNotice({key="bank_delta",category="market",delta=added,provider=self:bankLabel()},3)
                     end
-                    log("leonida-account add settled amount="..tostring(added).." balance="..tostring(self.bankBalance).." who="..tostring(r.who))
+                    log("leonida-account add settled amount="..tostring(added).." laBalance="..tostring(self.laBalance).." who="..tostring(r.who))
                 end
             else
                 self.nextCredit = math.max(self.nextCredit, self.time + 2)
@@ -495,12 +756,14 @@ end
 
 function app:book(cost, mutate)
     if self.market.wakeMinute then self:messageFor("trade_sync") return end
-    if self.market.dividends.transfer or self.linkPending or (self.account and self.account:busy()) then self:messageFor("trade_wait") return end
+    if self.market.dividends.transfer or self.linkPending or self.splitPending or (self.account and self.account:busy()) then self:messageFor("trade_wait") return end
     if self.bankFault or self.market.desk.booking then self:messageFor("bank_locked") return end
     if not self:preflight() then return end
     local g, m = self.game, self.market
     local before = g:bank(0)
-    self.bankBalance = before
+    self.bmBalance = before
+    self.bmSpendable = if g:bankReady() then g:spendable() else nil
+    self:recomputeTotals()
     if not before then self:messageFor("bank_unavailable") return end
     if before < cost then self:messageFor("bank_limit") return end
     if cost==0 and before==LIMIT and m.cash+m.dividends.pending>=100 then
@@ -519,12 +782,15 @@ function app:book(cost, mutate)
     -- Settle whole dollars only. Preserve attribution and the sub-dollar
     -- balance across a partial posting, including bank capacity constraints.
     local b=m.dividends
-    local room=math.max(0,(LIMIT-before+cost)*100-m.cash)
-    local income=math.min(b.pending,room,math.max(0,LIMIT*100-m.cash))
-    income=math.min(income,math.max(0,math.floor((m.cash+income)/100)*100-m.cash))
-    if income>0 then
-        b.pending-=income
-        m.cash+=income
+    local income=0
+    if not (cost > 0 and self.account and self.account:active()) then
+        local room=math.max(0,(LIMIT-before+cost)*100-m.cash)
+        income=math.min(b.pending,room,math.max(0,LIMIT*100-m.cash))
+        income=math.min(income,math.max(0,math.floor((m.cash+income)/100)*100-m.cash))
+        if income>0 then
+            b.pending-=income
+            m.cash+=income
+        end
     end
     local credit = math.floor(m.cash / 100)
     local delta = credit - cost
@@ -639,7 +905,8 @@ function app:book(cost, mutate)
             local reverted,_,restored,mismatch=pcall(g.bank,g,before-after,after)
             uncertain=not reverted or mismatch or restored~=before
         end
-        self.bankBalance,self.spendable=g:bank(0),g:spendable()
+        self.bmBalance,self.bmSpendable=g:bank(0),g:spendable()
+        self:recomputeTotals()
         if booking and not stale and (not called or uncertain or (after and after~=before and after~=reported)) then
             m.desk.booking=booking
             self.bankFault=true
@@ -651,10 +918,11 @@ function app:book(cost, mutate)
         elseif not verified then self:messageFor("bank_declined") end
         return
     end
-    self.bankBalance = after
+    self.bmBalance = after
+    self.bmSpendable = g:spendable()
+    self:recomputeTotals()
     self.lastBank = self.time
     self.invalidate = true
-    self.spendable=g:spendable()
     if delta~=0 then
         g.amountDelta=delta
         if self.overlay then
@@ -663,7 +931,7 @@ function app:book(cost, mutate)
         elseif income==0 then
             -- Dividends already own a div_paid notice. All other background
             -- transfers use the same gated phone queue, never a second HUD.
-            m:queueNotice({key="bank_delta",category="market",delta=delta,provider="BuckMe"},3)
+            m:queueNotice({key="bank_delta",category="market",delta=delta,provider=if self.locale.tag=="zh-CN" then "元交账户" else "BuckMe"},3)
         end
         log("BuckMe verified delta="..delta.." before="..before.." after="..after)
     end
@@ -724,7 +992,7 @@ function app:quickTrade()
     local buy = self.quick == 1
     local cents=0
     if buy then
-        self.spendable=self:readSpendable()
+        self:pollBalances()
         if not self.spendable then
             self:rejectOrder(if self.account and self.account:active() and self.account:busy() then "trade_wait" else "bank_unavailable")
             return
@@ -1294,6 +1562,7 @@ function app:close()
     self.held = {}
     self.stalledAt,self.stalledFrames = nil,0
     self.pendingOpen=nil
+    self.handsetLostAt=nil
     self.opening,self.firstVisible,self.prepared=nil,nil,nil
     -- Restore the stock screen before letting the home grid take over.
     if wasOpen then
@@ -1508,6 +1777,7 @@ local function tick(dt)
         if app.overlay then app:recover("runtime unavailable") end
         return
     end
+    if app.handset.service then app.handset:service(app.time) end
     if app.claimed and not app.overlay then
         app.retryFrames=(app.retryFrames or 0)+1
         if app.time>=(app.retryRelease or 0) or app.retryFrames>=12 then app:releasePhone() end
@@ -1618,7 +1888,13 @@ local function tick(dt)
         app.homeWasOpen = homeOpen
         local requested = type(launch) == "number" and launch > 0
         local ready = app.tile ~= nil and homeOpen and not exit and not app.overlay and not app.claimed
-        if not ready then app.pendingOpen = nil end
+        local hadPending = app.pendingOpen ~= nil
+        if not ready then
+            app.pendingOpen = nil
+            if (requested or hadPending) and app.tile ~= nil and not app.claimed and not app.overlay then
+                pcall(phone.overlay_set, app.tile, false)
+            end
+        end
         local accepted = false
         -- Sample levels even while LX owns the phone. A held button must not reopen it.
         local down=homeOpen and (input.pad_is_down("A") or input.is_down("ENTER"))
@@ -1649,6 +1925,9 @@ local function tick(dt)
             if requested and not accepted then
                 log("phone launch deferred or blocked, focus="..tostring(state and state.focused_app_id).." token="..tostring(state and state.overlay_token))
             end
+            if not accepted and not app.pendingOpen and (requested or hadPending) and app.tile ~= nil and not app.claimed and not app.overlay then
+                pcall(phone.overlay_set, app.tile, false)
+            end
         end
         if accepted then
             app.claimed,app.nextCheck,app.claimLost=app.tile,app.time+0.2,nil
@@ -1664,16 +1943,14 @@ local function tick(dt)
             app.introStaged,app.introFrames=false,0
             app.frameLogged=nil
             app.nativeDirty,app.frameNews=false,nil
-            app.lastHeld = nil
+            app.lastHeld, app.handsetLostAt = nil, nil
             app.account:onOverlayOpen(app.time)
-            app.bankBalance = app:readBankBalance()
-            app.spendable = app:readSpendable()
+            app:pollBalances()
             local kind=input.pad_type and input.pad_type() or "unknown"
             local backend=input.pad_backend and input.pad_backend() or "unknown"
             app.phoneHud:update(app.tile,app.locale,app.time,false)
-            -- Darner exposes app_hud on VISE 1.2.0 but still recycles full-size uploads.
-            app.handset.stripUploads=not app.phoneHud.supported or backend=="xinput"
-            app.directSession=app.handset.stripUploads or backend=="xinput" or backend=="gameinput"
+            app.handset.stripUploads = false
+            app.directSession = backend=="xinput" or backend=="gameinput"
             if app.directSession then
                 -- Track held buttons through the one-second opening screen.
                 app.direct=true
@@ -1708,12 +1985,18 @@ local function tick(dt)
         if held == true then
             if not app.lastHeld then log("handset attached") end
             app.attachGap=nil
+            app.handsetLostAt=nil
             app.lastHeld = app.time
         elseif app.opening and app.time-app.openAt<1.5 then
             -- The native grid may briefly detach its phone during the handoff.
             if not app.attachGap then log("waiting for handset") end
             app.attachGap=true
-        elseif (held == false and app.lastHeld) or (not app.lastHeld and app.time - app.openAt > 0.75) then
+        elseif held == false and app.lastHeld then
+            app.handsetLostAt = app.handsetLostAt or app.time
+            if app.time - app.handsetLostAt >= LOST_GRACE then
+                homeOpen = false
+            end
+        elseif not app.lastHeld and app.time - app.openAt > 0.75 then
             homeOpen = false
         end
     end
@@ -1761,7 +2044,12 @@ local function tick(dt)
         if app.homeBackUntil then Game.blockHomeBack() end
     end
     if (exit or not homeOpen) and (app.overlay or app.claimed) then
-        if app.overlay then log("closing: "..(if exit then "back" else "phone or ownership lost")) end
+        if app.overlay then
+            local why = if exit then "back"
+                elseif app.handsetLostAt and app.time - app.handsetLostAt >= LOST_GRACE then "handset"
+                else "phone or ownership lost"
+            log("closing: "..why)
+        end
         app:close()
     end
     if app.overlay and not app.handset.supported then app:recover("renderer unavailable") end
@@ -1784,6 +2072,7 @@ local function tick(dt)
             risk = g:world(m)
         end
         app.account:tick(app.time, app.overlay, g.ped)
+        if app.splitPending and app.splitPending.reply then app:finishSplit() end
         if g.vehicleBatch and not risk then g:drainVehicles(m,6) end
         local start=m.sleepStart
         local simulated=m:advanceSleep()
@@ -1806,7 +2095,7 @@ local function tick(dt)
         end
         local credited = false
         app:observeCredit()
-        if not catching and not m.dividends.transfer and not m.desk.booking and not app.linkPending and not app.account:busy() and m.cash+m.dividends.pending >= 100 and not app.bankFault and app.time >= app.nextCredit then
+        if not catching and not m.dividends.transfer and not m.desk.booking and not app.linkPending and not app.splitPending and not app.account:busy() and m.cash+m.dividends.pending >= 100 and not app.bankFault and app.time >= app.nextCredit then
             app.nextCredit = app.time + 2
             local sweepNote = if m.dividends.pending >= 100 and m.cash < 100 then "股息派发" else "交易结算"
             credited = app:trade(0, function() return true end, true, nil, sweepNote)
@@ -1910,12 +2199,7 @@ local function tick(dt)
             end
         end
         if app.overlay and app.time - app.lastBank > 0.35 then
-            app.lastBank = app.time
-            local spendable = app:readSpendable()
-            local balance = app:readBankBalance()
-            if app.bankBalance ~= balance or app.spendable ~= spendable then app.invalidate = true end
-            app.spendable = spendable
-            app.bankBalance = balance
+            app:pollBalances()
         end
     end
     if app.phoneDelta and (not app.overlay or app.time>=app.phoneDeltaUntil) then
@@ -1993,10 +2277,16 @@ local function tick(dt)
             if app.time-app.openAt>=4 then app:recover("opening timeout") return end
             if app.introFrames>=600 then app:recover("opening timeout") return end
         end
-        if not ready or (app.nativeDirty and not displayingIntro) then
+        local inGrace = app.handsetLostAt ~= nil and (app.time - app.handsetLostAt) < LOST_GRACE
+        if not app.handset.supported then
+            app:recover("handset render timeout")
+            return
+        elseif inGrace then
+            app.stalledAt, app.stalledFrames = nil, 0
+        elseif not ready or (app.nativeDirty and not displayingIntro) then
             app.stalledAt = app.stalledAt or app.time
             app.stalledFrames=(app.stalledFrames or 0)+1
-            if not app.handset.supported or app.time - app.stalledAt >= 2 or app.stalledFrames>=480 then
+            if app.time - app.stalledAt >= 2 or app.stalledFrames>=480 then
                 app:recover("handset render timeout")
                 return
             end
@@ -2007,8 +2297,8 @@ local function tick(dt)
             app.frameLogged,app.hasPresented=true,true
             log("opened from native phone tile; frame submitted; target="..tostring(app.handset.id).." awaiting="..tostring(app.awaiting))
         end
-        if ready then
-            if not app.opening then app.phoneHud:update(app.tile, app.locale, app.time, app.income ~= nil or app.report == true or app.quick ~= nil or app.chartEnd ~= nil or app.origin ~= nil) end
+        if ready or inGrace then
+            if ready and not app.opening then app.phoneHud:update(app.tile, app.locale, app.time, app.income ~= nil or app.report == true or app.quick ~= nil or app.chartEnd ~= nil or app.origin ~= nil) end
             Game.blockPhone()
             return
         end

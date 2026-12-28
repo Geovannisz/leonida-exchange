@@ -235,10 +235,24 @@ function View:header(app)
         self:center(282, 23, 210, l:headline(app.message), 2, C.amber)
     elseif (app.tab==2 or app.tab==5) and (app.market.dividends.transfer or app.market.desk.booking or app.linkPending) then
         self:center(276,23,216,l:t("bank_pending"),2,C.amber)
-    elseif app.tab ~= 1 then
-        self:center(276, 23, 216, app:bankLabel(true) .. "  " .. (if app.bankBalance then l:money(app.bankBalance*100) else "--"), 2, C.green)
     else
-        self:center(275, 22, 210, l:t("market") .. "   /   " .. l:t("chart"), 2, C.dim)
+        local lbl1 = if l.tag == "zh-CN" then "银行账户" else "Bank"
+        local lbl2 = if l.tag == "zh-CN" then "元交账户" else "BuckMe"
+        local val1 = if app.laBalance then l:money(app.laBalance * 100) else "--"
+        local val2 = if app.bmBalance then l:money(app.bmBalance * 100) else "--"
+        local wVal1 = self.font:measure(val1, 1)
+        local wVal2 = self.font:measure(val2, 1)
+        local colValW = math.max(wVal1, wVal2)
+        local colLblW = math.max(self.font:measure(lbl1, 1), self.font:measure(lbl2, 1))
+        local gap = 6
+        local lblX = math.max(268, 494 - colValW - gap - colLblW)
+        local maxValW = math.max(1, 494 - (lblX + colLblW + gap))
+        local drawW1 = math.min(wVal1, maxValW)
+        local drawW2 = math.min(wVal2, maxValW)
+        self:text(lblX, 15, lbl1, 1, C.dim, colLblW)
+        self:text(494 - drawW1, 15, val1, 1, if app.laBalance then C.green else C.dim, drawW1)
+        self:text(lblX, 35, lbl2, 1, C.dim, colLblW)
+        self:text(494 - drawW2, 35, val2, 1, if app.bmBalance then C.green else C.dim, drawW2)
     end
     self:rect(18, 62, 476, 1, C.grid)
     self.inHeader=nil
@@ -655,7 +669,7 @@ function View:chart(app, data)
     if not app.chartEnd then units,maximum=app:sellCount() end
     local value=m:sale(m.assets[app.asset].ticker,units,false)
     local function quantity(n) return l:number(n,0) end
-    local cash = if app.bankBalance then l:money(app.bankBalance*100) else l:t("unavailable")
+    local cash = if app.spendable then l:money(app.spendable*100) elseif app.bankBalance then l:money(app.bankBalance*100) else l:t("unavailable")
     if not app.chartEnd and app.quick~=2 then
         app:shareCount()
         local spend=if app.spendable then l:money(app.spendable*100) else "--"
@@ -664,7 +678,7 @@ function View:chart(app, data)
     elseif app.quick==2 then
         self:text(20,695,l:t("div_funds").."  "..quantity(maximum),2,C.white,260)
         self:center(280,695,210,l:money(m.assets[app.asset].mark),2,C.mint)
-    else self:center(22,693,468,app:bankLabel() .. "    " .. cash,3,C.white) end
+    else self:center(22,693,468,l:t("div_funds") .. "    " .. cash,3,C.white) end
     if app.chartEnd then
         self:round(18,735,476,78,12,C.focus)
         self:center(28,758,456,l:t("live") .. "    " .. l:money(m.assets[app.asset].mark),4,C.green)

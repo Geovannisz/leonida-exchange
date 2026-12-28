@@ -37,9 +37,11 @@ function S.encode(m)
     end
     table.insert(out,string.char(#d.orders))
     for _,o in d.orders do
+        local wideTake=o.take>255
         table.insert(out,pack("<I4BBi1BBBBdI4I4I4I4I4I2I2BB",o.id,m.symbols[o.ticker].index,table.find(Desk.kinds,o.kind),
-            o.side,o.leverage,o.stop,o.take,o.trail,o.margin,o.position or 0,o.limit or 0,o.trigger or 0,
-            o.expires or 0,o.due or 0,o.ttl,o.period or 0,o.count or 0,flag(o.paused,1)+flag(o.armed,2)))
+            o.side,o.leverage,o.stop,if wideTake then 0 else o.take,o.trail,o.margin,o.position or 0,o.limit or 0,o.trigger or 0,
+            o.expires or 0,o.due or 0,o.ttl,o.period or 0,o.count or 0,flag(o.paused,1)+flag(o.armed,2)+flag(wideTake,4)))
+        if wideTake then table.insert(out,pack("<I4",o.take)) end
     end
     table.insert(out,string.char(#d.history))
     for _,h in d.history do
@@ -118,6 +120,7 @@ function S.restore(m,data,pos)
         end
         if bit32.btest(flags,16) then p.ex=read("d") assert(p.ex>=0 and p.ex<2^32) end
         assert(not p.quick or (not p.be and not p.guard))
+        assert(p.take<=Desk.maxTake(p.side,p.leverage,p.margin,p.notional))
     end
     for i=1,count(24) do
         local o={}
@@ -125,7 +128,12 @@ function S.restore(m,data,pos)
         o.id,asset,kind,o.side,o.leverage,o.stop,o.take,o.trail,o.margin,o.position,o.limit,o.trigger,
             o.expires,o.due,o.ttl,o.period,o.count,flags=read("I4BBi1BBBBdI4I4I4I4I4I2I2BB")
         check(o.id)
-        assert(flags<4 and kind>1)
+        assert(flags<8 and kind>1)
+        if bit32.btest(flags,4) then
+            assert(o.take==0)
+            o.take=read("I4")
+            assert(o.take>255 and o.take<=Desk.maxTake(o.side,o.leverage))
+        end
         o.kind,o.ticker=Desk.kinds[kind],m.assets[asset].ticker
         for _,k in {"position","limit","trigger","expires","due","period","count"} do o[k]=optional(o[k]) end
         o.paused,o.armed=bit32.btest(flags,1),bit32.btest(flags,2)

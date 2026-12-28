@@ -166,6 +166,22 @@ local function fields(t)
     return list
 end
 
+local function stepTake(cur, dir, stepMode, maxVal)
+    local step
+    if stepMode == 3 then
+        step = 1
+    elseif stepMode == 2 then
+        step = 5
+    else
+        if cur < 100 or (dir < 0 and cur == 100) then step = 5
+        elseif cur < 500 or (dir < 0 and cur == 500) then step = 25
+        elseif cur < 2000 or (dir < 0 and cur == 2000) then step = 100
+        elseif cur < 10000 or (dir < 0 and cur == 10000) then step = 500
+        else step = 2500 end
+    end
+    return math.clamp(cur + dir * step, 0, maxVal)
+end
+
 local function adjustTicket(app,s,t,key,n)
     local m=app.market
     local a=m.symbols[t.ticker]
@@ -174,17 +190,22 @@ local function adjustTicket(app,s,t,key,n)
         setLevels(t,a)
     elseif key=="side" then
         t.side=-t.side
+        t.take=math.min(t.take,Market.maxTake(t.side,t.leverage))
         setLevels(t,a)
     elseif key=="symbol" then
         app.asset=rotate(app.asset,m.alphabetical,n)
         t.ticker=m.assets[app.asset].ticker
         setLevels(t,m.assets[app.asset])
     elseif key=="margin" then t.margin=100*rotate(t.margin/100,app.amounts,n)
-    elseif key=="leverage" then t.leverage=rotate(t.leverage,{1,2,5,10},n)
+    elseif key=="leverage" then
+        t.leverage=rotate(t.leverage,{1,2,5,10},n)
+        t.take=math.min(t.take,Market.maxTake(t.side,t.leverage))
     elseif key=="trigger" or key=="limit" then
         local steps={math.max(1,math.round(a.mark/100)),math.max(1,math.round(a.mark/1000)),1}
         t[key]=math.clamp(t[key]+n*steps[s.step],1,999999999)
-    elseif key=="stop" or key=="take" or key=="trail" then
+    elseif key=="take" then
+        t.take=stepTake(t.take,n,s.step,Market.maxTake(t.side,t.leverage))
+    elseif key=="stop" or key=="trail" then
         t[key]=math.clamp(t[key]+n*(if key=="trail" or s.step>1 then 1 else 5),0,95)
     elseif key=="period" then t.period=rotate(t.period,{1440,10080},n)
     elseif key=="count" then t.count=math.clamp(t.count+n,1,52)
@@ -423,8 +444,10 @@ local function adjustPosition(app,s,p,action,dx)
     local e=s.edit
     local x=e[action]
     if action=="close" then
-        e.close=math.clamp(x+dx*(if s.step==1 then 25 else 1),1,100)
-    elseif action=="stop" or action=="take" or action=="trail" then
+        e.close=math.clamp(x+dx*(if s.step==1 then 25 elseif s.step==2 then 5 else 1),1,100)
+    elseif action=="take" then
+        e.take=stepTake(x,dx,s.step,Market.maxTake(p.side,p.leverage,p.margin,p.notional))
+    elseif action=="stop" or action=="trail" then
         e[action]=math.clamp(x+dx*(if s.step==1 and action~="trail" then 5 else 1),0,95)
     elseif action=="be" then e.be=not e.be
     elseif action=="increase" or action=="add" or action=="remove" then
@@ -452,7 +475,7 @@ end
 function UI.precision(app)
     local s=state(app)
     if s.review or s.headline then return end
-    s.step=wrap(s.step+1,if s.manage and not s.exit then 2 else 3)
+    s.step=wrap(s.step+1,3)
     app.invalidate=true
 end
 
@@ -1226,7 +1249,11 @@ local function confirmView(v,app,s)
             row("td_exposure",money(l,p.exposure))
             row("div_shares",units(l,p.units))
             if p.stopPrice then row("stop_loss",money(l,p.stopPrice).."  /  "..money(l,p.stopLoss and -p.stopLoss,true),C.red) end
-            if p.takePrice then row("take_profit",money(l,p.takePrice).."  /  "..money(l,p.gain,true),C.green) end
+            if p.takePrice then
+                row("take_profit",money(l,p.takePrice).."  /  "..money(l,p.gain,true),C.green)
+            elseif t.take and t.take>0 then
+                row("take_profit",l:percent(t.take),C.green)
+            end
             if p.trailPrice then row("td_trail",money(l,p.trailPrice).."  /  "..money(l,p.trailLoss and -p.trailLoss,true),C.rose) end
             if p.liquidation then
                 row("liquidation",money(l,p.liquidation).."   "..pct(l,p.distance),C.orange)
@@ -1252,7 +1279,9 @@ local function confirmView(v,app,s)
         if p.margin>0 and p.effective then row("leverage",l:number(p.effective,2).."×") end
         row("div_shares",units(l,p.units))
         row("stop_loss",money(l,p.stopPrice),C.red)
-        row("take_profit",money(l,p.takePrice),C.green)
+        local oldPos=find(m.positions,r.id)
+        local takePct=if t=="take" then r.value elseif p.margin>0 and oldPos then oldPos.take else 0
+        row("take_profit",if p.takePrice then money(l,p.takePrice) elseif takePct and takePct>0 then l:percent(takePct) else "--",C.green)
         row("td_trail",money(l,p.trailPrice),C.rose)
         row("liquidation",money(l,p.liquidation),C.orange)
         row("td_funds",money(l,p.credit,true),sign(p.credit))

@@ -12,6 +12,7 @@ Market.recordDesk,Market.adjustContracts,Market.resumeDesk=Book.record,Desk.adju
 Market.place,Market.cancel,Market.pause=Desk.place,Desk.cancel,Desk.pause
 Market.preview,Market.positionPreview=Desk.preview,Desk.positionPreview
 Market.manage,Market.managePreview=Desk.manage,Desk.managePreview
+Market.maxTake,Market.MAX_TAKE=Desk.maxTake,Desk.MAX_TAKE
 
 Market.sectors = {
     Automotive = "sector_automotive", Banking = "sector_banking", Beverages = "sector_beverages",
@@ -754,7 +755,7 @@ function Market:open(ticker, side, margin, leverage, stop, take)
     local asset = self.symbols[ticker]
     if not asset or (side ~= 1 and side ~= -1) or not LEVERAGE[leverage]
         or not isInteger(margin, 1, math.min(self.cash,MONEY)) or not isInteger(stop, 0, 95)
-        or not isInteger(take, 0, 95) or orders >= MAX_ORDERS then
+        or not isInteger(take, 0, Desk.maxTake(side, leverage)) or orders >= MAX_ORDERS then
         return false
     end
     self.cash -= margin
@@ -1318,7 +1319,7 @@ function Market:readPortfolio(payload)
             table.insert(positions, {ticker=a.ticker, side=1, margin=y, leverage=1, entry=u, stop=0, take=0, quick=true})
         elseif f[1] == "P" and #f == 8 and orders < MAX_ORDERS and (x == 1 or x == -1)
             and isInteger(y, 1, MONEY) and LEVERAGE[z] and (u and u>=1 and u<=LIMIT)
-            and isInteger(v, 0, 95) and isInteger(w, 0, 95) then
+            and isInteger(v, 0, 95) and isInteger(w, 0, if x == 1 then Desk.MAX_TAKE else Desk.maxTake(-1, 10)) then
             orders += 1
             positions[#positions + 1] = {ticker = a.ticker, side = x, margin = y, leverage = z, entry = u, stop = v, take = w}
         elseif f[1] == "A" and #f == 4 and #alerts < MAX_ALERTS and (x == 1 or x == -1) and isInteger(y, 1, LIMIT) then

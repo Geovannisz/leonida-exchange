@@ -3,7 +3,6 @@
 local Account = {}
 Account.__index = Account
 
-local LIMIT = 999999999
 local MAX_DISPLAY_BALANCE = 90000000000000 -- Exact cents in IEEE-754 double.
 local DEFAULT_FROM = "雷奥尼达交易所"
 local HELLO_INTERVAL = 3.0
@@ -220,9 +219,7 @@ function Account:balance()
 end
 
 function Account:spendable()
-    local bal = self:balance()
-    if bal == nil then return nil end
-    return math.min(LIMIT, bal)
+    return self:balance()
 end
 
 function Account:_onReady(e)
