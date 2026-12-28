@@ -1,0 +1,37 @@
+name: Bug or compatibility problem
+description: Report crashes, phone glitches, incorrect balances or unexpected behavior.
+labels:
+- bug
+body:
+- type: markdown
+  attributes:
+    value: Search existing issues first. Any language is welcome. See the [reporting guide](https://github.com/Geovannisz/leonida-exchange/blob/main/docs/Issues.md) for examples. Keep saves, personal paths and credentials
+      private.
+- type: textarea
+  id: environment
+  attributes:
+    label: Setup
+    description: Include Leonida Exchange, runner and VISE versions, platform and relevant mods. Unknown versions are OK.
+  validations:
+    required: true
+- type: textarea
+  id: steps
+  attributes:
+    label: What led up to it?
+    description: List actions in order, including any other apps or menus used. If it only happened once, describe the last action. Avoid repeating anything that risks progress.
+  validations:
+    required: true
+- type: textarea
+  id: result
+  attributes:
+    label: What did you expect and what happened?
+    description: Include how often it happens and the last working version if known.
+  validations:
+    required: true
+- type: textarea
+  id: evidence
+  attributes:
+    label: Supporting details
+    description: Add a cropped screenshot, a short redacted log excerpt or anything you already tried.
+  validations:
+    required: false

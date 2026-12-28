@@ -1,0 +1,30 @@
+name: Installation help or question
+description: Get help with setup, updates, controls or gameplay.
+labels:
+- question
+body:
+- type: markdown
+  attributes:
+    value: Search existing issues first. Any language is welcome. See the [reporting guide](https://github.com/Geovannisz/leonida-exchange/blob/main/docs/Issues.md) for examples. Keep saves, personal paths and credentials
+      private.
+- type: textarea
+  id: question
+  attributes:
+    label: What are you trying to do?
+    description: Tell us where you got stuck. For installation problems include the install method and exact error.
+  validations:
+    required: true
+- type: textarea
+  id: environment
+  attributes:
+    label: Setup if relevant
+    description: Include Leonida Exchange, runner and VISE versions, platform and relevant mods. Unknown versions are OK.
+  validations:
+    required: false
+- type: textarea
+  id: evidence
+  attributes:
+    label: Supporting details
+    description: Add a cropped screenshot, a short redacted log excerpt or anything you already tried.
+  validations:
+    required: false

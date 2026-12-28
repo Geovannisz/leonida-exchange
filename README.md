@@ -368,6 +368,8 @@ For a move to another PC, copy **both the story saves and `LeonidaExchange.histo
 
 ## Troubleshooting
 
+Still stuck? See [how to report a problem](docs/Issues.md) or [open an issue](https://github.com/Geovannisz/leonida-exchange/issues/new/choose).
+
 Run **Diagnose.cmd** against the executable you actually launch. Save the report from the window. The **Get support · Fluxer** button opens the [mod forum](https://fluxer.com/channels/1574511353316511744/1582249230783741953) without posting anything. Share the filtered report, your runner version and the last action before the problem. Keep raw logs, personal paths and saves private.
 
 A clean file check establishes what is on disk. Start Story Mode and open Market once. A fresh VISE bootstrap, an LX load line, tile registration and an opened phone screen are separate milestones. Check the newest session after switching runners. A missing or old log can mean the wrong folder, a different loader or a game that has yet to start.
@@ -390,7 +392,7 @@ Built on [VISE 1.2.0](https://github.com/letilav0/VISE/releases/tag/v1.2.0) with
 
 You can play, make personal changes, share the unchanged release for free with credit, and publish separate community patches. Any launcher or port, including Americas Launcher and Jaxe, may bundle, install and update the official mod without asking first. Keep the mod free and credit [Leonida Exchange by Geovannisz](https://github.com/Geovannisz/leonida-exchange) in the listing or credits. Monetized gameplay videos are welcome. Selling the mod or distributing a modified build requires written permission. See the [Leonida Exchange Community License](LICENSE) for details.
 
-Releases through 1.3.3 and material previously released under [MIT](LICENSE-MIT) keep their original terms. Third-party components retain their own licenses. See the notices in the Windows ZIP.
+Releases through 1.3.3 and material previously released under [MIT](https://github.com/Geovannisz/leonida-exchange/blob/v1.3.3/LICENSE) keep their original terms. Third-party components retain their own licenses. See the notices in the Windows ZIP.
 
 ## Contributing
 

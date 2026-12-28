@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+- name: Reporting guide
+  url: https://github.com/Geovannisz/leonida-exchange/blob/main/docs/Issues.md
+  about: Find examples and tips for your specific symptom.
+- name: Installation manual
+  url: https://github.com/Geovannisz/leonida-exchange/blob/main/docs/Manual.md
+  about: Check setup instructions before opening an issue.

@@ -1,0 +1,30 @@
+name: Documentation or translation
+description: Flag unclear instructions, missing information or text that does not fit.
+labels:
+- documentation
+body:
+- type: markdown
+  attributes:
+    value: Search existing issues first. Any language is welcome. See the [reporting guide](https://github.com/Geovannisz/leonida-exchange/blob/main/docs/Issues.md) for examples. Keep saves, personal paths and credentials
+      private.
+- type: textarea
+  id: location
+  attributes:
+    label: Where did you see it?
+    description: Link the page and section or name the in-game screen, language and version.
+  validations:
+    required: true
+- type: textarea
+  id: details
+  attributes:
+    label: What needs attention?
+    description: Quote the relevant words or describe what is missing. A suggested correction is welcome.
+  validations:
+    required: true
+- type: textarea
+  id: evidence
+  attributes:
+    label: Supporting details
+    description: Add a cropped screenshot, a short redacted log excerpt or anything you already tried.
+  validations:
+    required: false
