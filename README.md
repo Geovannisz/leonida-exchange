@@ -392,6 +392,12 @@ You can play, make personal changes, share the unchanged release for free with c
 
 Releases through 1.3.3 and material previously released under [MIT](LICENSE-MIT) keep their original terms. Third-party components retain their own licenses. See the notices in the Windows ZIP.
 
+## Contributing
+
+**By submitting a contribution to Leonida Exchange, you acknowledge that you have read and agree to the [Contributor License Agreement (CLA)](CLA.md).** This applies to new contributions submitted after the agreement takes effect, including code, translations, fixes, documentation and assets. No separate signature or confirmation is required.
+
+You keep ownership of your work. Contributions are voluntary and unpaid. Bug reports and support questions are welcome without a CLA. See [how to contribute](CONTRIBUTING.md) for details.
+
 ## Support the project
 
 Leonida Exchange is free to play. If you enjoy the mod, you can help me spend more time testing updates, fixing bugs and building new features. Thank you for supporting the project!

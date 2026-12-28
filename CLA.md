@@ -1,16 +1,16 @@
 # Leonida Exchange Individual Contributor License Agreement
 
-**Version 1.0 · 28 December 2026**
+**Version 1.1 · 28 December 2026**
 
 Official repository [Geovannisz/leonida-exchange](https://github.com/Geovannisz/leonida-exchange)
 
-Thank you for helping improve Leonida Exchange. You keep your work. This agreement lets Geovannisz adapt it, maintain it privately and ship it as part of the official project. It applies only when you expressly agree below.
+Thank you for helping improve Leonida Exchange. You keep your work. This agreement lets Geovannisz adapt it, maintain it privately and ship it as part of the official project. Please read these terms before submitting work. Section 5 explains when they apply.
 
 ## 1. Who and what this covers
 
 "You" are the individual accepting this agreement. "Maintainer" means the person operating the GitHub account Geovannisz. "Project" means Leonida Exchange, including its tools, documentation, ports and successor versions.
 
-A "Contribution" consists only of original code, text, translations, artwork, tests and other material you intentionally submit for inclusion in the Project in the pull request identified in your acceptance, through the exact commit you specify. This includes your earlier commits in that request. It excludes the existing Project, third-party material, other people's work and anything you clearly mark as excluded before acceptance. Ordinary support messages and bug reports are outside this agreement.
+A "Contribution" is original work you intentionally submit for inclusion in the Project, including code, fixes, translations, documentation, tests and assets. It excludes the existing Project, third-party material, other people's work and anything you clearly identify as excluded when submitting. Ordinary bug reports, support questions, suggestions and discussion are outside this agreement.
 
 ## 2. Rights you grant
 
@@ -32,10 +32,12 @@ Contributing is voluntary and unpaid. It creates no partnership, employment, age
 
 For incorporated work, the Maintainer will credit your GitHub handle or agreed public name in the release notes or project credits, respect applicable attribution requirements and honor requests for anonymous credit where legally possible. Credit does not imply endorsement.
 
-## 5. How to agree
+## 5. Acceptance by submission
 
-Read this version and disclose any exclusions or third-party material first. Then post the following statement from your own GitHub account in the relevant pull request, replacing the two bracketed fields. Link to this agreement at its fixed commit. Do not post private contact or identity documents.
+**By submitting a Contribution to the official repository, you acknowledge that you have read and agree to this agreement for your own work.** No separate signature, checkbox or confirmation comment is required. If you do not agree, do not submit that work for inclusion. You may still ask questions or report bugs.
 
-> I have read and agree to the Leonida Exchange Individual Contributor License Agreement v1.0 for my contributions to PR #[number] through commit [full commit SHA], subject to my disclosed exclusions. I confirm I have authority to grant these rights and intend this comment as my electronic signature.
+Version 1.1 takes effect when first published on the official repository's main branch. It covers new submissions from that point forward, including follow-up commits to new pull requests. Each contributor grants rights only to their own work. If you submit work from others, identify its authors and the permissions that allow its use.
 
-The public account, comment link, timestamp, agreement version and contribution commit record your acceptance. Each contributor accepts for their own work. Later commits require fresh confirmation covering the updated commit. Later agreement versions require separate acceptance. Opening a pull request, silence, review or a merge alone does not constitute acceptance of this agreement.
+Submissions made before publication and pull requests already open at publication, including subsequent updates to those requests, remain outside version 1.1. Where the [version 1.0 acceptance procedure](https://github.com/Geovannisz/leonida-exchange/blob/0d6c7ec804c2f8efba913e8abbaa85ca44bfe6f9/CLA.md) was requested, it continues to apply. No earlier submission is deemed accepted by silence.
+
+Future revisions apply prospectively. The repository history records the terms published at the time of submission.
