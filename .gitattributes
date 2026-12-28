@@ -1,0 +1,13 @@
+# Preserve exact upstream line endings so SHA-256 hashes in payload.sha256 / managed.sha256
+# remain byte-identical across Windows git checkouts and worktrees.
+*.luau -text
+*.ps1 -text
+*.cmd -text
+*.psv -text
+*.sha256 -text
+*.py -text
+*.json -text
+*.ini -text
+*.txt -text
+*.wav binary
+*.png binary

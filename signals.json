@@ -1,0 +1,18 @@
+{
+  "ABI": "LeonidaExchange\\.asi.*abi_mismatch|\\[LX\\].*abi_mismatch",
+  "GameUI": "\\[LX\\] (?:Cannot load scripts or required GameUI|phone disabled)|phone_grid_v1=unavailable",
+  "1.0.2.1": "no matching profile|profile mismatch|matched target image: build='(?!1\\.0\\.2\\.1')",
+  "LeonidaExchange.asi": "(?:ERROR|failed|rejected).*LeonidaExchange\\.asi|LeonidaExchange\\.asi.*(?:failed|rejected)",
+  "HUD": "private HUD disabled|HUD mode=hud_off",
+  "DX12": "device removed|DXGI_ERROR|black screen|overlay.*(?:failed|conflict)",
+  "overlay": "enable_overlay=false|overlay disabled",
+  "grid": "\\[LX\\] (?:native tile (?:lost|waiting|pending)|phone icon unavailable)",
+  "focus": "\\[LX\\] phone launch deferred",
+  "LX6": "\\[LX\\] story generation .*protected",
+  "BuckMe": "\\[LX\\] BuckMe credit unresolved",
+  "VISE": "vise_core bootstrap started",
+  "LX": "\\[LX\\] 1\\.4\\.1 loaded",
+  "tile": "\\[LX\\] native tile registered",
+  "phone": "\\[LX\\] opened from native phone tile",
+  "VISE story save API": "\\[LX\\] story read unavailable: unread page 1 unavailable|_STORY_SAVE_WRITE_COUNT unavailable"
+}

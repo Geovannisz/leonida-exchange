@@ -1,0 +1,11 @@
+# Prebuilt native binaries & bundled VISE runtime
+runtime/
+*.asi
+*.dll
+*.exe
+
+# Release archives & local staging outputs
+*.zip
+release/
+dist/
+build/

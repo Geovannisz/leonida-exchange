@@ -1,0 +1,67 @@
+-- VISE v0.6.0 site/data/assets-index.json (Scarlett 1.0.2.1).
+-- Sector exposure and loss weights are simulation choices, never operator IDs.
+return {
+    ["0x4B07DB8965F39AB4"] = {"Fuel", 0.66}, -- trailerfuel
+    ["0xDB8CB92A4CBA3353"] = {"Fuel", 0.76}, -- trailerjetfuel
+    ["0xBD6121AD56729DC4"] = {"Security", 0.55}, -- stockade
+    ["0x00408EADCA42BEF4"] = {"Transport", 0.19}, -- seacab
+    ["0x8FDCF2BD589C7CA0"] = {"Transport", 0.18}, -- rentalbus
+    ["0x684A6B97B6B0AC27"] = {"Transport", 0.25}, -- bus2
+    ["0x49BCB0CD2D5CEE43"] = {"Transport", 0.26}, -- coach
+    ["0xEEBAE6AD3830E800"] = {"Transport", 0.24}, -- airbus
+    ["0xC38702A78B32861B"] = {"Transport", 0.16}, -- shuttle
+    ["0x719E595BD68E4625"] = {"Transport", 0.83}, -- jet
+    ["0xC4B9356855245200"] = {"Transport", 0.76}, -- jet2
+    ["0xF5CCDB992CA0BFD0"] = {"Transport", 0.21}, -- airtug
+    ["0x36D5B35F2DB4DECF"] = {"Transport", 0.52}, -- airmule
+    ["0xA12D0ADFB58E0BC1"] = {"Transport", 0.42}, -- shamal
+    ["0xE083106878133705"] = {"Transport", 0.35}, -- nimbus
+    ["0x67A1CBFE0ADDFD54"] = {"Transport", 0.26}, -- mammatus
+    ["0xAFBE251620DAF34D"] = {"Transport", 0.2}, -- dodo
+    ["0xA10BB1F7EDA7D841"] = {"Transport", 0.27}, -- 216cstreamer
+    ["0x0D9CA116D9C1B64A"] = {"Transport", 0.68}, -- metrotrain2
+    ["0xB93E52D4DD9036FF"] = {"Transport", 0.72}, -- train
+    ["0xEFBDE46D13A6E565"] = {"Logistics", 0.16, "delivery"}, -- boxville
+    ["0x72B512241F9BB986"] = {"Logistics", 0.16, "delivery"}, -- shifter
+    ["0x2E5F37F8732E594F"] = {"Logistics", 0.26}, -- mule
+    ["0xB1AABBE379E6C06B"] = {"Logistics", 0.3}, -- benson
+    ["0xA2D98D0BFF75BABB"] = {"Logistics", 0.34}, -- hauler
+    ["0xEFA16C1FC306C197"] = {"Logistics", 0.29}, -- phantom3
+    ["0xD9DFB2A33DCC6CD0"] = {"Logistics", 0.33, "delivery"}, -- packer
+    ["0x1D8B67FC5923E749"] = {"Logistics", 0.45}, -- freighttrailer
+    ["0x8AB3B730A31FA764"] = {"Logistics", 0.28}, -- trailerbox
+    ["0x95419D130DB9CFC8"] = {"Logistics", 0.12}, -- trailerbaggage1
+    ["0x5206C866C9A12887"] = {"Logistics", 0.12}, -- trailerbaggage2
+    ["0x9C1EF98E53D915CF"] = {"Logistics", 0.64}, -- freight
+    ["0x9D6CE81487AAFE39"] = {"Logistics", 0.38}, -- freightcar
+    ["0x64784D26585B4C19"] = {"Logistics", 0.4}, -- freightgrain
+    ["0xE629C6719A92536F"] = {"Logistics", 0.34}, -- graintrailer
+    ["0x1E24E10BAA8F013A"] = {"Logistics", 0.12}, -- forklift
+    ["0xF93024C990FA5BEE"] = {"Logistics", 0.38}, -- crane
+    ["0x81641535832FBD74"] = {"Logistics", 0.28}, -- tiptruck
+    ["0x14A504B2366C4081"] = {"Logistics", 0.4}, -- dump
+    ["0xDB4399E43A1C19DE"] = {"Logistics", 0.31}, -- bulldozer
+    ["0xE335F1738A073FEB"] = {"Logistics", 0.2}, -- telehandler
+    ["0xC5D7B9CD1CA9D5DE"] = {"Logistics", 0.22}, -- digger
+    ["0x590D9A862B150F3B"] = {"Logistics", 0.25}, -- trailerlivestock
+    ["0xC5BD523449A93C6F"] = {"Logistics", 0.28}, -- flatdeck
+    ["0x8970C692A0DAE75C"] = {"Logistics", 0.16}, -- traileruld1
+    ["0x15A062E3FD993486"] = {"Logistics", 0.16}, -- traileruld2
+    -- VISE 0.7.1 assets-index, Scarlett 1.0.2.1. No ownership inferred.
+    ["0x17CBD2686317A450"] = {"Food", 0.11}, -- taco
+    ["0x27169B29EB40B641"] = {"Logistics", 0.41}, -- cargobob
+    ["0xA44599A225B944EE"] = {"Food", 0.21}, -- duster
+    ["0x01707A893E970344"] = {"Food", 0.21}, -- duster2
+    ["0xDDEF8843112B2F92"] = {"Logistics", 0.27}, -- biff
+    ["0xA8E5B3B75595F855"] = {"Logistics", 0.26}, -- rubble
+    ["0x384976E3228FB145"] = {"Food", 0.16}, -- tractor2
+    ["0xF3482F1C2BBA4F6F"] = {"Food", 0.17}, -- muckspreader
+    ["0x87B4C6DC5B0F23AE"] = {"Food", 0.17}, -- sprayer
+    ["0x93081C85322F5E40"] = {"Food", 0.17}, -- spreader
+    ["0x36A5593334CF0B3A"] = {"Food", 0.18}, -- baletrailer
+    ["0x1AE7FB9402B19C09"] = {"Logistics", 0.31}, -- trailercar
+    ["0xC7D11853C8F8DDBD"] = {"Food", 0.18}, -- trailerfood
+    ["0x8FFF5E427EB5B1CE"] = {"Logistics", 0.21}, -- trailertip
+    ["0xFE29572E616C25AD"] = {"Logistics", 0.25}, -- trailers
+    ["0xDDED95FD84DEC483"] = {"Logistics", 0.68}, -- tankercar
+}
