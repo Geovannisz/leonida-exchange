@@ -9,6 +9,7 @@ local Handset = require("lx_handset")
 local Locale = require("lx_locale")
 local PhoneHud = require("lx_phone_hud")
 local Badges = require("lx_badges")
+local Account = require("lx_account")
 
 local NAME = "Leonida Exchange 0.1" -- Stable story save key across releases.
 local LIMIT = 999999999
@@ -18,6 +19,7 @@ local input = vise.input
 local app = {
     market = Market.new(Catalog), view = View.new(), game = Game.new(), handset = Handset.new(),
     locale = Locale.new("zh-CN"), nextLocaleCheck = 0, phoneHud = PhoneHud.new(),
+    account = Account.new(), linkPending = nil, pendingIncome = 0,
     sellChoices = {}, quantity = 1, tab = 3, asset = 1, frame = 1,
     filter = 1, newsRow = 1,
     amounts = {5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 50000},
@@ -25,6 +27,51 @@ local app = {
     time = 0, lastWorld = -1, lastBank = -1, mountAt = -1,
     invalidate = true, painted = -1, held = {},
 }
+
+app.account.onUpdate = function()
+    if app.account:active() then
+        local balance = app.account:balance()
+        local spendable = app.account:spendable()
+        if app.bankBalance ~= balance or app.spendable ~= spendable then
+            app.bankBalance = balance
+            app.spendable = spendable
+            app.invalidate = true
+        end
+        app.lastBank = app.time
+    else
+        app.lastBank = -1
+        app.invalidate = true
+    end
+end
+
+function app:bankReady()
+    if self.account and self.account:active() then return true end
+    return self.game:bankReady()
+end
+
+function app:bankLabel(compact)
+    if self.account and self.account:active() then
+        if self.locale.tag == "zh-CN" then
+            return if compact then "银行账户" else "雷奥尼达账户"
+        end
+        return if compact then "Bank" else "Leonida Account"
+    end
+    return "BuckMe"
+end
+
+function app:readSpendable()
+    if self.account and self.account:active() then
+        return self.account:spendable()
+    end
+    return self.game:spendable()
+end
+
+function app:readBankBalance()
+    if self.account and self.account:active() then
+        return self.account:balance()
+    end
+    return self.game:bank(0)
+end
 
 local function sound(cue)
     if vise.audio and vise.audio.play then
@@ -50,6 +97,7 @@ function app:refreshLocale()
     local tag = "zh-CN"
     if self.locale.tag ~= tag then
         self.locale = Locale.new(tag)
+        self.account:setFrom(self.locale:brand())
         self.invalidate = true
     end
     self.localeId = id
@@ -163,7 +211,8 @@ function app:session()
     self.income,self.incomeReport,self.spendable,self.deferredDrip=nil,nil,nil,nil
     self.quantity,self.quantityTicker,self.accel=1,nil,nil
     self.sellChoices={}
-    self.nextCredit, self.desk, self.lastBank = 0, nil, -1
+    self.nextCredit, self.desk, self.lastBank = self.time + 1.5, nil, -1
+    self.linkPending, self.pendingIncome = nil, 0
     self.nextAlert,self.hudPreview,self.hudResume,self.hudReason = nil,nil,nil,nil
     self.checkHudAt,self.hudBlocked=nil,nil
     self.generation = generation
@@ -177,13 +226,14 @@ function app:session()
     self.game = Game.new()
     self.filter, self.newsRow, self.bankBalance, self.painted = 1, 1, nil, -1
     self.pages,self.badSave,self.awaiting,self.invalidate=pages,false,false,true
+    self.account:reset(self.time)
     log("story generation "..generation.." loaded format="..(if blob then blob:sub(1,3) else "new")..
         " pages="..#pages.." positions="..#candidate.positions.." trades="..#candidate.ledger)
     return true
 end
 
 local function snapshotOrders(m)
-    return {desk=m:deskSnapshot(),revision=m.revision,dividends=table.clone(m.dividends),pendingAlerts=table.clone(m.pendingAlerts),turnover=table.clone(m.turnover), cash = m.cash, realized = m.realized, positions = table.clone(m.positions),
+    return {desk=m:deskSnapshot(),revision=m.revision,dirty=m.dirty,dividends=table.clone(m.dividends),pendingAlerts=table.clone(m.pendingAlerts),turnover=table.clone(m.turnover), cash = m.cash, realized = m.realized, positions = table.clone(m.positions),
         variants = table.clone(m.variants), alerts = table.clone(m.alerts), ledger = table.clone(m.ledger), headlines = table.clone(m.headlines)}
 end
 
@@ -244,14 +294,27 @@ function app:rejectOrder(key)
     log("order rejected: "..key)
 end
 
-function app:trade(cost, mutate, automatic)
+function app:trade(cost, mutate, automatic, onDone, note)
     local timer=vise.perf and vise.perf.now_ms
     local start=timer and timer()
     local previous=self.message
+    if self.account and self.account:active() then
+        local ok, pending = self:bookAccount(cost, mutate, automatic, onDone, note)
+        if not ok and not pending and not automatic then
+            self:rejectOrder(if self.message and self.message~=previous then self.message.key else "order_rejected")
+        end
+        if not ok and not pending and onDone then onDone(false) end
+        if start then
+            local ms=timer()-start
+            if ms>=30 then log(string.format("slow settlement %.1f ms, pages=%d",ms,#(self.pages or {}))) end
+        end
+        return ok
+    end
     local ok=self:book(cost,mutate)
     if not ok and not automatic then
         self:rejectOrder(if self.message and self.message~=previous then self.message.key else "order_rejected")
     end
+    if onDone then onDone(ok == true) end
     if start then
         local ms=timer()-start
         if ms>=30 then log(string.format("slow settlement %.1f ms, pages=%d",ms,#(self.pages or {}))) end
@@ -259,9 +322,180 @@ function app:trade(cost, mutate, automatic)
     return ok
 end
 
+function app:bookAccount(cost, mutate, automatic, onDone, note)
+    if self.market.wakeMinute then self:messageFor("trade_sync") return false end
+    if self.market.dividends.transfer or self.linkPending or self.account:busy() then
+        self:messageFor("trade_wait")
+        return false
+    end
+    if self.bankFault or self.market.desk.booking then self:messageFor("bank_locked") return false end
+    if not self:preflight() then return false end
+    local m = self.market
+    local before = self.account:balance()
+    local spend = self.account:spendable()
+    self.bankBalance = before
+    self.spendable = spend
+    if not before or not spend then
+        self:messageFor(if self.account:busy() then "trade_wait" else "bank_unavailable")
+        return false
+    end
+    if cost > 0 then
+        if spend < cost or before < cost then self:messageFor("bank_limit") return false end
+        if m.cash + cost * 100 > LIMIT * 100 then self:messageFor("trade_wait") return false end
+        -- Dry-run mutation before debiting leonida-account so invalid orders never move money.
+        local drySnap = snapshotOrders(m)
+        m.cash += cost * 100
+        local dryOk, dryAccepted, dryReason = pcall(mutate)
+        rollback(m, drySnap)
+        if not dryOk or not dryAccepted then
+            if not dryOk then log("order dry-run aborted: "..tostring(dryAccepted)) end
+            self:messageFor(if type(dryReason) == "string" then dryReason else "order_rejected")
+            return false
+        end
+        local gen = self.generation
+        local takeNote = note or "交易结算"
+        self.linkPending = { op = "take", cost = cost, note = takeNote, startedAt = self.time }
+        self.invalidate = true
+        local sent, errKey = self.account:take(cost, takeNote, function(r)
+            self.linkPending = nil
+            if self.generation ~= gen or self.awaiting then return end
+            self.bankBalance = self.account:balance()
+            self.spendable = self.account:spendable()
+            self.lastBank = self.time
+            self.invalidate = true
+            if not r or not r.ok then
+                local reason = if r and r.timeout then "trade_wait"
+                    elseif r and type(r.who) == "string" and r.who ~= "" and type(r.balance) == "number" and r.balance < cost then "bank_limit"
+                    elseif r and (type(r.who) ~= "string" or r.who == "") then "bank_unavailable"
+                    else "bank_declined"
+                log("leonida-account take rejected cost="..tostring(cost).." err="..tostring(r and r.error))
+                if not automatic then self:rejectOrder(reason) end
+                if onDone then onDone(false, reason) end
+                return
+            end
+            local taken = math.floor(tonumber(r.amount) or 0)
+            local cur = self.market
+            local snap = snapshotOrders(cur)
+            cur.cash += taken * 100
+            local completed, accepted, rejectKey = pcall(mutate)
+            if not completed or not accepted then
+                if not completed then log("order aborted after take: "..tostring(accepted)) end
+                rollback(cur, snap)
+                -- Keep taken funds safely in m.cash (saved in LX6) so the sweep immediately refunds them.
+                cur.cash += taken * 100
+                cur.dirty = true
+                self:checkpoint()
+                self.nextCredit = 0
+                local reason = if type(rejectKey) == "string" then rejectKey else "order_rejected"
+                log("leonida-account take buffered for refund amount="..tostring(taken).." reason="..reason)
+                if not automatic then self:rejectOrder(reason) end
+                if onDone then onDone(false, reason) end
+                return
+            end
+            self:checkpoint()
+            if taken > 0 then
+                self.game.amountDelta = -taken
+                if self.overlay then
+                    self.phoneDelta, self.phoneDeltaUntil = -taken, self.time + 3
+                    log("leonida-account receipt on handset delta=-"..tostring(taken).." minute="..tostring(cur.gameMinute))
+                else
+                    cur:queueNotice({key="bank_delta",category="market",delta=-taken,provider=self:bankLabel()},3)
+                end
+                log("leonida-account take settled amount="..tostring(taken).." balance="..tostring(self.bankBalance).." who="..tostring(r.who))
+            end
+            if onDone then onDone(true) end
+        end)
+        if not sent then
+            self.linkPending = nil
+            self:messageFor(errKey or "bank_unavailable")
+            return false
+        end
+        return false, true
+    end
+
+    -- Credit / zero-cost path: mutate and checkpoint m.cash into LX6 BEFORE emitting op="add".
+    local snapshot = snapshotOrders(m)
+    local completed, accepted, rejectKey = pcall(mutate)
+    if not completed or not accepted then
+        if not completed then log("order aborted: "..tostring(accepted)) end
+        rollback(m, snapshot)
+        self:messageFor(if type(rejectKey) == "string" then rejectKey else "order_rejected")
+        return false
+    end
+    local b = m.dividends
+    local room = math.max(0, LIMIT * 100 - m.cash)
+    local income = math.min(b.pending, room)
+    income = math.min(income, math.max(0, math.floor((m.cash + income) / 100) * 100 - m.cash))
+    if income > 0 then
+        b.pending -= income
+        m.cash += income
+    end
+    local credit = math.floor(m.cash / 100)
+    if automatic and credit == 0 and income == 0 and snapshot.revision == m.revision then
+        rollback(m, snapshot)
+        return false
+    end
+    local okEnc, payload = pcall(m.encode, m)
+    if not okEnc or not self:checkpoint(payload) then
+        rollback(m, snapshot)
+        self:messageFor("save_unavailable")
+        return false
+    end
+    if income > 0 then
+        self.pendingIncome = (self.pendingIncome or 0) + income
+    end
+    self.invalidate = true
+
+    if credit > 0 and not self.linkPending and not self.account:busy() then
+        local gen = self.generation
+        local addNote = note or (if income > 0 and (self.pendingIncome or 0) >= credit * 100 then "股息派发" else "交易结算")
+        self.linkPending = { op = "add", credit = credit, note = addNote, startedAt = self.time }
+        local sent = self.account:add(credit, addNote, function(r)
+            self.linkPending = nil
+            if self.generation ~= gen or self.awaiting then return end
+            self.bankBalance = self.account:balance()
+            self.spendable = self.account:spendable()
+            self.lastBank = self.time
+            self.invalidate = true
+            if r and r.ok then
+                local cur = self.market
+                local added = math.floor(tonumber(r.amount) or 0)
+                local deducted = math.min(cur.cash, added * 100)
+                cur.cash -= deducted
+                local paidIncome = math.min(self.pendingIncome or 0, deducted)
+                self.pendingIncome = math.max(0, (self.pendingIncome or 0) - paidIncome)
+                if paidIncome > 0 then
+                    cur:queueNotice(cur:news("dividends", "div_paid", {paidIncome}), 3)
+                end
+                cur.dirty = true
+                self:checkpoint()
+                if cur.cash + cur.dividends.pending < 100 then self.nextCredit = 0 end
+                if added > 0 then
+                    self.game.amountDelta = added
+                    if self.overlay then
+                        self.phoneDelta, self.phoneDeltaUntil = added, self.time + 3
+                        log("leonida-account receipt on handset delta=+"..tostring(added).." minute="..tostring(cur.gameMinute))
+                    elseif paidIncome == 0 then
+                        cur:queueNotice({key="bank_delta",category="market",delta=added,provider=self:bankLabel()},3)
+                    end
+                    log("leonida-account add settled amount="..tostring(added).." balance="..tostring(self.bankBalance).." who="..tostring(r.who))
+                end
+            else
+                self.nextCredit = math.max(self.nextCredit, self.time + 2)
+                log("leonida-account add deferred (saved in LX6) credit="..tostring(credit).." err="..tostring(r and r.error))
+            end
+        end)
+        if not sent then
+            self.linkPending = nil
+        end
+    end
+    if onDone then onDone(true) end
+    return true
+end
+
 function app:book(cost, mutate)
     if self.market.wakeMinute then self:messageFor("trade_sync") return end
-    if self.market.dividends.transfer then self:messageFor("trade_wait") return end
+    if self.market.dividends.transfer or self.linkPending or (self.account and self.account:busy()) then self:messageFor("trade_wait") return end
     if self.bankFault or self.market.desk.booking then self:messageFor("bank_locked") return end
     if not self:preflight() then return end
     local g, m = self.game, self.market
@@ -429,7 +663,7 @@ function app:book(cost, mutate)
         elseif income==0 then
             -- Dividends already own a div_paid notice. All other background
             -- transfers use the same gated phone queue, never a second HUD.
-            m:queueNotice({key="bank_delta",category="market",delta=delta},3)
+            m:queueNotice({key="bank_delta",category="market",delta=delta,provider="BuckMe"},3)
         end
         log("BuckMe verified delta="..delta.." before="..before.." after="..after)
     end
@@ -490,8 +724,11 @@ function app:quickTrade()
     local buy = self.quick == 1
     local cents=0
     if buy then
-        self.spendable=self.game:spendable()
-        if not self.spendable then self:rejectOrder("bank_unavailable") return end
+        self.spendable=self:readSpendable()
+        if not self.spendable then
+            self:rejectOrder(if self.account and self.account:active() and self.account:busy() then "trade_wait" else "bank_unavailable")
+            return
+        end
         if self.quantityTicker==ticker and self.quantity>self:shareLimit() then
             self:shareCount()
             self:rejectOrder("bank_limit")
@@ -501,16 +738,23 @@ function app:quickTrade()
         cents=self:shareCount()*m.assets[self.asset].mark
     end
     local cost=math.ceil(math.max(0,cents-m.cash%100)/100)
-    if not buy and self:sellCount()<1 then self:rejectOrder("trade_empty") return end
-    if self:trade(cost, function()
-        if buy then return m:buyQuick(ticker,cents) end
-        local _,ok=m:sale(ticker,self:sellCount(),true)
+    local sellUnits=if buy then 0 else self:sellCount()
+    if not buy and sellUnits<1 then self:rejectOrder("trade_empty") return end
+    local origMark=m.assets[self.asset].mark
+    local note=(if buy then "买入 " else "卖出 ")..ticker
+    self:trade(cost, function()
+        if buy then
+            if m.symbols[ticker].mark ~= origMark then return false, "td_dirty" end
+            return m:buyQuick(ticker,cents)
+        end
+        local _,ok=m:sale(ticker,sellUnits,true)
         return ok
-    end) then
+    end, false, function(ok)
+        if not ok then return end
         if not buy and m:sellable(ticker)==0 then self.sellChoices[ticker]=nil end
         sound(if buy then "buy" else "sell")
-        self:messageFor(if m.cash>=100 or m.dividends.transfer then "bank_pending" else "order_filled")
-    end
+        self:messageFor(if (m.cash>=100 and not self.linkPending) or m.dividends.transfer then "bank_pending" else "order_filled")
+    end, note)
 end
 
 function app:filterMarket(step)
@@ -1421,6 +1665,9 @@ local function tick(dt)
             app.frameLogged=nil
             app.nativeDirty,app.frameNews=false,nil
             app.lastHeld = nil
+            app.account:onOverlayOpen(app.time)
+            app.bankBalance = app:readBankBalance()
+            app.spendable = app:readSpendable()
             local kind=input.pad_type and input.pad_type() or "unknown"
             local backend=input.pad_backend and input.pad_backend() or "unknown"
             app.phoneHud:update(app.tile,app.locale,app.time,false)
@@ -1536,6 +1783,7 @@ local function tick(dt)
             app.lastWorld = app.time
             risk = g:world(m)
         end
+        app.account:tick(app.time, app.overlay, g.ped)
         if g.vehicleBatch and not risk then g:drainVehicles(m,6) end
         local start=m.sleepStart
         local simulated=m:advanceSleep()
@@ -1558,9 +1806,10 @@ local function tick(dt)
         end
         local credited = false
         app:observeCredit()
-        if not catching and not m.dividends.transfer and not m.desk.booking and m.cash+m.dividends.pending >= 100 and not app.bankFault and app.time >= app.nextCredit then
+        if not catching and not m.dividends.transfer and not m.desk.booking and not app.linkPending and not app.account:busy() and m.cash+m.dividends.pending >= 100 and not app.bankFault and app.time >= app.nextCredit then
             app.nextCredit = app.time + 2
-            credited = app:trade(0, function() return true end,true)
+            local sweepNote = if m.dividends.pending >= 100 and m.cash < 100 then "股息派发" else "交易结算"
+            credited = app:trade(0, function() return true end, true, nil, sweepNote)
             if credited and m.cash+m.dividends.pending<100 then app.nextCredit = 0 end
         end
         if catching then
@@ -1623,7 +1872,7 @@ local function tick(dt)
                 if preview or (item and (m.economy.allNotices or item.priority~=0 or app.time >= (m.nextExtraNotice or 0))) then
                     local title,line,asset
                     if not preview and item.key=="bank_delta" then
-                        title,line="BuckMe",app.locale:number(item.delta,0,"money",true)
+                        title,line=item.provider or app:bankLabel(),app.locale:number(item.delta,0,"money",true)
                     elseif preview then
                         title,line=app.locale:brand(),app.locale:t(app.hudPreview)
                     else
@@ -1662,9 +1911,10 @@ local function tick(dt)
         end
         if app.overlay and app.time - app.lastBank > 0.35 then
             app.lastBank = app.time
-            app.spendable=g:spendable()
-            local balance = g:bank(0)
-            if app.bankBalance ~= balance then app.invalidate = true end
+            local spendable = app:readSpendable()
+            local balance = app:readBankBalance()
+            if app.bankBalance ~= balance or app.spendable ~= spendable then app.invalidate = true end
+            app.spendable = spendable
             app.bankBalance = balance
         end
     end

@@ -277,13 +277,39 @@ local function review(app,s,action,item,ticket,value)
 end
 
 local function commit(app,s,sound)
+    if app.linkPending then
+        app:rejectOrder("trade_wait")
+        return
+    end
     local m,r=app.market,s.review
     local a=m.symbols[r.ticker]
     local t=r.ticket
-    local ok=false
+    local row=s.row
+    local listRow=s.listRow
+    local focus=s.manage
     local function changed()
         s.review=nil
         app:rejectOrder("td_dirty")
+    end
+    local function finish(ok)
+        if not ok then return end
+        local opened=r.action=="place" and t.kind=="market" and not t.position
+        local closed=(r.action=="manage" and t=="close") or (r.action=="place" and t.kind=="market" and t.position~=nil)
+        reset(s)
+        if r.action=="manage" then
+            local remaining=find(m.positions,focus)
+            s.row=math.clamp(listRow or 1,1,math.max(1,#m.positions))
+            if remaining then
+                openPosition(app,s,remaining)
+                s.row=math.min(row,#editable(remaining))
+            end
+        elseif r.action=="cancel" or r.action=="pause" or r.action=="removeAlert" then
+            s.row=math.clamp(row,1,math.max(1,#m.desk.orders+#m.alerts))
+        end
+        app.invalidate=true
+        sound(if opened then "buy" elseif closed then "sell" else "select")
+        app:messageFor(if r.action=="alert" then "alert_armed"
+            elseif opened or closed then "order_filled" else "td_done")
     end
     local p=find(m.positions,r.id)
     if (r.action=="manage" or r.action=="place" or r.action=="alert") and r.mark~=a.mark then
@@ -299,49 +325,38 @@ local function commit(app,s,sound)
         if r.action=="place" then
             local current=m:preview(t)
             if not current or current.cost~=r.preview.cost then return changed() end
-            ok=app:trade(current.cost,function() return m:place(t) end)
+            local note=if t.position and t.kind=="market" then "平仓 "..r.ticker
+                elseif t.kind=="market" then "开仓 "..r.ticker
+                else "下单 "..r.ticker
+            app:trade(current.cost,function() return m:place(t) end,false,finish,note)
         else
             local cost=if t=="add" or t=="increase" then r.value/100 else 0
-            ok=app:trade(cost,function() return m:manage(r.id,t,r.value) end)
+            local note=if t=="close" then "平仓 "..r.ticker
+                elseif t=="add" then "追加保证金 "..r.ticker
+                elseif t=="increase" then "加仓 "..r.ticker
+                elseif t=="remove" then "提取保证金 "..r.ticker
+                else "交易结算"
+            app:trade(cost,function() return m:manage(r.id,t,r.value) end,false,finish,note)
         end
     elseif r.action=="cancel" or r.action=="pause" then
         local o=pendingItem(m,s)
         if not o or o.reserved~=r.reserved or o.paused~=r.paused then return changed() end
-        ok=app:trade(0,function()
+        local note=if r.action=="cancel" then "取消订单 "..r.ticker else nil
+        app:trade(0,function()
             if r.action=="cancel" then return m:cancel(r.id) end
             return m:pause(r.id)
-        end)
+        end,false,finish,note)
     elseif r.action=="alert" then
-        ok=app:trade(0,function() return m:alert(r.ticker,t.trigger) end)
+        app:trade(0,function() return m:alert(r.ticker,t.trigger) end,false,finish)
     elseif r.action=="removeAlert" then
-        ok=app:trade(0,function()
+        app:trade(0,function()
             for i,item in m.alerts do
                 if item.ticker==r.ticker and item.target==r.target then
                     return m:removeAlert(i)
                 end
             end
             return false
-        end)
-    end
-    if ok then
-        local opened=r.action=="place" and t.kind=="market"
-        local closed=r.action=="manage" and t=="close"
-        local row=s.row
-        local focus=s.manage
-        reset(s)
-        if r.action=="manage" then
-            local remaining=find(m.positions,focus)
-            s.row=math.clamp(s.listRow or 1,1,math.max(1,#m.positions))
-            if remaining then
-                openPosition(app,s,remaining)
-                s.row=math.min(row,#editable(remaining))
-            end
-        elseif r.action=="cancel" or r.action=="pause" or r.action=="removeAlert" then
-            s.row=math.clamp(row,1,math.max(1,#m.desk.orders+#m.alerts))
-        end
-        sound(if opened then "buy" elseif closed then "sell" else "select")
-        app:messageFor(if r.action=="alert" then "alert_armed"
-            elseif opened or closed then "order_filled" else "td_done")
+        end,false,finish)
     end
 end
 
@@ -1115,7 +1130,7 @@ local function walletView(v,app,s)
     right(v,374,83,114,if #list>0 then s.wallet.." / "..#list else "0",2,C.mint)
     if s.detail and list[s.wallet] then return holdingDetail(v,app,s,list[s.wallet]) end
     v:round(18,126,476,155,16,C.panel)
-    local pending=m.dividends.transfer or m.desk.booking
+    local pending=m.dividends.transfer or m.desk.booking or app.linkPending
     metric(v,32,140,259,l:t("td_equity"),if pending then l:t("bank_pending") else money(l,app.bankBalance and app.bankBalance*100+b.total),
         if pending then C.amber else C.white,if pending then 3 else 4)
     v:text(32,213,l:t("div_funds"),2,C.dim,239)
@@ -1217,7 +1232,7 @@ local function confirmView(v,app,s)
                 row("liquidation",money(l,p.liquidation).."   "..pct(l,p.distance),C.orange)
             end
             row("td_ratio",if p.reward then l:number(p.reward,2) else "--")
-            if app.bankBalance and not m.dividends.transfer and not m.desk.booking then
+            if app.bankBalance and not m.dividends.transfer and not m.desk.booking and not app.linkPending then
                 local wealth=app.bankBalance*100+m:portfolioSummary().total
                 if wealth>0 then
                     row("td_equity",pct(l,-100*p.loss/wealth,true).."  /  "..pct(l,p.gain and 100*p.gain/wealth,true))
@@ -1251,9 +1266,10 @@ local function confirmView(v,app,s)
     local spacing=math.min(39,math.floor(418/#rows))
     for i,line in rows do pair(v,284+(i-1)*spacing,line[1],line[2],line[3]) end
     local stale=(r.action=="manage" or r.action=="place" or r.action=="alert") and r.mark~=a.mark
-    v:text(26,724,l:t(if stale then "td_dirty" elseif r.action=="place" and t.kind~="market" then "td_gap" else "td_estimate"),2,if stale then C.amber else C.dim,462,true)
-    v:round(18,772,476,43,11,if stale then C.amber else C.green)
-    v:center(20,780,472,l:t(if stale then "td_review" else "confirm"),3,C.ink)
+    local busy=app.linkPending~=nil
+    v:text(26,724,l:t(if busy then "trade_wait" elseif stale then "td_dirty" elseif r.action=="place" and t.kind~="market" then "td_gap" else "td_estimate"),2,if busy or stale then C.amber else C.dim,462,true)
+    v:round(18,772,476,43,11,if busy or stale then C.amber else C.green)
+    v:center(20,780,472,l:t(if busy then "trade_wait" elseif stale then "td_review" else "confirm"),3,C.ink)
 end
 
 function UI.draw(v,app)

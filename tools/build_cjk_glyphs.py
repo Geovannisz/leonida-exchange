@@ -39,6 +39,7 @@ MAX_MODULE_BYTES = 262_144
 # All zh-CN scripts scanned for user-facing non-ASCII string literals.
 SCAN_FILES = [
     "scripts/leonida_exchange.luau",
+    "scripts/lib/lx_account.luau",
     "scripts/lib/lx_messages_zh_CN.luau",
     "scripts/lib/lx_names_zh_CN.luau",
     "scripts/lib/lx_locale.luau",

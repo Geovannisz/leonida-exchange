@@ -233,10 +233,10 @@ function View:header(app)
         self:center(272,22,224,l:number(app.phoneDelta,0,"money",true),3,if app.phoneDelta<0 then C.red else C.white)
     elseif app.message then
         self:center(282, 23, 210, l:headline(app.message), 2, C.amber)
-    elseif (app.tab==2 or app.tab==5) and (app.market.dividends.transfer or app.market.desk.booking) then
+    elseif (app.tab==2 or app.tab==5) and (app.market.dividends.transfer or app.market.desk.booking or app.linkPending) then
         self:center(276,23,216,l:t("bank_pending"),2,C.amber)
     elseif app.tab ~= 1 then
-        self:center(276, 23, 216, "BuckMe  " .. (if app.bankBalance then l:money(app.bankBalance*100) else "--"), 2, C.green)
+        self:center(276, 23, 216, app:bankLabel(true) .. "  " .. (if app.bankBalance then l:money(app.bankBalance*100) else "--"), 2, C.green)
     else
         self:center(275, 22, 210, l:t("market") .. "   /   " .. l:t("chart"), 2, C.dim)
     end
@@ -328,7 +328,7 @@ function View:income(app)
     local b=m.dividends
     self:text(20,76,l:t(if s.account then "div_record" else "dividends"),4,C.mint,263)
     self:center(285,84,205,"← "..l:t(if s.account then "dividends" else "div_record").." →",2,C.white)
-    self:center(20,765,472,l:t("dividends").."  →  "..(if b.drip then l:t("div_equity") else "BuckMe"),2,if b.drip then C.mint else C.white)
+    self:center(20,765,472,l:t("dividends").."  →  "..(if b.drip then l:t("div_equity") else app:bankLabel()),2,if b.drip then C.mint else C.white)
     if s.account then
         local due=0
         for _,r in b.rows do due+=r.due end
@@ -664,7 +664,7 @@ function View:chart(app, data)
     elseif app.quick==2 then
         self:text(20,695,l:t("div_funds").."  "..quantity(maximum),2,C.white,260)
         self:center(280,695,210,l:money(m.assets[app.asset].mark),2,C.mint)
-    else self:center(22,693,468,"BuckMe    " .. cash,3,C.white) end
+    else self:center(22,693,468,app:bankLabel() .. "    " .. cash,3,C.white) end
     if app.chartEnd then
         self:round(18,735,476,78,12,C.focus)
         self:center(28,758,456,l:t("live") .. "    " .. l:money(m.assets[app.asset].mark),4,C.green)
