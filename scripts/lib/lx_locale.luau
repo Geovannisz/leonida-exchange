@@ -52,8 +52,73 @@ function Locale.resolve(id)
 end
 
 function Locale.new(tag)
-    local messages = require("lx_messages_" .. string.gsub(tag, "-", "_"))
-    return setmetatable({tag = tag, messages = messages, format = formats[tag]}, Locale)
+    local suffix = string.gsub(tag, "-", "_")
+    local messages = require("lx_messages_" .. suffix)
+    local ok, names = pcall(require, "lx_names_" .. suffix)
+    if not ok or type(names) ~= "table" then names = nil end
+    return setmetatable({tag = tag, messages = messages, names = names, format = formats[tag]}, Locale)
+end
+
+function Locale:brand()
+    return if self.tag == "zh-CN" then "雷奥尼达交易所" else "Leonida Exchange"
+end
+
+function Locale:name(asset)
+    if not asset then return "" end
+    local assets = self.names and self.names.assets
+    if type(asset) == "string" then
+        if assets and assets[asset] then return assets[asset] end
+        return asset
+    end
+    if assets and assets[asset.ticker] then return assets[asset.ticker] end
+    if asset.ticker == "CVX" then return self:t("index_convenience") end
+    if asset.ticker == "JWX" then return self:t("index_jewelry") end
+    return asset.name or asset.ticker or ""
+end
+
+Locale.assetName = Locale.name
+
+function Locale:region(area)
+    if not area or area == "" then return area or "" end
+    local regions = self.names and self.names.regions
+    if regions and regions[area] then return regions[area] end
+    return area
+end
+
+local function assetByEnglishName(self)
+    if self._assetByName ~= nil then return self._assetByName end
+    local map = {}
+    local assets = self.names and self.names.assets
+    if assets then
+        local ok, catalog = pcall(require, "lx_catalog")
+        if ok and type(catalog) == "table" then
+            for _, record in catalog do
+                local ticker, enName = record[1], record[2]
+                if enName and assets[ticker] then map[enName] = assets[ticker] end
+            end
+        end
+    end
+    self._assetByName = map
+    return map
+end
+
+function Locale:outlet(outlet)
+    if not outlet or outlet == "" then return outlet or "" end
+    local names = self.names
+    if names and names.outlets and names.outlets[outlet] then return names.outlets[outlet] end
+    if self.tag == "zh-CN" and outlet == "Leonida News" then return "雷奥尼达新闻" end
+    if names and names.regions and names.regions[outlet] then return names.regions[outlet] end
+    local left, right = string.match(outlet, "^(.-) / (.+)$")
+    if left and right then
+        local leftLabel = (names and names.outlets and names.outlets[left])
+            or (if self.tag == "zh-CN" and left == "Leonida News" then "雷奥尼达新闻" else nil)
+            or assetByEnglishName(self)[left]
+            or (names and names.assets and names.assets[left])
+            or (names and names.regions and names.regions[left])
+            or left
+        return leftLabel .. " / " .. self:region(right)
+    end
+    return outlet
 end
 
 function Locale:t(key, ...)
@@ -119,10 +184,11 @@ function Locale:category(item)
             and item.key~="live_jacking" and item.key~="live_car" and item.key~="live_cargo" and item.key~="live_fire" and item.key~="live_fuel" then
             label=self:t("simulated") .. " · " .. label
         end
-        return if item.outlet then label .. " / " .. item.outlet else label
+        return if item.outlet then label .. " / " .. self:outlet(item.outlet) else label
     end
     if item.outlet then
-        return if item.archived then self:t("archive", item.outlet) else item.outlet
+        local source = self:outlet(item.outlet)
+        return if item.archived then self:t("archive", source) else source
     end
     return self:t(item.category)
 end
@@ -170,14 +236,9 @@ end
 function Locale:notice(item,symbols)
     local asset=symbols[item.ticker or (item.key=="alert_hit" and item.args[1])]
     local source=symbols[item.origin]
-    local function name(a)
-        if a.ticker=="CVX" then return self:t("index_convenience") end
-        if a.ticker=="JWX" then return self:t("index_jewelry") end
-        return a.name
-    end
     local category=item.category or "market"
     local scope=if self.messages[category] then self:t(category) else self:t("market")
-    local subject=if asset then name(asset) else scope
+    local subject=if asset then self:name(asset) else scope
     local title=if asset then asset.ticker.." · "..scope else scope
     local line=self:headline(item)
     if item.desk and asset then
@@ -185,11 +246,11 @@ function Locale:notice(item,symbols)
     elseif item.move then
         local change=self:percent(item.move,2,true)
         line=subject.." "..change.." · "..self:t(item.key)
-        title=if asset then asset.ticker.." · "..scope else "Leonida Exchange"
+        title=if asset then asset.ticker.." · "..scope else self:brand()
     elseif item.key:sub(1,5)=="live_" then
         local alt=item.key.."_alt"
         local key=if item.variant==2 and self.messages[alt] then alt else item.key
-        if source and source~=asset then subject=name(source).." → "..subject end
+        if source and source~=asset then subject=self:name(source).." → "..subject end
         line=subject.." · "..self:t(key)
         title=self:category(item)
     else

@@ -27,7 +27,6 @@ local C = {
 }
 
 local sectors = Market.sectors
-local indices = {CVX = "index_convenience", JWX = "index_jewelry"}
 
 function View.new()
     local self = setmetatable({pixels = buffer.create(View.width * View.height * 4), brushRows = {}, font = Font.new()}, View)
@@ -181,13 +180,23 @@ function View:opening(app)
         self.font:select(app.locale.tag)
         self.language=app.locale.tag
     end
-    if hd and hd(self.pixels,5,0,0,0) then return end
+    if hd and hd(self.pixels,5,0,0,0) then
+        if app.locale.tag == "zh-CN" then
+            self:fill(40,418,432,47,rgb(13,28,51))
+            self:fill(40,465,432,50,rgb(13,29,51))
+            self:fill(40,515,432,27,rgb(13,30,51))
+            self:fill(40,542,432,17,rgb(14,32,53))
+            self:center(16,438,480,"雷奥尼达交易所",5,C.white)
+            self:center(24,510,464,"交易台",3,C.mint)
+        end
+        return
+    end
     self:rect(0,0,512,1024,C.bg)
     self:rect(0,0,512,3,C.mint)
     for i,h in {51,96,70} do
         self:round(203+(i-1)*38,461-h,28,h,7,if i==2 then C.mint else C.white)
     end
-    self:center(16,503,480,"Leonida Exchange",5,C.white)
+    self:center(16,503,480,app.locale:brand(),5,C.white)
     local points={830,820,842,801,786,815,803,756,772,750,699,719,683,664,700,680,628}
     for i=1,#points-1 do
         local x=(i-1)*32
@@ -195,7 +204,7 @@ function View:opening(app)
             self:line(x,points[i]+j,x+31,points[i+1]+j,C.focus)
         end
     end
-    self:center(24,928,464,"Trading Desk",3,C.mint)
+    self:center(24,928,464,if app.locale.tag == "zh-CN" then "交易台" else "Trading Desk",3,C.mint)
 end
 
 function View:header(app)
@@ -219,7 +228,7 @@ function View:header(app)
         return
     end
     self:logo(20, 20, C.green)
-    self:text(60, 20, "Leonida Exchange", 3, C.white, 210)
+    self:text(60, 20, l:brand(), 3, C.white, 210)
     if app.phoneDelta and (not app.message or app.message.key=="order_filled") then
         self:center(272,22,224,l:number(app.phoneDelta,0,"money",true),3,if app.phoneDelta<0 then C.red else C.white)
     elseif app.message then
@@ -260,8 +269,7 @@ function View:quote(app, data)
     local asset = app.market.assets[app.asset]
     self:badge(asset, 18, 78)
     self:text(78, 71, asset.ticker, 4, C.white, 140)
-    local name = if indices[asset.ticker] then l:t(indices[asset.ticker]) else asset.name
-    self:text(78, 109, name .. " / " .. l:t(sectors[asset.sector]), 2, C.dim, 414)
+    self:text(78, 109, l:name(asset) .. " / " .. l:t(sectors[asset.sector]), 2, C.dim, 414)
     self:center(211, 74, 172, l:money(data[#data].c), 4, C.white)
     local move = change(asset, data, #data - Market.frames[app.frame].count + 1)
     self:center(389, 80, 105, l:percent(move, 2, true), 3, if move < 0 then C.red else C.green)
@@ -292,11 +300,11 @@ local function divKey(r)
 end
 
 function View:loading(app)
-    self:center(20,405,472,"Leonida Exchange  ·  v1.4.1",3,C.white)
+    self:center(20,405,472,app.locale:brand().."  ·  v1.4.1",3,C.white)
     self:center(20,485,472,app.locale:t("save_unavailable"),2,C.amber)
     local reason=app.readError or app.writeError or ""
     if reason=="unread page 1 unavailable" then
-        self:center(20,535,472,"VISE offline  /  F10  /  Auto-close",2,C.white)
+        self:center(20,535,472,if app.locale.tag == "zh-CN" then "VISE 离线  /  F10  /  自动关闭" else "VISE offline  /  F10  /  Auto-close",2,C.white)
     elseif reason:match("^unread page %d+ not_read$") then
         self:center(20,535,472,app.locale:t("reload_story"),2,C.white)
     end
@@ -459,7 +467,7 @@ function View:report(app)
             self:round(18,y,476,63,10,C.panel)
             self:badge(b,28,y+7)
             self:text(88,y+4,b.ticker,3,C.white,165)
-            self:text(88,y+35,b.name,2,C.dim,172)
+            self:text(88,y+35,l:name(b),2,C.dim,172)
             self:center(265,y+12,102,l:percent(row[2],0),2,C.blue)
             self:round(275,y+42,80,5,2,C.grid)
             self:round(275,y+42,math.round(80*row[2]/25),5,2,C.blue)
@@ -510,7 +518,7 @@ function View:report(app)
         self:center(234,y-2,242,if row[2] and row[2]~="" then row[2] else "--",3,C.blue)
     end
     self:text(22,640,l:t("news"),3,C.white,164)
-    self:center(187,643,300,info.region or "",2,C.amber)
+    self:center(187,643,300,if info.region then l:region(info.region) else "",2,C.amber)
     local y=683
     local cause,effects,positive=Economy.development(m,a,l)
     if cause then
@@ -712,13 +720,13 @@ local function articleLines(v,app,r)
         local function legal(i)
             local a,b=char(i),char(i+1)
             if b=="" then return true end
-            if string.find(".,:!?%。，、！？)]）」』】・ーゃゅょっャュョッ",b,1,true) then return false end
+            if string.find(".,:!?%。，、！？：；》”’)]）」』】・ーゃゅょっャュョッ",b,1,true) then return false end
             if entries[i][3] then
                 local prev=char(i-1)
                 return prev~="$" and prev~="+" and prev~="-" and b~="$"
                     and prev~="·" and b~="·" and not (prev:match("%d") and b:match("%d"))
             end
-            return east and (#a>=3 or #b>=3) and not string.find("（「『【($+-",a,1,true)
+            return east and (#a>=3 or #b>=3) and not string.find("（「『【《“‘($+-",a,1,true)
                 and not entries[i+1][3]
         end
         local breaks={}
@@ -785,7 +793,7 @@ local function articleLines(v,app,r)
         height+=12
     end
     local function name(a)
-        return if indices[a.ticker] then l:t(indices[a.ticker]) else a.name
+        return l:name(a)
     end
     r.title=wrapText(if h.move then l:t(h.key) else l:headline(h),4,464,true)
     if asset then
@@ -826,11 +834,12 @@ local function articleLines(v,app,r)
     if k=="econ_7" then angle,topic=31,nil end
     if k=="live_jacking" then topic=11 end
     local area=Economy.location(h)
+    local areaLabel=if area then l:region(area) else nil
     local pump=k=="explosion" and asset and area and asset.sector=="Fuel" and h.outlet:find(" / ",1,true)
     if pump then
-        detail=l:t("article_33",name(asset),area)
+        detail=l:t("article_33",name(asset),areaLabel)
     elseif area then
-        detail=l:t("article_34",area).." "..detail
+        detail=l:t("article_34",areaLabel).." "..detail
     end
     local cause=h.cause
     if cause and cause.minute then
@@ -863,7 +872,7 @@ local function articleLines(v,app,r)
     if area and asset and Economy.hasSite(asset.ticker,area) and not origin then
         for _,ticker in asset.rivals do
             if Economy.hasSite(ticker,area) then
-                paragraph(l:t("article_49",name(m.symbols[ticker]),area))
+                paragraph(l:t("article_49",name(m.symbols[ticker]),areaLabel))
                 break
             end
         end
@@ -1105,8 +1114,7 @@ function View:market(app)
         self:badge(asset,30,y+8)
         self:text(88,y+5,asset.ticker,3,C.white,108)
         if market.favorites[asset.ticker] then self:star(198,y+7,C.amber) end
-        local name = if indices[asset.ticker] then l:t(indices[asset.ticker]) else asset.name
-        self:text(88,y+35,name,2,C.dim,142)
+        self:text(88,y+35,l:name(asset),2,C.dim,142)
         local low, high = math.huge, 0
         for _, bar in bars do low, high = math.min(low, bar.c), math.max(high, bar.c) end
         local priorX, priorY

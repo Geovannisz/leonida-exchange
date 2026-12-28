@@ -19,9 +19,10 @@ function Get-LXLanguage([string]$code) {
         default {$code=$code.Split('_')[0]}
     }
     foreach ($row in $languages) {if ($row.code -eq $code) {return $row}}
+    foreach ($row in $languages) {if ($row.code -eq 'zh_CN') {return $row}}
     return $languages[0]
 }
-if (!$Language) {$Language=if ($interactive) {[Globalization.CultureInfo]::CurrentUICulture.Name} else {'en'}}
+if (!$Language) {$Language=if ($interactive) {[Globalization.CultureInfo]::CurrentUICulture.Name} else {'zh_CN'}}
 $ui=Get-LXLanguage $Language
 if ($Drop -and $Runner -and $Uninstall -and $interactive -and [Windows.Forms.MessageBox]::Show("$($ui.removePick)"+[Environment]::NewLine+$Runner,$ui.uninstall,'OKCancel','Warning','Button2') -ne 'OK') {return}
 if ($Diagnose) {$Uninstall=$false; $AutoRepair=$false}
@@ -32,7 +33,7 @@ trap {
     $message = $_.Exception.Message + [Environment]::NewLine + $ui.retry
     if ($_.Exception.GetBaseException() -is [IO.IOException] -or $_.Exception.GetBaseException() -is [UnauthorizedAccessException]) {$message=$ui.access+[Environment]::NewLine+$message}
     if ($Uninstall) {$message=$ui.removeError+[Environment]::NewLine+$_.Exception.Message}
-    $choice = [Windows.Forms.MessageBox]::Show($message, 'Leonida Exchange 1.4.1', 'RetryCancel', 'Warning')
+    $choice = [Windows.Forms.MessageBox]::Show($message, '雷奥尼达交易所 1.4.1', 'RetryCancel', 'Warning')
     if ($choice -eq 'Retry') { $PSBoundParameters['Language']=$ui.code; & $PSCommandPath @PSBoundParameters; return }
     Write-Host $message
     exit 1
@@ -304,7 +305,7 @@ function Find-LXRunner($progressForm=$null) {
     while ($queue.Count) {
         if ($progressForm -and $clock.ElapsedMilliseconds -ge $nextRefresh) {
             $nextRefresh=$clock.ElapsedMilliseconds+100
-            $progressForm.Text="Leonida Exchange   |   $($ui.scan)   $($files.Count)"
+            $progressForm.Text="雷奥尼达交易所   |   $($ui.scan)   $($files.Count)"
             [Windows.Forms.Application]::DoEvents()
             if ($progressForm.Tag -or !$progressForm.Visible) {break}
         }
@@ -435,7 +436,7 @@ if (!$Runner) {
         $script:limited=$false
         $found = @()
         $form = New-Object Windows.Forms.Form
-        $form.Text = 'Leonida Exchange 1.4.1'
+        $form.Text = '雷奥尼达交易所 1.4.1'
         $form.StartPosition = 'CenterScreen'
         $form.Font = [Drawing.Font]::new('Segoe UI',9)
         $form.ClientSize = New-Object Drawing.Size(920,528)
@@ -450,11 +451,11 @@ if (!$Runner) {
         $brand=New-Object Windows.Forms.Label
         $brand.SetBounds(80,12,336,36)
         $brand.Font=$titleFont
-        $brand.Text='Leonida Exchange'
+        $brand.Text='雷奥尼达交易所'
         $badge=New-Object Windows.Forms.Label
         $badge.SetBounds(82,46,336,22)
         $badge.ForeColor=$mint
-        $badge.Text='1.4.1     /     TRADING DESK      /      VISE 1.2.0'
+        $badge.Text='1.4.1     /     交易台      /      VISE 1.2.0'
         $logo=New-Object Windows.Forms.PictureBox
         $logo.SetBounds(18,14,50,50)
         $logo.SizeMode='Zoom'
@@ -566,7 +567,7 @@ if (!$Runner) {
         }
         if ($interactive -and !$form.Visible) {$form.Dispose(); return}
         $form.Hide()
-        $form.Text='Leonida Exchange 1.4.1'
+        $form.Text='雷奥尼达交易所 1.4.1'
         $buttons.cancel.SetBounds(490,466,144,38)
         $buttons.install.Visible=$true
         $buttons.cancel.DialogResult='Cancel'
@@ -609,7 +610,7 @@ if (!$Runner) {
             foreach ($key in $buttons.Keys) {$buttons[$key].Text=$strings.$key}
             if ($Diagnose) {$buttons.install.Text=$strings.diagnose}
             if ($Uninstall) {
-                $form.Text="Leonida Exchange  |  $($strings.uninstall)"
+                $form.Text="雷奥尼达交易所  |  $($strings.uninstall)"
                 $buttons.install.Text=$strings.uninstall
                 $repairBox.Text=$strings.deleteHistory
                 if ($found.Count) {$label.Text=$strings.removePick}
@@ -657,7 +658,7 @@ if (!$Runner) {
     $Runner = $dialog.FileName
     if ($Uninstall) {
         $option=if ($RemoveHistory) {$ui.deleteHistory} else {$ui.historyKept}
-        $prompt=$ui.uninstall+" Leonida Exchange?"+[Environment]::NewLine+$Runner+[Environment]::NewLine+$option
+        $prompt="$($ui.uninstall) 雷奥尼达交易所？"+[Environment]::NewLine+$Runner+[Environment]::NewLine+$option
         if ([Windows.Forms.MessageBox]::Show($prompt,$ui.uninstall,'OKCancel','Warning','Button2') -ne 'OK') {return}
     }
 }
@@ -852,13 +853,26 @@ $manifestHash=Get-LXDigest $manifest
 $old=$null
 if ($manifestHash -ne '-') {
     try {$old=Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json}
-    catch {Write-Warning "Invalid JSON: $manifest. Repair needs explicit confirmation."}
+    catch {Write-Warning "JSON 无效：$manifest。如需修复需要明确确认。"}
     if ($old.version -match '^v?\d+\.\d+\.\d+' -and $old.version -notmatch '^v?\d{1,5}\.\d{1,5}\.\d{1,5}$') {
         throw "$($ui.conflict) vise-bundle.json"
     }
-    if ($old.version -match '^v?\d{1,5}\.\d{1,5}\.\d{1,5}$' -and [version]($old.version -replace '^v','') -gt [version]$runtimeVersion) {
-        Assert-LXRuntime $old
-        $preserveRuntime=$true
+    if ($old.version -match '^v?\d{1,5}\.\d{1,5}\.\d{1,5}$') {
+        $oldVer=[version]($old.version -replace '^v','')
+        $customRuntime=$false
+        if ($oldVer -eq [version]$runtimeVersion) {
+            foreach ($rtRel in 'vise_core.dll',$entryFile,'profiles\1.0.2.1.json','profiles\natives.1.0.2.1.json') {
+                $rtHash=Get-LXDigest (Join-Path $root $rtRel)
+                if ($rtHash -ne '-' -and $rtHash -ne $checks[$rtRel] -and !$managed["$rtHash  $rtRel"]) {
+                    $customRuntime=$true
+                    break
+                }
+            }
+        }
+        if ($oldVer -gt [version]$runtimeVersion -or $customRuntime) {
+            Assert-LXRuntime $old
+            $preserveRuntime=$true
+        }
     }
 }
 $proxy097='BD1106B3AB66C4A902D23BD49E8696B08C7A7633D85D8511D309F87137323D6D'
@@ -871,7 +885,7 @@ if (!$preserveRuntime) {
         $digest=Get-LXDigest (Join-Path $root $name)
         if ($digest -eq '-') {continue}
         if (!$managed["$digest  $name"]) {
-            Write-Warning "Preserving custom component: $name. Verify its compatibility with VISE $runtimeVersion."
+            Write-Warning "保留自定义组件：$name。请确认其与 VISE $runtimeVersion 的兼容性。"
             continue
         }
         $optional+=$name
@@ -885,7 +899,7 @@ if (!$preserveRuntime) {
     }
 }
 foreach ($loader in 'dinput8.dll','dsound.dll','version.dll','winmm.dll','dxgi.dll','xinput1_3.dll','xinput1_4_orig.dll') {
-    if (Test-Path -LiteralPath "$root\$loader") {Write-Warning "Extra proxy candidate preserved: $loader. Check for duplicate loaders before starting."}
+    if (Test-Path -LiteralPath "$root\$loader") {Write-Warning "已保留额外代理文件：$loader。启动前请检查是否存在重复加载器。"}
 }
 $files = [ordered]@{}
 # VISE 1.2.0 explicitly chains a foreign sibling named xinput1_4_orig.dll.
@@ -917,7 +931,7 @@ foreach ($rel in @('plugins\LeonidaExchange.asi','vise_core.dll','vise-luau.asi'
         if ($rel -eq 'vise.ini' -or $digest -eq $checks[$rel]) {continue}
         if ($target -eq 'plugins\vise-luau.asi' -and !$managed["$digest  $target"] -and
             (Get-LXDigest "$root\vise_core.dll") -eq $checks['vise_core.dll']) {
-            Write-Warning "Custom Luau plugin preserved: $dst. Check plugin compatibility in vise.log."
+            Write-Warning "已保留自定义 Luau 插件：$dst。请在 vise.log 中检查插件兼容性。"
             continue
         }
         if ($chainVice -and $target -eq 'xinput1_4.dll' -and $digest -eq $viceLoader) {
@@ -996,17 +1010,17 @@ foreach ($rel in $files.Keys) {
     $plan+=[pscustomobject]@{name=$rel;before=$before;after=$after}
     Write-Verbose "$rel $before -> $after"
 }
-if ($preserveRuntime) {Write-Host "Leonida Exchange 1.4.1 | VISE $($old.version) | GameUI v1 / ABI 1.11+"}
-else {Write-Host "Leonida Exchange 1.4.1 | VISE $runtimeVersion"}
+if ($preserveRuntime) {Write-Host "雷奥尼达交易所 1.4.1 | VISE $($old.version) | GameUI v1 / ABI 1.11+（保留现有运行时）"}
+else {Write-Host "雷奥尼达交易所 1.4.1 | VISE $runtimeVersion"}
 Write-Host "$($exe.FullName) | $($plan.Count)"
 if ($unknown.Count) {
     $message="$($ui.replace) $root`n$($unknown -join [Environment]::NewLine)"
     if ($interactive -and !$ConfirmReplacement) {
-        if ([Windows.Forms.MessageBox]::Show($message,'Leonida Exchange 1.4.1','YesNo','Warning','Button2') -ne 'Yes') {return}
+        if ([Windows.Forms.MessageBox]::Show($message,'雷奥尼达交易所 1.4.1','YesNo','Warning','Button2') -ne 'Yes') {return}
     } elseif (!$ConfirmReplacement) {
-        throw "$($ui.conflict) $message`nReview these paths. To approve, run Install.ps1 -Runner `"$($exe.FullName)`" -ConfirmReplacement"
+        throw "$($ui.conflict) $message`n请检查上述路径。如需确认替换，请运行：Install.ps1 -Runner `"$($exe.FullName)`" -ConfirmReplacement"
     }
-    Write-Warning "Approved backup and replacement: $($unknown -join ', ')"
+    Write-Warning "已确认备份并替换：$($unknown -join ', ')"
 }
 if ($CheckOnly) { return }
 # Include stage, backups and room for the largest restore. Never clear read-only flags on shared files.
@@ -1098,6 +1112,6 @@ elseif ($isDarner) {$summary += [Environment]::NewLine + $ui.darnerTest}
 elseif ($familyName -eq 'Tequila') {$summary += [Environment]::NewLine + 'Tequila / Story Save API offline? Check vise.log (save blob). Try the standard renderer. VISE #508.'}
 elseif ($manualHint) {$summary += [Environment]::NewLine + $ui.recovery}
 Write-Host $summary
-if ($interactive) {[void][Windows.Forms.MessageBox]::Show($summary,'Leonida Exchange 1.4.1','OK','Information')}
+if ($interactive) {[void][Windows.Forms.MessageBox]::Show($summary,'雷奥尼达交易所 1.4.1','OK','Information')}
 
 } finally {if ($lock) {$lock.Dispose()}}

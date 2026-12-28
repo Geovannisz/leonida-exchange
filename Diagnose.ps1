@@ -2,10 +2,11 @@
 function Show-LXReport([string]$Path,[string]$Lang,[bool]$Display) {
     $rows=Import-Csv -LiteralPath "$PSScriptRoot\diagnostics.psv" -Encoding UTF8 -Delimiter '|'
     $t=$rows | Where-Object code -eq $Lang
+    if (!$t) {$t=$rows | Where-Object code -eq 'zh_CN'}
     if (!$t) {$t=$rows[0]}
     $baseDir=[IO.Path]::GetDirectoryName($Path)
     $lines=[Collections.Generic.List[string]]::new()
-    $lines.Add('Leonida Exchange 1.4.1')
+    $lines.Add('雷奥尼达交易所 1.4.1')
     $stamp=[datetime]::MinValue
     $good=$true
     function LocalFile($name) {
@@ -123,7 +124,7 @@ function Show-LXReport([string]$Path,[string]$Lang,[bool]$Display) {
     if ($Display -and $interactive) {
         Add-Type -AssemblyName System.Windows.Forms
         $form=New-Object Windows.Forms.Form
-        $form.Text='Leonida Exchange 1.4.1'
+        $form.Text='雷奥尼达交易所 1.4.1'
         $form.Size=New-Object Drawing.Size(660,490)
         $form.StartPosition='CenterScreen'
         $box=New-Object Windows.Forms.TextBox

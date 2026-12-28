@@ -864,19 +864,19 @@ local function phoneText(text)
     text=text:gsub("%c"," ")
     if #text>255 then
         local i=253
-        while text:byte(i)>=128 and text:byte(i)<192 do i-=1 end
+        while i>1 and text:byte(i)>=128 and text:byte(i)<192 do i-=1 end
         text=text:sub(1,i-1).."..."
     end
     return buffer.fromstring(text.."\0")
 end
 
-local function nativeNotice(title,line,icon)
+local function nativeNotice(title,line,icon,sender)
     if type(N.resolve)~="function" then return end
     local ok,hash=pcall(N.resolve,NOTIFY)
     if not ok or type(hash)~="string" or hash=="" then return end
     local picture=if type(icon)=="string" and icon:match("^0[xX]%x+$") then icon else 0
     local sent,id=pcall(N.call,NOTIFY,"u32,buf,buf,buf,u32,u64,u32->u32",
-        vise.joaat("leonida_exchange"),phoneText("Leonida Exchange"),phoneText(title),phoneText(line),0,picture,5000)
+        vise.joaat("leonida_exchange"),phoneText(sender or "雷奥尼达交易所"),phoneText(title),phoneText(line),0,picture,5000)
     if not sent or type(id)~="number" or id<=0 then return end
     -- An accepted visual consumes the event even when audio is unavailable.
     local played,result=pcall(N.call,CHIME,"u32->b",0x175D347A)
@@ -893,7 +893,7 @@ function Game:canNotify()
     return true
 end
 
-function Game:alert(line,icon,title,portrait)
+function Game:alert(line,icon,title,portrait,sender)
     local allowed,why=self:canNotify()
     if not allowed then return false,why end
     -- Type 12 has distinct sender, body and picture fields.
@@ -901,8 +901,9 @@ function Game:alert(line,icon,title,portrait)
     local ok,id,why
     if kind=="card" then
         if portrait then icon=portrait() or icon end
-        title=title or "Leonida Exchange"
-        local notice,audio=nativeNotice(title,line,icon)
+        local brand=sender or "雷奥尼达交易所"
+        title=title or brand
+        local notice,audio=nativeNotice(title,line,icon,brand)
         if notice then return true,"phone accepted id="..notice.." audio="..tostring(audio) end
         ok,id,why=pcall(vise.gameui.notice,kind,title,line,icon,5)
 

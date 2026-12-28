@@ -1,4 +1,4 @@
-# Loaded by Install.ps1 under the same runner lock as install and repair.
+﻿# Loaded by Install.ps1 under the same runner lock as install and repair.
 $removePattern='^(?:plugins\\LeonidaExchange\.asi|mods\\LeonidaViseVodka\.dll|scripts\\leonida_exchange(?:\.luau|\\icon\.png)|LeonidaExchange\\(?:leonida_exchange\.luau|Leonida-Recover\.exe|disable-auto-recovery\.txt|lib\\lx_[a-z0-9_]+\.(?:wav|luau))|LeonidaExchange\.history(?:\.cache\\(?:0|[1-9][0-9]?|1[01][0-9]|12[0-7])\.lx6(?:\.[0-9]+\.tmp)?)?)\z'
 $removePending=Join-Path $base 'uninstall-pending.json'
 Assert-LXLocalPath $removePending
@@ -102,6 +102,6 @@ function Invoke-LXRemoval {
     Write-Host $summary
     if ($interactive) {
         $icon=if ($kept.Count) {'Warning'} else {'Information'}
-        [void][Windows.Forms.MessageBox]::Show($summary,'Leonida Exchange','OK',$icon)
+        [void][Windows.Forms.MessageBox]::Show($summary,'雷奥尼达交易所','OK',$icon)
     }
 }

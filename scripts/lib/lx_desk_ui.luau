@@ -689,7 +689,7 @@ local function story(v,x,y,w,text,size,maxRows)
         local parts={}
         for i=first,last do table.insert(parts,run.entries[i][4]) end
         if row==maxRows and last<#run.entries then
-            for _=1,math.min(3,#parts) do table.remove(parts) end
+            for _=1,math.min(3,math.max(0,#parts-1)) do table.remove(parts) end
             table.insert(parts,"...")
         end
         v:text(x,y+(row-1)*(run.size+4),table.concat(parts),size,C.white,w)
@@ -935,7 +935,7 @@ local function receipt(v,app,h)
     v:rect(35,213,440,1,C.grid)
     v:badge(a,38,240)
     v:text(101,232,a.ticker,4,C.white,116)
-    v:text(101,272,a.name,2,C.dim,358)
+    v:text(101,272,l:name(a),2,C.dim,358)
     right(v,229,239,240,l:t(h.kind),3,C.mint)
     local amount=h.pnl or h.amount
     v:center(32,331,446,l:money(amount,h.pnl~=nil),5,if h.pnl then sign(h.pnl) else C.white)
@@ -946,7 +946,7 @@ local function receipt(v,app,h)
     pair(v,584,l:t("td_price"),money(l,h.mark))
     pair(v,633,l:t("amount"),money(l,h.amount))
     v:rect(35,696,440,1,C.grid)
-    v:text(35,729,"Leonida Exchange",3,C.dim,257)
+    v:text(35,729,l:brand(),3,C.dim,257)
     right(v,300,729,165,if h.id>0 then "#"..h.id else "--",3,C.white)
 end
 
@@ -1065,7 +1065,7 @@ local function statsView(v,app,s)
             {"pnl_real",money(l,st.result,true),sign(st.result)},
             {"long",money(l,st.long,true),sign(st.long)},
             {"short",money(l,st.short,true),sign(st.short)},
-            {"td_topasset",st.company or "--"},
+            {"td_topasset",if st.company then l:name(m.symbols[st.company] or st.company) else "--"},
             {"td_topsector",if st.sector then l:t(Market.sectors[st.sector]) else "--"},
             {"dividends",money(l,summary.earned),C.mint},
             {"div_est",money(l,summary.forecast),C.blue},
@@ -1183,7 +1183,7 @@ local function confirmView(v,app,s)
     v:round(18,184,476,530,16,C.panel)
     v:badge(a,32,203)
     v:text(95,199,a.ticker,4,C.white,123)
-    v:text(95,234,a.name,2,C.dim,369)
+    v:text(95,234,l:name(a),2,C.dim,369)
     right(v,219,201,257,l:money(r.mark),4,C.white)
     v:rect(31,271,450,1,C.grid)
     local rows={}

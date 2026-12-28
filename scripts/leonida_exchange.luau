@@ -17,7 +17,7 @@ local phone = vise.gameui.phone
 local input = vise.input
 local app = {
     market = Market.new(Catalog), view = View.new(), game = Game.new(), handset = Handset.new(),
-    locale = Locale.new("en"), nextLocaleCheck = 0, phoneHud = PhoneHud.new(),
+    locale = Locale.new("zh-CN"), nextLocaleCheck = 0, phoneHud = PhoneHud.new(),
     sellChoices = {}, quantity = 1, tab = 3, asset = 1, frame = 1,
     filter = 1, newsRow = 1,
     amounts = {5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 50000},
@@ -47,7 +47,7 @@ function app:refreshLocale()
     self.nextLocaleCheck = self.time + 1
     local id = Game.language()
     if id == nil or id == self.localeId then return end
-    local tag = Locale.resolve(id) or "en"
+    local tag = "zh-CN"
     if self.locale.tag ~= tag then
         self.locale = Locale.new(tag)
         self.invalidate = true
@@ -1015,7 +1015,7 @@ local function claimPhone(tile)
     local state=phone.screen_state()
     if not state or not state.home_active then return false end
     if state.native_overlay_busy then return state.overlay_token==tile end
-    return phone.overlay_set(tile,true,"Leonida Exchange")==true
+    return phone.overlay_set(tile,true,app.locale:brand())==true
 end
 
 -- Never discard a rejected release or clear another app's token.
@@ -1118,7 +1118,7 @@ function app:mount()
             self.probed = true
             vise.gameui.picture_release(key)
         end
-        local tile, reason = phone.app_add("leonida_exchange", "Leonida Exchange", self.icon)
+        local tile, reason = phone.app_add("leonida_exchange", self.locale:brand(), self.icon)
         if type(tile) == "number" and tile > 0 then
             local repeated = self.tile==tile and self.gridPending and reason=="pending"
             self.tile, self.tileError = tile, nil
@@ -1625,12 +1625,12 @@ local function tick(dt)
                     if not preview and item.key=="bank_delta" then
                         title,line="BuckMe",app.locale:number(item.delta,0,"money",true)
                     elseif preview then
-                        title,line="Leonida Exchange",app.locale:t(app.hudPreview)
+                        title,line=app.locale:brand(),app.locale:t(app.hudPreview)
                     else
                         title,line,asset=app.locale:notice(item,m.symbols)
                     end
                     local sign=if preview then 0 else Market.eventDirection(item)
-                    local sent,reason=g:alert(line,app.icon,title,function() return portraitFor(asset,sign) end)
+                    local sent,reason=g:alert(line,app.icon,title,function() return portraitFor(asset,sign) end,app.locale:brand())
                     trace((if preview then app.hudPreview else item.key).." "..tostring(reason))
                     if sent then
                         -- The exact headline object survives reordering or eviction during the intro.
