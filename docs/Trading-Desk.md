@@ -96,3 +96,9 @@ Restore the matching story backup separately before launching an older build. A 
 ## News reader
 
 Open a headline with Enter or A. Choose a link directly below the title with Left or Right. Open a chart for the company or browse the affected sector. Back returns to the report. Press Back again to return to the feed. Scroll with the mouse wheel or hold Up or Down. The published move and the latest one-hour change cover different intervals. Stories without a named security link to the market.
+
+## BuckMe pending after Take Profit
+
+- 🔎 Pending credits are checked more frequently. Confirmed receipts are saved immediately.
+- 📱 If a second transaction changed the total, wait 30 seconds in gameplay and press F6 in My Portfolio. Compare your current balance with the expected balance and verify the original debit or credit independently.
+- 🔐 Only if it settled, wait two seconds and press F7 to clear the reservation. No money moves. A changed balance cancels the confirmation. Press Esc or wait 20 seconds to cancel. If unsure, leave it pending and keep your save and vise.log for support.

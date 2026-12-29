@@ -25,9 +25,15 @@ Open Market, check an ATM and come back to your portfolio. This update focuses o
 
 Back up your story save, runner, LeonidaExchange.history and its cache together. **Older releases can reject portfolios with Take Profit above 95%.** To roll back, restore the matching backup. Close the game and launcher, then use one installation method per runner.
 
+## 🏦 BuckMe pending after Take Profit
+
+- 🔎 Pending credits are checked more frequently. Confirmed receipts are saved immediately.
+- 📱 If a second transaction changed the total, wait 30 seconds in gameplay and press F6 in My Portfolio. Compare your current balance with the expected balance and verify the original debit or credit independently.
+- 🔐 Only if it settled, wait two seconds and press F7 to clear the reservation. No money moves. A changed balance cancels the confirmation. Press Esc or wait 20 seconds to cancel. If unsure, leave it pending and keep your save and vise.log for support.
+
 ## 🧪 Verification
 
-Beer 0.15.6 was tested in game on Windows. Automated checks covered phone transitions, keyboard and controller input, extended orders, save migration, all 14 languages, installer upgrades and rollback. The original LMB and Darner reports still need confirmation on the affected setups. Wine/Proton and newly detected layouts remain experimental.
+Beer 0.15.6 was tested in game on Windows before the final BuckMe change. Receipt recovery was tested offline. Automated checks covered phone transitions, keyboard and controller input, extended orders, save migration, all 14 languages, installer upgrades and rollback. The original LMB and Darner reports still need confirmation on the affected setups. Wine/Proton and newly detected layouts remain experimental.
 
 ## 📦 Downloads
 
