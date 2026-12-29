@@ -233,6 +233,8 @@ function View:header(app)
         self:center(272,22,224,l:number(app.phoneDelta,0,"money",true),3,if app.phoneDelta<0 then C.red else C.white)
     elseif app.message then
         self:center(282, 23, 210, l:headline(app.message), 2, C.amber)
+    elseif app.account and app.account:locked() then
+        self:center(276,23,216,l:t("bank_locked"),2,C.amber)
     elseif (app.tab==2 or app.tab==5) and (app.market.dividends.transfer or app.market.desk.booking or app.linkPending) then
         self:center(276,23,216,l:t("bank_pending"),2,C.amber)
     else

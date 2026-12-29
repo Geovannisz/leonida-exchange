@@ -1,5 +1,8 @@
 -- LX6 keeps its cache key and page framing. The ledger high bit tells
 -- earlier readers to fail closed before interpreting any Trading Desk fields.
+-- Version 1 matches stock 1.4.1 byte-for-byte when all TP values are <= 95%.
+-- Version 2 is emitted only when a position or pending order uses extended TP (> 95%)
+-- so stock 1.4.1 fails closed cleanly at the version check instead of misreading flags.
 local Book=require("lx_portfolio")
 local Desk=require("lx_desk")
 local S={}
@@ -8,10 +11,22 @@ local MAX=999999999
 local function flag(b,n) return if b then n else 0 end
 local function optional(n) return if n~=0 then n else nil end
 
+local function hasExtendedTake(m)
+    for _,p in m.positions do
+        if (p.take or 0)>95 then return true end
+    end
+    for _,o in m.desk.orders do
+        if (o.take or 0)>95 then return true end
+    end
+    return false
+end
+
 function S.encode(m)
     local d=m.desk
-    if d.nextId==1 and #d.history==0 and not d.prior and not d.booking then return "" end
-    local out={pack("<BI4B",1,d.nextId,flag(d.booking,1))}
+    local extendedTake=hasExtendedTake(m)
+    if not extendedTake and d.nextId==1 and #d.history==0 and not d.prior and not d.booking then return "" end
+    local version=if extendedTake then 2 else 1
+    local out={pack("<BI4B",version,d.nextId,flag(d.booking,1))}
     if d.booking then
         table.insert(out,pack("<I4I4",d.booking.total,d.booking.stack))
     end
@@ -26,18 +41,20 @@ function S.encode(m)
     end
     table.insert(out,"\0")
     for _,p in m.positions do
+        local wideTake=version==2 and (p.take or 0)>95
         local flags=flag(p.be,1)+flag(p.notional,2)+flag((p.realized or 0)~=0,4)
-            +flag((p.peak or 0)~=0 or (p.trough or 0)~=0,8)+flag((p.ex or 0)%1~=0,16)
+            +flag((p.peak or 0)~=0 or (p.trough or 0)~=0,8)+flag((p.ex or 0)%1~=0,16)+flag(wideTake,32)
         table.insert(out,pack("<I4BB",p.id,flags,p.trail or 0))
         if p.guard then table.insert(out,pack("<I4",p.guard)) end
         if p.notional then table.insert(out,pack("<d",p.notional)) end
         if bit32.btest(flags,4) then table.insert(out,pack("<d",p.realized)) end
         if bit32.btest(flags,8) then table.insert(out,pack("<dd",p.peak,p.trough)) end
         if bit32.btest(flags,16) then table.insert(out,pack("<d",p.ex)) end
+        if wideTake then table.insert(out,pack("<I4",p.take)) end
     end
     table.insert(out,string.char(#d.orders))
     for _,o in d.orders do
-        local wideTake=o.take>255
+        local wideTake=version==2 and (o.take or 0)>95
         table.insert(out,pack("<I4BBi1BBBBdI4I4I4I4I4I2I2BB",o.id,m.symbols[o.ticker].index,table.find(Desk.kinds,o.kind),
             o.side,o.leverage,o.stop,if wideTake then 0 else o.take,o.trail,o.margin,o.position or 0,o.limit or 0,o.trigger or 0,
             o.expires or 0,o.due or 0,o.ttl,o.period or 0,o.count or 0,flag(o.paused,1)+flag(o.armed,2)+flag(wideTake,4)))
@@ -71,7 +88,7 @@ function S.restore(m,data,pos)
     end
     local version
     version,d.nextId=read("BI4")
-    assert(version==1 and d.nextId>0)
+    assert((version==1 or version==2) and d.nextId>0)
     if count(1)==1 then
         local total,stack=read("I4I4")
         assert(total<=MAX and stack<=total and not m.dividends.transfer)
@@ -105,7 +122,7 @@ function S.restore(m,data,pos)
         local flags
         p.id,flags,p.trail=read("I4BB")
         check(p.id)
-        assert(flags<32 and p.trail<=95)
+        assert(flags<(if version==2 then 64 else 32) and p.trail<=95)
         p.be=bit32.btest(flags,1)
         if p.trail>0 then p.guard=read("I4") assert(p.guard>=1 and p.guard<=MAX) end
         if bit32.btest(flags,2) then
@@ -119,6 +136,11 @@ function S.restore(m,data,pos)
             assert(p.peak>=0 and p.trough<=0 and p.peak<math.huge and p.trough>-math.huge)
         end
         if bit32.btest(flags,16) then p.ex=read("d") assert(p.ex>=0 and p.ex<2^32) end
+        if bit32.btest(flags,32) then
+            assert(p.take==0)
+            p.take=read("I4")
+            assert(p.take>95)
+        end
         assert(not p.quick or (not p.be and not p.guard))
         assert(p.take<=Desk.maxTake(p.side,p.leverage,p.margin,p.notional))
     end
@@ -132,7 +154,7 @@ function S.restore(m,data,pos)
         if bit32.btest(flags,4) then
             assert(o.take==0)
             o.take=read("I4")
-            assert(o.take>255 and o.take<=Desk.maxTake(o.side,o.leverage))
+            assert(o.take>(if version==2 then 95 else 255) and o.take<=Desk.maxTake(o.side,o.leverage))
         end
         o.kind,o.ticker=Desk.kinds[kind],m.assets[asset].ticker
         for _,k in {"position","limit","trigger","expires","due","period","count"} do o[k]=optional(o[k]) end

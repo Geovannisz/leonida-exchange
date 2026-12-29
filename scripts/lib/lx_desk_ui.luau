@@ -302,6 +302,10 @@ local function commit(app,s,sound)
         app:rejectOrder("trade_wait")
         return
     end
+    if app.account and app.account:locked() then
+        app:rejectOrder("bank_locked")
+        return
+    end
     local m,r=app.market,s.review
     local a=m.symbols[r.ticker]
     local t=r.ticket
@@ -346,23 +350,26 @@ local function commit(app,s,sound)
         if r.action=="place" then
             local current=m:preview(t)
             if not current or current.cost~=r.preview.cost then return changed() end
-            local note=if t.position and t.kind=="market" then "平仓 "..r.ticker
-                elseif t.kind=="market" then "开仓 "..r.ticker
-                else "下单 "..r.ticker
+            local zh=app.locale.tag=="zh-CN"
+            local note=if t.position and t.kind=="market" then (if zh then "平仓 " else "Close ")..r.ticker
+                elseif t.kind=="market" then (if zh then "开仓 " else "Open ")..r.ticker
+                else (if zh then "下单 " else "Order ")..r.ticker
             app:trade(current.cost,function() return m:place(t) end,false,finish,note)
         else
             local cost=if t=="add" or t=="increase" then r.value/100 else 0
-            local note=if t=="close" then "平仓 "..r.ticker
-                elseif t=="add" then "追加保证金 "..r.ticker
-                elseif t=="increase" then "加仓 "..r.ticker
-                elseif t=="remove" then "提取保证金 "..r.ticker
-                else "交易结算"
+            local zh=app.locale.tag=="zh-CN"
+            local note=if t=="close" then (if zh then "平仓 " else "Close ")..r.ticker
+                elseif t=="add" then (if zh then "追加保证金 " else "Add margin ")..r.ticker
+                elseif t=="increase" then (if zh then "加仓 " else "Increase ")..r.ticker
+                elseif t=="remove" then (if zh then "提取保证金 " else "Remove margin ")..r.ticker
+                else (if zh then "交易结算" else "Trade settlement")
             app:trade(cost,function() return m:manage(r.id,t,r.value) end,false,finish,note)
         end
     elseif r.action=="cancel" or r.action=="pause" then
         local o=pendingItem(m,s)
         if not o or o.reserved~=r.reserved or o.paused~=r.paused then return changed() end
-        local note=if r.action=="cancel" then "取消订单 "..r.ticker else nil
+        local zh=app.locale.tag=="zh-CN"
+        local note=if r.action=="cancel" then (if zh then "取消订单 " else "Cancel order ")..r.ticker else nil
         app:trade(0,function()
             if r.action=="cancel" then return m:cancel(r.id) end
             return m:pause(r.id)
@@ -444,7 +451,7 @@ local function adjustPosition(app,s,p,action,dx)
     local e=s.edit
     local x=e[action]
     if action=="close" then
-        e.close=math.clamp(x+dx*(if s.step==1 then 25 elseif s.step==2 then 5 else 1),1,100)
+        e.close=math.clamp(x+dx*(if s.step==1 then 25 else 1),1,100)
     elseif action=="take" then
         e.take=stepTake(x,dx,s.step,Market.maxTake(p.side,p.leverage,p.margin,p.notional))
     elseif action=="stop" or action=="trail" then
@@ -1153,8 +1160,9 @@ local function walletView(v,app,s)
     right(v,374,83,114,if #list>0 then s.wallet.." / "..#list else "0",2,C.mint)
     if s.detail and list[s.wallet] then return holdingDetail(v,app,s,list[s.wallet]) end
     v:round(18,126,476,155,16,C.panel)
-    local pending=m.dividends.transfer or m.desk.booking or app.linkPending
-    metric(v,32,140,259,l:t("td_equity"),if pending then l:t("bank_pending") else money(l,app.bankBalance and app.bankBalance*100+b.total),
+    local locked=app.account and app.account:locked()
+    local pending=m.dividends.transfer or m.desk.booking or app.linkPending or locked
+    metric(v,32,140,259,l:t("td_equity"),if locked then l:t("bank_locked") elseif pending then l:t("bank_pending") else money(l,app.bankBalance and app.bankBalance*100+b.total),
         if pending then C.amber else C.white,if pending then 3 else 4)
     v:text(32,213,l:t("div_funds"),2,C.dim,239)
     v:text(32,238,money(l,not pending and app.spendable and app.spendable*100),3,C.green,232)
@@ -1295,10 +1303,11 @@ local function confirmView(v,app,s)
     local spacing=math.min(39,math.floor(418/#rows))
     for i,line in rows do pair(v,284+(i-1)*spacing,line[1],line[2],line[3]) end
     local stale=(r.action=="manage" or r.action=="place" or r.action=="alert") and r.mark~=a.mark
+    local locked=app.account and app.account:locked()
     local busy=app.linkPending~=nil
-    v:text(26,724,l:t(if busy then "trade_wait" elseif stale then "td_dirty" elseif r.action=="place" and t.kind~="market" then "td_gap" else "td_estimate"),2,if busy or stale then C.amber else C.dim,462,true)
-    v:round(18,772,476,43,11,if busy or stale then C.amber else C.green)
-    v:center(20,780,472,l:t(if busy then "trade_wait" elseif stale then "td_review" else "confirm"),3,C.ink)
+    v:text(26,724,l:t(if locked then "bank_locked" elseif busy then "trade_wait" elseif stale then "td_dirty" elseif r.action=="place" and t.kind~="market" then "td_gap" else "td_estimate"),2,if locked or busy or stale then C.amber else C.dim,462,true)
+    v:round(18,772,476,43,11,if locked or busy or stale then C.amber else C.green)
+    v:center(20,780,472,l:t(if locked then "bank_locked" elseif busy then "trade_wait" elseif stale then "td_review" else "confirm"),3,C.ink)
 end
 
 function UI.draw(v,app)

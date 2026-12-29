@@ -1266,7 +1266,7 @@ function Market:tick(dt, hour, heat)
     return true
 end
 
-function Market:portfolio()
+function Market:portfolio(hideExtendedTake)
     local lines = {string.format("LX1 %.0f %.0f %d", self.cash, self.realized, math.floor(self.clock))}
     for frame = 1,6 do
         local head = self.heads[frame]
@@ -1277,8 +1277,9 @@ function Market:portfolio()
         lines[#lines + 1] = string.format("Q %s %d %d", a.ticker, a.mark, math.floor(a.impactAt))
     end
     for _, p in self.positions do
+        local take = if hideExtendedTake and (p.take or 0) > 95 then 0 else p.take
         lines[#lines + 1] = string.format(if p.quick then "B %s %d %.0f %d %.17g %d %d" else "P %s %d %.0f %d %.17g %d %d",
-            p.ticker, p.side, p.margin, p.leverage, p.entry, p.stop, p.take)
+            p.ticker, p.side, p.margin, p.leverage, p.entry, p.stop, take)
     end
     for _, a in self.alerts do
         lines[#lines + 1] = string.format("A %s %d %d", a.ticker, a.direction, a.target)

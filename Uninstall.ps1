@@ -102,6 +102,6 @@ function Invoke-LXRemoval {
     Write-Host $summary
     if ($interactive) {
         $icon=if ($kept.Count) {'Warning'} else {'Information'}
-        [void][Windows.Forms.MessageBox]::Show($summary,'雷奥尼达交易所','OK',$icon)
+        [void][Windows.Forms.MessageBox]::Show($summary,(if ($ui.code -eq 'zh_CN') {'雷奥尼达交易所'} else {'Leonida Exchange'}),'OK',$icon)
     }
 }

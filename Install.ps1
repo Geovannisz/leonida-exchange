@@ -19,10 +19,13 @@ function Get-LXLanguage([string]$code) {
         default {$code=$code.Split('_')[0]}
     }
     foreach ($row in $languages) {if ($row.code -eq $code) {return $row}}
-    foreach ($row in $languages) {if ($row.code -eq 'zh_CN') {return $row}}
     return $languages[0]
 }
-if (!$Language) {$Language=if ($interactive) {[Globalization.CultureInfo]::CurrentUICulture.Name} else {'zh_CN'}}
+function Get-LXBrand([string]$code) {
+    if ($code -eq 'zh_CN') {return '雷奥尼达交易所'}
+    return 'Leonida Exchange'
+}
+if (!$Language) {$Language=if ($interactive) {[Globalization.CultureInfo]::CurrentUICulture.Name} else {'en'}}
 $ui=Get-LXLanguage $Language
 if ($Drop -and $Runner -and $Uninstall -and $interactive -and [Windows.Forms.MessageBox]::Show("$($ui.removePick)"+[Environment]::NewLine+$Runner,$ui.uninstall,'OKCancel','Warning','Button2') -ne 'OK') {return}
 if ($Diagnose) {$Uninstall=$false; $AutoRepair=$false}
@@ -33,7 +36,7 @@ trap {
     $message = $_.Exception.Message + [Environment]::NewLine + $ui.retry
     if ($_.Exception.GetBaseException() -is [IO.IOException] -or $_.Exception.GetBaseException() -is [UnauthorizedAccessException]) {$message=$ui.access+[Environment]::NewLine+$message}
     if ($Uninstall) {$message=$ui.removeError+[Environment]::NewLine+$_.Exception.Message}
-    $choice = [Windows.Forms.MessageBox]::Show($message, '雷奥尼达交易所 1.4.1', 'RetryCancel', 'Warning')
+    $choice = [Windows.Forms.MessageBox]::Show($message, "$(Get-LXBrand $ui.code) 1.4.1", 'RetryCancel', 'Warning')
     if ($choice -eq 'Retry') { $PSBoundParameters['Language']=$ui.code; & $PSCommandPath @PSBoundParameters; return }
     Write-Host $message
     exit 1
@@ -305,7 +308,7 @@ function Find-LXRunner($progressForm=$null) {
     while ($queue.Count) {
         if ($progressForm -and $clock.ElapsedMilliseconds -ge $nextRefresh) {
             $nextRefresh=$clock.ElapsedMilliseconds+100
-            $progressForm.Text="雷奥尼达交易所   |   $($ui.scan)   $($files.Count)"
+            $progressForm.Text="$(Get-LXBrand $ui.code)   |   $($ui.scan)   $($files.Count)"
             [Windows.Forms.Application]::DoEvents()
             if ($progressForm.Tag -or !$progressForm.Visible) {break}
         }
@@ -436,7 +439,7 @@ if (!$Runner) {
         $script:limited=$false
         $found = @()
         $form = New-Object Windows.Forms.Form
-        $form.Text = '雷奥尼达交易所 1.4.1'
+        $form.Text = "$(Get-LXBrand $ui.code) 1.4.1"
         $form.StartPosition = 'CenterScreen'
         $form.Font = [Drawing.Font]::new('Segoe UI',9)
         $form.ClientSize = New-Object Drawing.Size(920,528)
@@ -451,11 +454,11 @@ if (!$Runner) {
         $brand=New-Object Windows.Forms.Label
         $brand.SetBounds(80,12,336,36)
         $brand.Font=$titleFont
-        $brand.Text='雷奥尼达交易所'
+        $brand.Text=Get-LXBrand $ui.code
         $badge=New-Object Windows.Forms.Label
         $badge.SetBounds(82,46,336,22)
         $badge.ForeColor=$mint
-        $badge.Text='1.4.1     /     交易台      /      VISE 1.2.0'
+        $badge.Text=if ($ui.code -eq 'zh_CN') {'1.4.1     /     交易台      /      VISE 1.2.0'} else {'1.4.1     /     TRADING DESK      /      VISE 1.2.0'}
         $logo=New-Object Windows.Forms.PictureBox
         $logo.SetBounds(18,14,50,50)
         $logo.SizeMode='Zoom'
@@ -567,7 +570,7 @@ if (!$Runner) {
         }
         if ($interactive -and !$form.Visible) {$form.Dispose(); return}
         $form.Hide()
-        $form.Text='雷奥尼达交易所 1.4.1'
+        $form.Text="$(Get-LXBrand $ui.code) 1.4.1"
         $buttons.cancel.SetBounds(490,466,144,38)
         $buttons.install.Visible=$true
         $buttons.cancel.DialogResult='Cancel'
@@ -603,6 +606,10 @@ if (!$Runner) {
         $form.AcceptButton=if ($Uninstall) {$buttons.cancel} else {$buttons.install}
         $refreshText={
             $strings=$languages[$languageBox.SelectedIndex]
+            $curBrand=Get-LXBrand $strings.code
+            $brand.Text=$curBrand
+            $badge.Text=if ($strings.code -eq 'zh_CN') {'1.4.1     /     交易台      /      VISE 1.2.0'} else {'1.4.1     /     TRADING DESK      /      VISE 1.2.0'}
+            $form.Text="$curBrand 1.4.1"
             $support.Text=$strings.support
             $repairBox.Text=$strings.autoRepair
             $label.Text=if ($found.Count) {$strings.pick} else {$strings.empty}
@@ -610,7 +617,7 @@ if (!$Runner) {
             foreach ($key in $buttons.Keys) {$buttons[$key].Text=$strings.$key}
             if ($Diagnose) {$buttons.install.Text=$strings.diagnose}
             if ($Uninstall) {
-                $form.Text="雷奥尼达交易所  |  $($strings.uninstall)"
+                $form.Text="$curBrand  |  $($strings.uninstall)"
                 $buttons.install.Text=$strings.uninstall
                 $repairBox.Text=$strings.deleteHistory
                 if ($found.Count) {$label.Text=$strings.removePick}
@@ -658,7 +665,8 @@ if (!$Runner) {
     $Runner = $dialog.FileName
     if ($Uninstall) {
         $option=if ($RemoveHistory) {$ui.deleteHistory} else {$ui.historyKept}
-        $prompt="$($ui.uninstall) 雷奥尼达交易所？"+[Environment]::NewLine+$Runner+[Environment]::NewLine+$option
+        $prompt=if ($ui.code -eq 'zh_CN') {"$($ui.uninstall) 雷奥尼达交易所？"} else {"$($ui.uninstall) Leonida Exchange?"}
+        $prompt+=[Environment]::NewLine+$Runner+[Environment]::NewLine+$option
         if ([Windows.Forms.MessageBox]::Show($prompt,$ui.uninstall,'OKCancel','Warning','Button2') -ne 'OK') {return}
     }
 }
@@ -853,7 +861,7 @@ $manifestHash=Get-LXDigest $manifest
 $old=$null
 if ($manifestHash -ne '-') {
     try {$old=Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json}
-    catch {Write-Warning "JSON 无效：$manifest。如需修复需要明确确认。"}
+    catch {Write-Warning (if ($ui.code -eq 'zh_CN') {"JSON 无效：$manifest。如需修复需要明确确认。"} else {"Invalid JSON: $manifest. Repair needs explicit confirmation."})}
     if ($old.version -match '^v?\d+\.\d+\.\d+' -and $old.version -notmatch '^v?\d{1,5}\.\d{1,5}\.\d{1,5}$') {
         throw "$($ui.conflict) vise-bundle.json"
     }
@@ -885,7 +893,7 @@ if (!$preserveRuntime) {
         $digest=Get-LXDigest (Join-Path $root $name)
         if ($digest -eq '-') {continue}
         if (!$managed["$digest  $name"]) {
-            Write-Warning "保留自定义组件：$name。请确认其与 VISE $runtimeVersion 的兼容性。"
+            Write-Warning (if ($ui.code -eq 'zh_CN') {"保留自定义组件：$name。请确认其与 VISE $runtimeVersion 的兼容性。"} else {"Preserving custom component: $name. Verify its compatibility with VISE $runtimeVersion."})
             continue
         }
         $optional+=$name
@@ -899,7 +907,7 @@ if (!$preserveRuntime) {
     }
 }
 foreach ($loader in 'dinput8.dll','dsound.dll','version.dll','winmm.dll','dxgi.dll','xinput1_3.dll','xinput1_4_orig.dll') {
-    if (Test-Path -LiteralPath "$root\$loader") {Write-Warning "已保留额外代理文件：$loader。启动前请检查是否存在重复加载器。"}
+    if (Test-Path -LiteralPath "$root\$loader") {Write-Warning (if ($ui.code -eq 'zh_CN') {"已保留额外代理文件：$loader。启动前请检查是否存在重复加载器。"} else {"Extra proxy candidate preserved: $loader. Check for duplicate loaders before starting."})}
 }
 $files = [ordered]@{}
 # VISE 1.2.0 explicitly chains a foreign sibling named xinput1_4_orig.dll.
@@ -931,7 +939,7 @@ foreach ($rel in @('plugins\LeonidaExchange.asi','vise_core.dll','vise-luau.asi'
         if ($rel -eq 'vise.ini' -or $digest -eq $checks[$rel]) {continue}
         if ($target -eq 'plugins\vise-luau.asi' -and !$managed["$digest  $target"] -and
             (Get-LXDigest "$root\vise_core.dll") -eq $checks['vise_core.dll']) {
-            Write-Warning "已保留自定义 Luau 插件：$dst。请在 vise.log 中检查插件兼容性。"
+            Write-Warning (if ($ui.code -eq 'zh_CN') {"已保留自定义 Luau 插件：$dst。请在 vise.log 中检查插件兼容性。"} else {"Custom Luau plugin preserved: $dst. Check plugin compatibility in vise.log."})
             continue
         }
         if ($chainVice -and $target -eq 'xinput1_4.dll' -and $digest -eq $viceLoader) {
@@ -1010,17 +1018,18 @@ foreach ($rel in $files.Keys) {
     $plan+=[pscustomobject]@{name=$rel;before=$before;after=$after}
     Write-Verbose "$rel $before -> $after"
 }
-if ($preserveRuntime) {Write-Host "雷奥尼达交易所 1.4.1 | VISE $($old.version) | GameUI v1 / ABI 1.11+（保留现有运行时）"}
-else {Write-Host "雷奥尼达交易所 1.4.1 | VISE $runtimeVersion"}
+$brandName=Get-LXBrand $ui.code
+if ($preserveRuntime) {Write-Host "$brandName 1.4.1 | VISE $($old.version) | GameUI v1 / ABI 1.11+"}
+else {Write-Host "$brandName 1.4.1 | VISE $runtimeVersion"}
 Write-Host "$($exe.FullName) | $($plan.Count)"
 if ($unknown.Count) {
     $message="$($ui.replace) $root`n$($unknown -join [Environment]::NewLine)"
     if ($interactive -and !$ConfirmReplacement) {
-        if ([Windows.Forms.MessageBox]::Show($message,'雷奥尼达交易所 1.4.1','YesNo','Warning','Button2') -ne 'Yes') {return}
+        if ([Windows.Forms.MessageBox]::Show($message,"$brandName 1.4.1",'YesNo','Warning','Button2') -ne 'Yes') {return}
     } elseif (!$ConfirmReplacement) {
-        throw "$($ui.conflict) $message`n请检查上述路径。如需确认替换，请运行：Install.ps1 -Runner `"$($exe.FullName)`" -ConfirmReplacement"
+        throw "$($ui.conflict) $message`nReview these paths. To approve, run Install.ps1 -Runner `"$($exe.FullName)`" -ConfirmReplacement"
     }
-    Write-Warning "已确认备份并替换：$($unknown -join ', ')"
+    Write-Warning (if ($ui.code -eq 'zh_CN') {"已确认备份并替换：$($unknown -join ', ')"} else {"Approved backup and replacement: $($unknown -join ', ')"})
 }
 if ($CheckOnly) { return }
 # Include stage, backups and room for the largest restore. Never clear read-only flags on shared files.
@@ -1112,6 +1121,6 @@ elseif ($isDarner) {$summary += [Environment]::NewLine + $ui.darnerTest}
 elseif ($familyName -eq 'Tequila') {$summary += [Environment]::NewLine + 'Tequila / Story Save API offline? Check vise.log (save blob). Try the standard renderer. VISE #508.'}
 elseif ($manualHint) {$summary += [Environment]::NewLine + $ui.recovery}
 Write-Host $summary
-if ($interactive) {[void][Windows.Forms.MessageBox]::Show($summary,'雷奥尼达交易所 1.4.1','OK','Information')}
+if ($interactive) {[void][Windows.Forms.MessageBox]::Show($summary,"$brandName 1.4.1",'OK','Information')}
 
 } finally {if ($lock) {$lock.Dispose()}}

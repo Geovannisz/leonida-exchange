@@ -239,9 +239,9 @@ local function restoreNews(m,data,pos)
 end
 
 function Save.encode(m, budget)
-    local out = {pack("<s2I4dd", m:portfolio(), m.gameMinute or 0, m.clock, m.crime)}
-    for _, p in m.positions do table.insert(out, pack("<I4", p.opened or 0)) end
     local desk=if m.recoverLegacy then "" else DeskSave.encode(m)
+    local out = {pack("<s2I4dd", m:portfolio(#desk>0), m.gameMinute or 0, m.clock, m.crime)}
+    for _, p in m.positions do table.insert(out, pack("<I4", p.opened or 0)) end
     table.insert(out, pack("<I2", #m.ledger+(if #desk>0 then 32768 else 0)))
     -- LX6 omits fields absent from cash history. Flag repeated minutes
     -- explicitly so rewinds, nil times and simultaneous fills round-trip.

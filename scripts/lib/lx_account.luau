@@ -4,7 +4,7 @@ local Account = {}
 Account.__index = Account
 
 local MAX_DISPLAY_BALANCE = 90000000000000 -- Exact cents in IEEE-754 double.
-local DEFAULT_FROM = "雷奥尼达交易所"
+local DEFAULT_FROM = "Leonida Exchange"
 local HELLO_INTERVAL = 3.0
 local POLL_OVERLAY = 0.5
 local POLL_BG = 5.0
@@ -67,10 +67,12 @@ function Account.new(from)
         pedSeq = 0,
         balanceReq = nil,
         pending = nil,
+        ambiguous = nil,
         errCount = 0,
         now = 0,
         overlay = false,
         onUpdate = nil,
+        onLateReply = nil,
     }, Account)
 
     local events = vise and vise.events
@@ -158,6 +160,7 @@ function Account:reset(now)
     self.who = nil
     self.rawBalance = nil
     self.pending = nil
+    self.ambiguous = nil
     self.balanceReq = nil
     self.errCount = 0
     self.lastPed = nil
@@ -211,6 +214,14 @@ end
 
 function Account:busy()
     return self.pending ~= nil or self.refreshing == true
+end
+
+function Account:locked()
+    return self.ambiguous ~= nil
+end
+
+function Account:ambiguousTx()
+    return self.ambiguous
 end
 
 function Account:balance()
@@ -294,6 +305,47 @@ function Account:_onReply(e)
         return
     end
 
+    local amb = self.ambiguous
+    if amb and amb.id == id then
+        self.ambiguous = nil
+        if amb.sessionSeq ~= self.sessionSeq then return end
+        local who = if type(e.who) == "string" then e.who else ""
+        local bal = if validBalance(e.balance) then clampDisplay(e.balance) else nil
+        if e.ok == true then
+            self.linked = true
+            self.errCount = 0
+            self.lastSeen = self.now
+            if amb.pedSeq == self.pedSeq then
+                self.refreshing = false
+                self.nextPoll = self.now + (if self.overlay then POLL_OVERLAY else POLL_BG)
+                if who ~= "" then self.who = who end
+                if bal ~= nil then self.rawBalance = bal end
+            else
+                self.refreshing = true
+                self:pollBalance()
+            end
+        elseif who == "" then
+            self:_unlink("no active account")
+        else
+            self.lastSeen = self.now
+            self.errCount = 0
+            if amb.pedSeq == self.pedSeq then
+                self.who = who
+                if bal ~= nil then self.rawBalance = bal end
+            else
+                self.refreshing = true
+                self:pollBalance()
+            end
+        end
+        log("leonida-account late reply resolved op=" .. amb.op .. " id=" .. tostring(id) .. " ok=" .. tostring(e.ok == true))
+        if type(self.onLateReply) == "function" then
+            local ok, err = pcall(self.onLateReply, amb, e)
+            if not ok then log("leonida-account late reply callback error: " .. tostring(err)) end
+        end
+        self:_notify()
+        return
+    end
+
     local req = self.balanceReq
     if req and req.id == id then
         self.balanceReq = nil
@@ -327,6 +379,7 @@ function Account:_onReply(e)
 end
 
 function Account:_requestTx(op, rawAmount, note, cb)
+    if self.ambiguous ~= nil then return false, "bank_locked" end
     if not self:active() then return false, "bank_unavailable" end
     if self.pending ~= nil or self.refreshing then return false, "trade_wait" end
     local amount = math.floor(tonumber(rawAmount) or 0)
@@ -390,14 +443,28 @@ function Account:tick(now, overlay, ped)
     local tx = self.pending
     if tx and now >= tx.deadline then
         self.pending = nil
-        log("leonida-account tx timeout op=" .. tx.op .. " id=" .. tostring(tx.id))
+        if tx.op == "add" or tx.op == "take" then
+            self.ambiguous = {
+                id = tx.id,
+                op = tx.op,
+                amount = tx.amount,
+                sessionSeq = tx.sessionSeq,
+                pedSeq = tx.pedSeq,
+                at = now,
+            }
+            log("leonida-account tx timeout (ambiguous; settlement locked) op=" .. tx.op .. " id=" .. tostring(tx.id) .. " amount=" .. tostring(tx.amount))
+        else
+            log("leonida-account tx timeout op=" .. tx.op .. " id=" .. tostring(tx.id))
+        end
         self:_unlink("tx timeout")
         if type(tx.cb) == "function" then
             local ok, err = pcall(tx.cb, {
                 v = 1,
                 id = tx.id,
+                op = tx.op,
                 ok = false,
                 timeout = true,
+                ambiguous = tx.op == "add" or tx.op == "take",
                 who = "",
                 amount = 0,
                 balance = 0,
@@ -405,6 +472,47 @@ function Account:tick(now, overlay, ped)
             })
             if not ok then log("leonida-account timeout callback error: " .. tostring(err)) end
         end
+    end
+
+    local amb = self.ambiguous
+    if amb and amb.id == id then
+        self.ambiguous = nil
+        if amb.sessionSeq ~= self.sessionSeq then return end
+        local who = if type(e.who) == "string" then e.who else ""
+        local bal = if validBalance(e.balance) then clampDisplay(e.balance) else nil
+        if e.ok == true then
+            self.linked = true
+            self.errCount = 0
+            self.lastSeen = self.now
+            if amb.pedSeq == self.pedSeq then
+                self.refreshing = false
+                self.nextPoll = self.now + (if self.overlay then POLL_OVERLAY else POLL_BG)
+                if who ~= "" then self.who = who end
+                if bal ~= nil then self.rawBalance = bal end
+            else
+                self.refreshing = true
+                self:pollBalance()
+            end
+        elseif who == "" then
+            self:_unlink("no active account")
+        else
+            self.lastSeen = self.now
+            self.errCount = 0
+            if amb.pedSeq == self.pedSeq then
+                self.who = who
+                if bal ~= nil then self.rawBalance = bal end
+            else
+                self.refreshing = true
+                self:pollBalance()
+            end
+        end
+        log("leonida-account late reply resolved op=" .. amb.op .. " id=" .. tostring(id) .. " ok=" .. tostring(e.ok == true))
+        if type(self.onLateReply) == "function" then
+            local ok, err = pcall(self.onLateReply, amb, e)
+            if not ok then log("leonida-account late reply callback error: " .. tostring(err)) end
+        end
+        self:_notify()
+        return
     end
 
     local req = self.balanceReq

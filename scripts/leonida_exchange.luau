@@ -19,7 +19,7 @@ local phone = vise.gameui.phone
 local input = vise.input
 local app = {
     market = Market.new(Catalog), view = View.new(), game = Game.new(), handset = Handset.new(),
-    locale = Locale.new("zh-CN"), nextLocaleCheck = 0, phoneHud = PhoneHud.new(),
+    locale = Locale.new("en"), nextLocaleCheck = 0, phoneHud = PhoneHud.new(),
     account = Account.new(), linkPending = nil, splitPending = nil, pendingIncome = 0,
     laBalance = nil, bmBalance = nil, bmSpendable = nil, handsetLostAt = nil,
     sellChoices = {}, quantity = 1, tab = 3, asset = 1, frame = 1,
@@ -59,6 +59,64 @@ end
 
 app.account.onUpdate = function()
     app:recomputeTotals()
+end
+
+app.account.onLateReply = function(amb, e)
+    if app.awaiting or not app.market then return end
+    local cur = app.market
+    app:recomputeTotals()
+    app.invalidate = true
+    if amb.op == "add" then
+        if e and e.ok == true then
+            local added = math.floor(tonumber(e.amount) or 0)
+            if added > 0 then
+                local deducted = math.min(cur.cash, added * 100)
+                cur.cash -= deducted
+                local paidIncome = math.min(app.pendingIncome or 0, deducted)
+                app.pendingIncome = math.max(0, (app.pendingIncome or 0) - paidIncome)
+                if paidIncome > 0 then
+                    cur:queueNotice(cur:news("dividends", "div_paid", {paidIncome}), 3)
+                end
+                cur.dirty = true
+                app:checkpoint()
+                app.game.amountDelta = added
+                if app.overlay then
+                    app.phoneDelta, app.phoneDeltaUntil = added, app.time + 3
+                elseif paidIncome == 0 then
+                    cur:queueNotice({key="bank_delta",category="market",delta=added,provider=app:bankLabel()},3)
+                end
+                vise.log("[LX] leonida-account late add reconciled amount="..tostring(added).." laBalance="..tostring(app.laBalance))
+            end
+        else
+            app.nextCredit = math.max(app.nextCredit or 0, app.time + 1)
+            vise.log("[LX] leonida-account late add declined; settlement unlocked err="..tostring(e and e.error))
+        end
+    elseif amb.op == "take" then
+        if e and e.ok == true then
+            local taken = math.floor(tonumber(e.amount) or 0)
+            if taken > 0 then
+                cur.cash += taken * 100
+                cur.dirty = true
+                app:checkpoint()
+                app.nextCredit = 0
+                vise.log("[LX] leonida-account late take buffered into LX6 cash for refund amount="..tostring(taken))
+            end
+        else
+            vise.log("[LX] leonida-account late take declined; settlement unlocked err="..tostring(e and e.error))
+        end
+    end
+end
+
+function app:bankLocked()
+    return self.bankFault == true or self.market.desk.booking ~= nil or (self.account ~= nil and self.account:locked())
+end
+
+function app:txNote(kind, ticker)
+    local zh = self.locale.tag == "zh-CN"
+    if kind == "dividend" then return if zh then "股息派发" else "Dividend payout" end
+    if kind == "buy" then return (if zh then "买入 " else "Buy ") .. (ticker or "") end
+    if kind == "sell" then return (if zh then "卖出 " else "Sell ") .. (ticker or "") end
+    return if zh then "交易结算" else "Trade settlement"
 end
 
 function app:bankReady()
@@ -110,7 +168,7 @@ function app:refreshLocale()
     self.nextLocaleCheck = self.time + 1
     local id = Game.language()
     if id == nil or id == self.localeId then return end
-    local tag = "zh-CN"
+    local tag = Locale.resolve(id) or "en"
     if self.locale.tag ~= tag then
         self.locale = Locale.new(tag)
         self.account:setFrom(self.locale:brand())
@@ -323,6 +381,13 @@ function app:trade(cost, mutate, automatic, onDone, note)
             if ms>=30 then log(string.format("slow settlement %.1f ms, pages=%d",ms,#(self.pages or {}))) end
         end
     end
+    if self:bankLocked() then
+        self:messageFor("bank_locked")
+        if not automatic then self:rejectOrder("bank_locked") end
+        if onDone then onDone(false) end
+        finishTiming()
+        return false
+    end
     local laActive = self.account and self.account:active()
     if cost > 0 then
         if laActive then
@@ -340,7 +405,7 @@ function app:trade(cost, mutate, automatic, onDone, note)
                 finishTiming()
                 return false
             end
-            if self.bankFault or self.market.desk.booking then
+            if self:bankLocked() then
                 self:messageFor("bank_locked")
                 if not automatic then self:rejectOrder("bank_locked") end
                 if onDone then onDone(false) end
@@ -426,7 +491,7 @@ function app:bookSplit(cost, fromLA, fromBM, mutate, automatic, onDone, note)
         self:messageFor("trade_wait")
         return false
     end
-    if self.bankFault or self.market.desk.booking then self:messageFor("bank_locked") return false end
+    if self:bankLocked() then self:messageFor("bank_locked") return false end
     if not self:preflight() then return false end
     local g, m = self.game, self.market
     local laBefore = self.account:spendable()
@@ -453,7 +518,7 @@ function app:bookSplit(cost, fromLA, fromBM, mutate, automatic, onDone, note)
         return false
     end
     local gen = self.generation
-    local takeNote = note or "交易结算"
+    local takeNote = note or self:txNote("settlement")
     self.linkPending = { op = "take", cost = cost, fromLA = fromLA, fromBM = fromBM, note = takeNote, startedAt = self.time }
     self.splitPending = {
         gen = gen, cost = cost, fromLA = fromLA, fromBM = fromBM,
@@ -486,7 +551,8 @@ function app:finishSplit()
     self.invalidate = true
     local r = sp.reply
     if not r or not r.ok then
-        local reason = if r and r.timeout then "trade_wait"
+        local reason = if r and r.ambiguous then "bank_locked"
+            elseif r and r.timeout then "trade_wait"
             elseif r and type(r.who) == "string" and r.who ~= "" and type(r.balance) == "number" and r.balance < sp.fromLA then "bank_limit"
             elseif r and (type(r.who) ~= "string" or r.who == "") then "bank_unavailable"
             else "bank_declined"
@@ -594,7 +660,7 @@ function app:bookAccount(cost, mutate, automatic, onDone, note)
         self:messageFor("trade_wait")
         return false
     end
-    if self.bankFault or self.market.desk.booking then self:messageFor("bank_locked") return false end
+    if self:bankLocked() then self:messageFor("bank_locked") return false end
     if not self:preflight() then return false end
     local m = self.market
     local before = self.account:balance()
@@ -618,7 +684,7 @@ function app:bookAccount(cost, mutate, automatic, onDone, note)
             return false
         end
         local gen = self.generation
-        local takeNote = note or "交易结算"
+        local takeNote = note or self:txNote("settlement")
         self.linkPending = { op = "take", cost = cost, note = takeNote, startedAt = self.time }
         self.invalidate = true
         local sent, errKey = self.account:take(cost, takeNote, function(r)
@@ -627,7 +693,8 @@ function app:bookAccount(cost, mutate, automatic, onDone, note)
             self:recomputeTotals()
             self.invalidate = true
             if not r or not r.ok then
-                local reason = if r and r.timeout then "trade_wait"
+                local reason = if r and r.ambiguous then "bank_locked"
+                    elseif r and r.timeout then "trade_wait"
                     elseif r and type(r.who) == "string" and r.who ~= "" and type(r.balance) == "number" and r.balance < cost then "bank_limit"
                     elseif r and (type(r.who) ~= "string" or r.who == "") then "bank_unavailable"
                     else "bank_declined"
@@ -709,9 +776,9 @@ function app:bookAccount(cost, mutate, automatic, onDone, note)
     end
     self.invalidate = true
 
-    if credit > 0 and not self.linkPending and not self.account:busy() then
+    if credit > 0 and not self.linkPending and not self.account:busy() and not self.account:locked() then
         local gen = self.generation
-        local addNote = note or (if income > 0 and (self.pendingIncome or 0) >= credit * 100 then "股息派发" else "交易结算")
+        local addNote = note or (if income > 0 and (self.pendingIncome or 0) >= credit * 100 then self:txNote("dividend") else self:txNote("settlement"))
         self.linkPending = { op = "add", credit = credit, note = addNote, startedAt = self.time }
         local sent = self.account:add(credit, addNote, function(r)
             self.linkPending = nil
@@ -741,6 +808,9 @@ function app:bookAccount(cost, mutate, automatic, onDone, note)
                     end
                     log("leonida-account add settled amount="..tostring(added).." laBalance="..tostring(self.laBalance).." who="..tostring(r.who))
                 end
+            elseif r and r.ambiguous then
+                self:messageFor("bank_locked")
+                log("leonida-account add ambiguous (saved in LX6, settlement locked, no resend) credit="..tostring(credit).." id="..tostring(r.id))
             else
                 self.nextCredit = math.max(self.nextCredit, self.time + 2)
                 log("leonida-account add deferred (saved in LX6) credit="..tostring(credit).." err="..tostring(r and r.error))
@@ -757,7 +827,7 @@ end
 function app:book(cost, mutate)
     if self.market.wakeMinute then self:messageFor("trade_sync") return end
     if self.market.dividends.transfer or self.linkPending or self.splitPending or (self.account and self.account:busy()) then self:messageFor("trade_wait") return end
-    if self.bankFault or self.market.desk.booking then self:messageFor("bank_locked") return end
+    if self:bankLocked() then self:messageFor("bank_locked") return end
     if not self:preflight() then return end
     local g, m = self.game, self.market
     local before = g:bank(0)
@@ -1009,7 +1079,7 @@ function app:quickTrade()
     local sellUnits=if buy then 0 else self:sellCount()
     if not buy and sellUnits<1 then self:rejectOrder("trade_empty") return end
     local origMark=m.assets[self.asset].mark
-    local note=(if buy then "买入 " else "卖出 ")..ticker
+    local note=self:txNote(if buy then "buy" else "sell", ticker)
     self:trade(cost, function()
         if buy then
             if m.symbols[ticker].mark ~= origMark then return false, "td_dirty" end
@@ -2095,9 +2165,9 @@ local function tick(dt)
         end
         local credited = false
         app:observeCredit()
-        if not catching and not m.dividends.transfer and not m.desk.booking and not app.linkPending and not app.splitPending and not app.account:busy() and m.cash+m.dividends.pending >= 100 and not app.bankFault and app.time >= app.nextCredit then
+        if not catching and not m.dividends.transfer and not app:bankLocked() and not app.linkPending and not app.splitPending and not app.account:busy() and m.cash+m.dividends.pending >= 100 and app.time >= app.nextCredit then
             app.nextCredit = app.time + 2
-            local sweepNote = if m.dividends.pending >= 100 and m.cash < 100 then "股息派发" else "交易结算"
+            local sweepNote = app:txNote(if m.dividends.pending >= 100 and m.cash < 100 then "dividend" else "settlement")
             credited = app:trade(0, function() return true end, true, nil, sweepNote)
             if credited and m.cash+m.dividends.pending<100 then app.nextCredit = 0 end
         end
