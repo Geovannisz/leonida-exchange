@@ -254,6 +254,16 @@ function Account:_onReady(e)
     if changed then self:_notify() end
 end
 
+-- Protocol 1 omits op. Do not consume a pending request or release a
+-- timeout lock until the bank supplies a consistent terminal receipt.
+local function matchesReceipt(tx, e)
+    if type(e.ok) ~= "boolean" or not validBalance(e.balance) then return false end
+    if e.op ~= nil and e.op ~= tx.op then return false end
+    if type(e.who) ~= "string" then return false end
+    if not e.ok then return e.amount == 0 and (e.who == "" or e.who == tx.who) end
+    return e.who ~= "" and e.who == tx.who and e.amount == tx.amount
+end
+
 function Account:_onReply(e)
     if type(e) ~= "table" then return end
     if e.v ~= nil and e.v ~= 1 then return end
@@ -262,8 +272,8 @@ function Account:_onReply(e)
 
     local tx = self.pending
     if tx and tx.id == id then
+        if tx.sessionSeq ~= self.sessionSeq or not matchesReceipt(tx, e) then return end
         self.pending = nil
-        if tx.sessionSeq ~= self.sessionSeq then return end
         local who = if type(e.who) == "string" then e.who else ""
         local bal = if validBalance(e.balance) then clampDisplay(e.balance) else nil
         if e.ok == true then
@@ -307,8 +317,8 @@ function Account:_onReply(e)
 
     local amb = self.ambiguous
     if amb and amb.id == id then
+        if amb.sessionSeq ~= self.sessionSeq or not matchesReceipt(amb, e) then return end
         self.ambiguous = nil
-        if amb.sessionSeq ~= self.sessionSeq then return end
         local who = if type(e.who) == "string" then e.who else ""
         local bal = if validBalance(e.balance) then clampDisplay(e.balance) else nil
         if e.ok == true then
@@ -387,6 +397,7 @@ function Account:_requestTx(op, rawAmount, note, cb)
     local id = self:_nextId()
     self.pending = {
         id = id,
+        who = self.who,
         op = op,
         amount = amount,
         sessionSeq = self.sessionSeq,
@@ -446,6 +457,7 @@ function Account:tick(now, overlay, ped)
         if tx.op == "add" or tx.op == "take" then
             self.ambiguous = {
                 id = tx.id,
+                who = tx.who,
                 op = tx.op,
                 amount = tx.amount,
                 sessionSeq = tx.sessionSeq,
@@ -472,47 +484,6 @@ function Account:tick(now, overlay, ped)
             })
             if not ok then log("leonida-account timeout callback error: " .. tostring(err)) end
         end
-    end
-
-    local amb = self.ambiguous
-    if amb and amb.id == id then
-        self.ambiguous = nil
-        if amb.sessionSeq ~= self.sessionSeq then return end
-        local who = if type(e.who) == "string" then e.who else ""
-        local bal = if validBalance(e.balance) then clampDisplay(e.balance) else nil
-        if e.ok == true then
-            self.linked = true
-            self.errCount = 0
-            self.lastSeen = self.now
-            if amb.pedSeq == self.pedSeq then
-                self.refreshing = false
-                self.nextPoll = self.now + (if self.overlay then POLL_OVERLAY else POLL_BG)
-                if who ~= "" then self.who = who end
-                if bal ~= nil then self.rawBalance = bal end
-            else
-                self.refreshing = true
-                self:pollBalance()
-            end
-        elseif who == "" then
-            self:_unlink("no active account")
-        else
-            self.lastSeen = self.now
-            self.errCount = 0
-            if amb.pedSeq == self.pedSeq then
-                self.who = who
-                if bal ~= nil then self.rawBalance = bal end
-            else
-                self.refreshing = true
-                self:pollBalance()
-            end
-        end
-        log("leonida-account late reply resolved op=" .. amb.op .. " id=" .. tostring(id) .. " ok=" .. tostring(e.ok == true))
-        if type(self.onLateReply) == "function" then
-            local ok, err = pcall(self.onLateReply, amb, e)
-            if not ok then log("leonida-account late reply callback error: " .. tostring(err)) end
-        end
-        self:_notify()
-        return
     end
 
     local req = self.balanceReq
