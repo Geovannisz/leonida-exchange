@@ -57,7 +57,45 @@ for _, op in {"add", "take"} do
         end
     end
 end
-print("PASS Protocol 1: add/take, timely/late, success/decline, invalid and duplicate receipts")
+-- Character switch with request in flight: matching original account triggers refresh without
+-- leaking the previous character's balance; mismatched account stays rejected and locks on timeout.
+for _, op in {"add", "take"} do
+    local a = Account.new("LX")
+    handlers["leonida_account.ready"]({v=1, who="Jason", balance=500})
+    local cbResult = nil
+    local sent, id = a[op](a, 100, "switch", function(r) cbResult = r end)
+    assert(sent)
+    a:onPedChange("ped_lucia", 2)
+    assert(a:busy() and a:balance() == nil)
+    -- Mismatched account while switched must not resolve the Jason request.
+    handlers["leonida_account.reply"]({v=1, id=id, ok=true, who="Lucia", amount=100, balance=900})
+    assert(cbResult == nil and a:busy())
+    -- Genuine reply for Jason resolves callback and triggers balance refresh for Lucia.
+    local afterBal = if op == "take" then 400 else 600
+    handlers["leonida_account.reply"]({v=1, id=id, ok=true, who="Jason", amount=100, balance=afterBal})
+    assert(cbResult and cbResult.ok == true and a.refreshing == true and a:balance() == nil)
+    handlers["leonida_account.ready"]({v=1, who="Lucia", balance=900})
+    assert(not a:busy() and not a:locked() and a.who == "Lucia" and a:balance() == 900)
+end
+-- Character switch with request in flight, then save reload (reset) before reply arrives:
+-- stale reply from the previous session generation is ignored cleanly.
+for _, op in {"add", "take"} do
+    local a = Account.new("LX")
+    handlers["leonida_account.ready"]({v=1, who="Jason", balance=500})
+    local callbacks, reconciled = 0, 0
+    a.onLateReply = function() reconciled += 1 end
+    local sent, id = a[op](a, 100, "reload", function() callbacks += 1 end)
+    assert(sent)
+    a:onPedChange("ped_lucia", 2)
+    a:reset(10)
+    assert(not a:busy() and not a:locked())
+    handlers["leonida_account.reply"]({v=1, id=id, ok=true, who="Jason", amount=100,
+        balance=if op == "take" then 400 else 600})
+    assert(callbacks == 0 and reconciled == 0 and a:balance() == nil)
+    handlers["leonida_account.ready"]({v=1, who="Jason", balance=500})
+    assert(a:active() and not a:locked() and a:balance() == 500)
+end
+print("PASS Protocol 1: add/take, timely/late, success/decline, invalid/duplicate, ped-switch and reload receipts")
 """
 with tempfile.TemporaryDirectory() as tmp:
     path = Path(tmp) / "account.luau"

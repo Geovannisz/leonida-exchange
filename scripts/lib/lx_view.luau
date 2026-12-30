@@ -233,7 +233,7 @@ function View:header(app)
         self:center(272,22,224,l:number(app.phoneDelta,0,"money",true),3,if app.phoneDelta<0 then C.red else C.white)
     elseif app.message then
         self:center(282, 23, 210, l:headline(app.message), 2, C.amber)
-    elseif app.account and app.account:locked() then
+    elseif (app.account and app.account:locked()) or app.bankFault or app.accountSaveFault then
         self:center(276,23,216,l:t("bank_locked"),2,C.amber)
     elseif (app.tab==2 or app.tab==5) and (app.market.dividends.transfer or app.market.desk.booking or app.linkPending) then
         self:center(276,23,216,l:t("bank_pending"),2,C.amber)
@@ -316,7 +316,7 @@ local function divKey(r)
 end
 
 function View:loading(app)
-    self:center(20,405,472,app.locale:brand().."  ·  v1.4.1",3,C.white)
+    self:center(20,405,472,app.locale:brand().."  ·  v1.4.2",3,C.white)
     self:center(20,485,472,app.locale:t("save_unavailable"),2,C.amber)
     local reason=app.readError or app.writeError or ""
     if reason=="unread page 1 unavailable" then
@@ -1111,7 +1111,7 @@ function View:market(app)
     self:round(226,78,268,39,12,C.focus)
     self:center(239,84,242,"←  " .. l:t(sectors[key] or key) .. "  →",3,C.green)
     self:hint(19,130,224,if app.pad then (if app.sony then "R3" else "RS") else "I",l:t("dividends"),app.pad,app.sony,C.mint)
-    self:center(252,135,99,"v1.4.1",2,C.dim)
+    self:center(252,135,99,"v1.4.2",2,C.dim)
     self:center(356,135,136,string.format("%d / %d",selected,#list),2,C.dim)
     if #list == 0 then
         self:star(245,379,C.amber)

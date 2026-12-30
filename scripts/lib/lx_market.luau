@@ -4,7 +4,7 @@ local Economy = require("lx_economy")
 local Dividends = require("lx_dividends")
 local Clock = require("lx_clock")
 local Save = require("lx_save")
-local Market = {}
+local Market = {targetLimit=Desk.targetLimit}
 Market.__index = Market
 Market.profile=Book.profile
 Market.deskSnapshot,Market.portfolioSummary,Market.stats=Book.copy,Book.summary,Book.stats
@@ -755,7 +755,7 @@ function Market:open(ticker, side, margin, leverage, stop, take)
     local asset = self.symbols[ticker]
     if not asset or (side ~= 1 and side ~= -1) or not LEVERAGE[leverage]
         or not isInteger(margin, 1, math.min(self.cash,MONEY)) or not isInteger(stop, 0, 95)
-        or not isInteger(take, 0, Desk.maxTake(side, leverage)) or orders >= MAX_ORDERS then
+        or not isInteger(take, 0, Desk.targetLimit({side=side,leverage=leverage})) or orders >= MAX_ORDERS then
         return false
     end
     self.cash -= margin
@@ -1266,7 +1266,7 @@ function Market:tick(dt, hour, heat)
     return true
 end
 
-function Market:portfolio(hideExtendedTake)
+function Market:portfolio()
     local lines = {string.format("LX1 %.0f %.0f %d", self.cash, self.realized, math.floor(self.clock))}
     for frame = 1,6 do
         local head = self.heads[frame]
@@ -1277,9 +1277,8 @@ function Market:portfolio(hideExtendedTake)
         lines[#lines + 1] = string.format("Q %s %d %d", a.ticker, a.mark, math.floor(a.impactAt))
     end
     for _, p in self.positions do
-        local take = if hideExtendedTake and (p.take or 0) > 95 then 0 else p.take
         lines[#lines + 1] = string.format(if p.quick then "B %s %d %.0f %d %.17g %d %d" else "P %s %d %.0f %d %.17g %d %d",
-            p.ticker, p.side, p.margin, p.leverage, p.entry, p.stop, take)
+            p.ticker, p.side, p.margin, p.leverage, p.entry, p.stop, p.take)
     end
     for _, a in self.alerts do
         lines[#lines + 1] = string.format("A %s %d %d", a.ticker, a.direction, a.target)
@@ -1320,7 +1319,7 @@ function Market:readPortfolio(payload)
             table.insert(positions, {ticker=a.ticker, side=1, margin=y, leverage=1, entry=u, stop=0, take=0, quick=true})
         elseif f[1] == "P" and #f == 8 and orders < MAX_ORDERS and (x == 1 or x == -1)
             and isInteger(y, 1, MONEY) and LEVERAGE[z] and (u and u>=1 and u<=LIMIT)
-            and isInteger(v, 0, 95) and isInteger(w, 0, if x == 1 then Desk.MAX_TAKE else Desk.maxTake(-1, 10)) then
+            and isInteger(v, 0, 95) and isInteger(w, 0, LIMIT) then
             orders += 1
             positions[#positions + 1] = {ticker = a.ticker, side = x, margin = y, leverage = z, entry = u, stop = v, take = w}
         elseif f[1] == "A" and #f == 4 and #alerts < MAX_ALERTS and (x == 1 or x == -1) and isInteger(y, 1, LIMIT) then

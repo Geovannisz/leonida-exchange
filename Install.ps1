@@ -36,7 +36,7 @@ trap {
     $message = $_.Exception.Message + [Environment]::NewLine + $ui.retry
     if ($_.Exception.GetBaseException() -is [IO.IOException] -or $_.Exception.GetBaseException() -is [UnauthorizedAccessException]) {$message=$ui.access+[Environment]::NewLine+$message}
     if ($Uninstall) {$message=$ui.removeError+[Environment]::NewLine+$_.Exception.Message}
-    $choice = [Windows.Forms.MessageBox]::Show($message, "$(Get-LXBrand $ui.code) 1.4.1", 'RetryCancel', 'Warning')
+    $choice = [Windows.Forms.MessageBox]::Show($message, "$(Get-LXBrand $ui.code) 1.4.2", 'RetryCancel', 'Warning')
     if ($choice -eq 'Retry') { $PSBoundParameters['Language']=$ui.code; & $PSCommandPath @PSBoundParameters; return }
     Write-Host $message
     exit 1
@@ -50,8 +50,8 @@ foreach ($lib in 'd3d12.dll','dxgi.dll','d3dcompiler_47.dll','xinput9_1_0.dll','
     }
 }
 }
-# Classic layouts follow VISE 1.2.0. Native wrappers follow the VISE 1.2.0 process scanner.
-$pattern='^(cnf|inevitable|fidelity-hustler|pengvin|vibox|yotikz|dagorhir|off-record|ghostx-engine|shadder-v10-engine|vcrr|jhx|legend|viking-engine|sludgemu|jbox|larp|cnf-larp|aura|scarlett|thanos|kittygasm|dilih|jaxe|sousa|vodka|gimzzy|gimmzy|minixs|minivi|darner|victory|oceandrive|revictory|nvictory|whiskey|vesper|foxhound|xmem|flint-vi|justcity|kestrel-next|revive-runtime|darlinglucia|clancy|kovak|vice-tay|bandaid|ctavi|fatality|leila|leonida|palmline|port|ravana|sixmoon|vivid|xcl|ditto|vice|tequila|anachronic|lmb|larpmorebetter|coroq|kelvaroq|hustler)[a-z0-9_. -]*\.exe$'
+# Classic layouts follow VISE 1.2.1. Native wrappers follow the VISE 1.2.1 process scanner.
+$pattern='^(cointosser|suspect-native|beer|cnf|inevitable|fidelity-hustler|pengvin|vibox|yotikz|dagorhir|off-record|ghostx-engine|shadder-v10-engine|vcrr|jhx|legend|viking-engine|sludgemu|jbox|larp|cnf-larp|aura|scarlett|thanos|kittygasm|dilih|jaxe|sousa|vodka|gimzzy|gimmzy|minixs|minivi|darner|victory|oceandrive|revictory|nvictory|whiskey|vesper|foxhound|xmem|flint-vi|justcity|kestrel-next|revive-runtime|darlinglucia|clancy|kovak|vice-tay|bandaid|ctavi|fatality|leila|leonida|palmline|port|ravana|sixmoon|vivid|xcl|ditto|vice|tequila|anachronic|lmb|larpmorebetter|coroq|kelvaroq|hustler)[a-z0-9_. -]*\.exe$'
 $excludeName='^tequila-native|^(coroq|kelvaroq)-(engine|cli)|launcher|setup|install|^unins|updat|crash|helper|fixer|server|editor|config|report|debugger|tool|backup|wrapper|^vc_redist|^build-script-|^game_|^(gta6|gtavi|ignition|xsemu|revive|dxc|cargo|rustc)\.exe$|[._ -](old|bak|copy|test)([._ -]|$)'
 $excludeDir='^(Windows|PerfLogs|System Volume Information|node_modules|WindowsApps|ProgramData|AppData|\.git|\.cache|\.fingerprint|incremental|deps|build|out|cache[s]?|temp|old|previous|archive|.*backup.*|OneDrive.*|LeonidaTest.*|plugins|mods|scripts|saves|logs|shaders|assets|debug|installer[s]?|updates?|crash.*|webview.*|VISE-Runner-Bundle-.*)$'
 function Test-LXRunnerName($name) {
@@ -92,9 +92,12 @@ function Resolve-LXDarner($file) {
     }
     return $file
 }
-# VISE Manager v1.2.0 runners.rs. Resolve the payload separately from the GUI.
+# VISE Manager v1.2.1 runners.rs. Resolve the payload separately from the GUI.
 function Get-LXFamily($f) {
     $d=$f.DirectoryName
+    if ($f.Name -match '^(cointosser|larpsandwich|fidelity-hustler)') {return 'HUSTLER2'}
+    if ($f.Name -eq 'suspect-native.exe') {return 'Suspect Native'}
+    if ($f.Name -eq 'beer.exe' -and $f.Directory.Name -eq 'bin') {return 'Beer'}
     if (Test-LXDarner $f) {return 'Darner Native'}
     if ($f.Name -match '^tequila(?!-native|-launcher).*\.exe$') {return 'Tequila'}
     if ($f.Name -match '^(kelvaroq|coroq)(-launcher)?\.exe$') {
@@ -113,6 +116,7 @@ function Get-LXFamily($f) {
 function Resolve-LXPort($f) {
     $d=$f.DirectoryName
     $targets=switch -Regex ($f.Name) {
+        '^beer-launcher\.exe$' {'bin\beer.exe'}
         '^tequila-launcher(-x64)?\.exe$' {'tequila.exe'}
         '^tequila-native.*\.exe$' {'..\tequila.exe'}
         '^anachronic\.exe$' {'bin\larp.exe';'bin\hustler.exe'}
@@ -169,14 +173,18 @@ function Test-LXCandidate($f) {
             $start=[long]$r.ReadUInt32()
             if (!$len) {continue}
             if ($start -lt $table+40*$count -or $start+$len -gt $f.Length) {return $false}
-            if ($section -eq '.pcdata' -and (!$kind -or $native)) {
-                # size_of_image at offset 48 per VISE 1.2.0 process_scanner.cpp.
+            if ($section -eq '.pcdata' -and (!$kind -or $native -or $kind -eq 'HUSTLER2')) {
+                # size_of_image at offset 48 per VISE 1.2.1 process_scanner.cpp.
                 # Expected original PE size comes from profiles/1.0.2.1.json.
-                if (!$native -or $len -lt 52) {return $false}
+                if ((!$native -and $kind -ne 'HUSTLER2') -or $len -lt 52) {return $false}
                 $r.BaseStream.Position=$start
                 $pc=$r.ReadBytes([Math]::Min([long]65536,$len))
                 if ($pc.Length -lt 52) {return $false}
                 $text=[Text.Encoding]::ASCII.GetString($pc)
+                if ($kind -eq 'HUSTLER2') {
+                    $wrapper=$text.StartsWith('HUSTLER2') -and [BitConverter]::ToUInt32($pc,48) -eq 184995840
+                    continue
+                }
                 $wrapper=($text.StartsWith('HUSTLER2') -and [BitConverter]::ToUInt32($pc,48) -eq 184995840 -and
                     $text.Contains("darner_start`0") -and $text.Contains("darner_native.dll`0"))
             }
@@ -187,12 +195,20 @@ function Test-LXCandidate($f) {
             $ranges.Add(@(($start+$len-$window),$window))
             if ($window -lt $len) {$ranges.Add(@($start,([Math]::Min([long]8MB,$len-$window+64))))}
         }
+        if ($kind -eq 'HUSTLER2' -and $wrapper -and $code) {return $true}
         if ($native) {
             if (!$wrapper -or !$code) {return $false}
             foreach ($item in "$dir\darner_native.dll",($f.Directory.Parent.FullName+'\game_scarlett_master.exe')) {
                 if (!(Test-LXSafePath $item) -or ![IO.File]::Exists($item) -or [IO.FileInfo]::new($item).Length -lt 8192) {return $false}
             }
             return $true
+        }
+        if ($kind -eq 'Suspect Native') {
+            foreach ($dll in 'suspect_native.dll','darner_native.dll') {
+                $item=Join-Path $dir "native\$dll"
+                if ([IO.File]::Exists($item) -and (Test-LXSafePath $item) -and [IO.FileInfo]::new($item).Length -ge 8192) {return $true}
+            }
+            return $false
         }
         if ($kind -in 'Coroq','Kelvaroq','Anachronic') {return $true}
         if ($kind -eq 'Tequila' -and ($f.Name -eq 'tequila.exe' -or [IO.File]::Exists("$dir\tequila-launcher.exe"))) {return $true}
@@ -210,7 +226,7 @@ function Test-LXCandidate($f) {
                 if (!$bytes.Length) {return $false}
                 $text=$tail+[Text.Encoding]::ASCII.GetString($bytes)
                 $game=$game -or $text.Contains('XGameRuntime')
-                $engine=$engine -or $text.Contains('LARP_') -or $text.Contains('game_scarlett') -or $text.Contains('larp_hle')
+                $engine=$engine -or ($kind -eq 'Beer' -and $text.Contains('beer_hle')) -or $text.Contains('LARP_') -or $text.Contains('game_scarlett') -or $text.Contains('larp_hle')
                 $jaxe=$jaxe -or $text.Contains('JAXE_FILE_PHYSICAL_DIR')
                 $graphics=$graphics -or $text.Contains('XGCreateTextureComputer')
                 if ($game -and ($engine -or ($jaxe -and $graphics))) {return $true}
@@ -240,6 +256,15 @@ function Find-LXRunner($progressForm=$null) {
             $queue.Enqueue(@($path,$depth,$rank))
         } catch {Write-Verbose "Invalid directory: $path"}
     }
+    function Add-LXBeerPath([string]$path) {
+        if ($path -notmatch '^[a-z]:\\.+\\(beer-launcher|beer)\.exe$') {return}
+        try {
+            $bin=[IO.Path]::GetDirectoryName($path)
+            if ($path -match '\\beer-launcher\.exe$') {$bin=[IO.Path]::Combine($bin,'bin')}
+            if ([IO.Path]::GetFileName($bin) -ne 'bin' -or $local -notcontains $bin.Substring(0,3)) {return}
+            if ((Test-LXSafePath $bin) -and [IO.File]::Exists("$bin\beer.exe")) {Add-LXFolder $bin}
+        } catch {Write-Verbose 'Skipped invalid Beer location'}
+    }
     $recentDarner=$null
     if (!$SearchRoot -and $env:LOCALAPPDATA) {
         $logs=Join-Path $env:LOCALAPPDATA 'darner\logs'
@@ -267,6 +292,21 @@ function Find-LXRunner($progressForm=$null) {
             Add-LXFolder $folder.FullName 5 5
         }
     } else {
+        # Portable copies may be outside any library. Only use Beer paths as
+        # discovery hints. Test-LXCandidate still validates the actual payload.
+        foreach ($key in 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Compatibility Assistant\Store',
+                         'HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\Shell\MuiCache') {
+            $history=Get-Item -LiteralPath $key -ErrorAction SilentlyContinue
+            if (!$history) {continue}
+            try {
+                foreach ($value in $history.GetValueNames()) {
+                    if ($value -match '^([a-z]:\\.+\\beer(?:-launcher)?\.exe)(?:\.(?:FriendlyAppName|ApplicationCompany))?$') {
+                        Add-LXBeerPath $Matches[1]
+                    }
+                }
+            } catch {Write-Verbose 'Beer discovery hints unavailable'}
+            finally {$history.Close()}
+        }
         foreach ($base in @($env:LOCALAPPDATA,$env:APPDATA)) {
             foreach ($app in (Get-ChildItem -LiteralPath $base -Directory -ErrorAction SilentlyContinue | Where-Object Name -Match 'vodka|tequila' | Select-Object -ExpandProperty Name)) {
                 $cfg=Read-LXConfig "$base\$app\launcher-config.json"
@@ -283,6 +323,7 @@ function Find-LXRunner($progressForm=$null) {
         }
         foreach ($process in [Diagnostics.Process]::GetProcesses()) {
             try {
+                if ($process.ProcessName -eq 'beer-launcher') {Add-LXBeerPath $process.MainModule.FileName; continue}
                 if (($process.ProcessName+'.exe') -notmatch $pattern -or $process.ProcessName -match $excludeName) {continue}
                 $path=$process.MainModule.FileName
                 if ($path) {$running[$path]=$true; Add-LXFolder ([IO.Path]::GetDirectoryName($path))}
@@ -351,16 +392,20 @@ function Find-LXRunner($progressForm=$null) {
         }
         foreach ($child in $children) {
             if ($child.Name -match $excludeDir -or ($child.Attributes -band ([IO.FileAttributes]::ReparsePoint -bor [IO.FileAttributes]::Offline -bor [IO.FileAttributes]::System))) {continue}
+            if ([IO.File]::Exists("$($child.FullName)\beer-launcher.exe")) {
+                Add-LXBeerPath "$($child.FullName)\beer-launcher.exe"
+            }
             if ($child.Name -match $family -or $child.Name -match $layout -or $folder.Name -match $containers -or $depth -gt 0) {
                 Add-LXFolder $child.FullName ([Math]::Max(0,$depth-1)) $rank
             }
         }
         foreach ($f in $executables) {
+            if ($f.Name -eq 'beer-launcher.exe') {Add-LXBeerPath $f.FullName; continue}
             if ($f.Name -notmatch $pattern -and $dir -notmatch '\\sources\\|\\bin$' -and ![IO.File]::Exists("$dir\vise-bundle.json")) {continue}
             $resolved=Resolve-LXPort $f
             if ($resolved.FullName -ne $f.FullName -or !(Test-LXCandidate $f)) {continue}
             $kind=Get-LXFamily $f
-            $installDir=if ($kind -in 'Coroq','Kelvaroq') {"$dir\VISE-Hook"} else {$dir}
+            $installDir=if ($kind -in 'Coroq','Kelvaroq') {"$dir\VISE-Hook"} elseif ($kind -eq "Suspect Native") {"$dir\native"} else {$dir}
             $version=(Read-LXConfig "$installDir\vise-bundle.json").version
             if ($version -notmatch '^v?\d+\.\d+\.\d+$') {$version=''} else {$version="VISE $version"}
             $installed=Test-LXInstalled $installDir
@@ -374,7 +419,7 @@ function Find-LXRunner($progressForm=$null) {
             if ($kind) {$port=$kind}
             $v=$f.VersionInfo.ProductVersion
             if ($v -match '^v?\d+\.\d+(\.\d+){0,2}$' -and $port -notmatch '\d+\.\d+') {$port+=" $v"}
-            $files[$f.FullName]=[pscustomobject]@{Path=$f.FullName;Rank=$rank;Version=$version;Port=$port;Installed=$installed;Experimental=($port -match '^(Jaxe|ReVictory|Darner Native)' -or $f.Name -notmatch $pattern)}
+            $files[$f.FullName]=[pscustomobject]@{InstallRoot=$installDir;Path=$f.FullName;Rank=$rank;Version=$version;Port=$port;Installed=$installed;Experimental=($port -match '^(CoinTosser|Suspect|Beer|Jaxe|ReVictory|Darner Native)' -or $f.Name -notmatch $pattern)}
         }
     }
     # Resolve selections after traversal. A config may be visited after a sibling runtime.
@@ -430,7 +475,7 @@ function Test-LXInstalled($dir) {
     return $false
 }
 if ($PSScriptRoot -match '\\Temp[^\\]*_.*\.zip(\\|$)') {throw $ui.package}
-if ($ListRunners) { Find-LXRunner | Where-Object {!$Uninstall -or (Test-LXInstalled ([IO.Path]::GetDirectoryName($_.Path)))} | ForEach-Object {Format-LXRunner $_ $ui}; return }
+if ($ListRunners) { Find-LXRunner | Where-Object {!$Uninstall -or ($_.Installed)} | ForEach-Object {Format-LXRunner $_ $ui}; return }
 if (!$Runner) {
     Add-Type -AssemblyName System.Windows.Forms
     [Windows.Forms.Application]::EnableVisualStyles()
@@ -439,7 +484,7 @@ if (!$Runner) {
         $script:limited=$false
         $found = @()
         $form = New-Object Windows.Forms.Form
-        $form.Text = "$(Get-LXBrand $ui.code) 1.4.1"
+        $form.Text = "$(Get-LXBrand $ui.code) 1.4.2"
         $form.StartPosition = 'CenterScreen'
         $form.Font = [Drawing.Font]::new('Segoe UI',9)
         $form.ClientSize = New-Object Drawing.Size(920,528)
@@ -458,7 +503,7 @@ if (!$Runner) {
         $badge=New-Object Windows.Forms.Label
         $badge.SetBounds(82,46,336,22)
         $badge.ForeColor=$mint
-        $badge.Text=if ($ui.code -eq 'zh_CN') {'1.4.1     /     交易台      /      VISE 1.2.0'} else {'1.4.1     /     TRADING DESK      /      VISE 1.2.0'}
+        $badge.Text=if ($ui.code -eq 'zh_CN') {'1.4.2     /     交易台      /      VISE 1.2.1'} else {'1.4.2     /     TRADING DESK      /      VISE 1.2.1'}
         $logo=New-Object Windows.Forms.PictureBox
         $logo.SetBounds(18,14,50,50)
         $logo.SizeMode='Zoom'
@@ -512,10 +557,10 @@ if (!$Runner) {
             $strings=$languages[$languageBox.SelectedIndex]
             $state=Get-LXState $row $strings
             $version=if ($row.Version -like 'VISE *') {$row.Version} else {"VISE $($strings.unknown)"}
-            if (!$Uninstall -and $row.Version -match '^VISE v?(\d{1,5}\.\d{1,5}\.\d{1,5})$' -and [version]$Matches[1] -lt [version]'1.2.0') {$version+=' -> 1.2.0'}
+            if (!$Uninstall -and $row.Version -match '^VISE v?(\d{1,5}\.\d{1,5}\.\d{1,5})$' -and [version]$Matches[1] -lt [version]'1.2.1') {$version+=' -> 1.2.1'}
             $runtimeLabel=$version
             if ($row.LX) {$version="LX $($row.LX)     /     $version"
-                if (!$Uninstall -and $row.LX -match '^\d{1,4}\.\d{1,4}\.\d{1,4}$' -and [version]$row.LX -lt [version]'1.4.1') {$version="LX $($row.LX)  ->  1.4.1     /     $runtimeLabel"}}
+                if (!$Uninstall -and $row.LX -match '^\d{1,4}\.\d{1,4}\.\d{1,4}$' -and [version]$row.LX -lt [version]'1.4.2') {$version="LX $($row.LX)  ->  1.4.2     /     $runtimeLabel"}}
             $flags=[Windows.Forms.TextFormatFlags]'NoPrefix,SingleLine,VerticalCenter,EndEllipsis'
             [Windows.Forms.TextRenderer]::DrawText($ev.Graphics,$row.Port,$rowFont,[Drawing.Rectangle]::new(14,$y+3,280,30),$tint,$flags)
             [Windows.Forms.TextRenderer]::DrawText($ev.Graphics,$state,$sender.Font,[Drawing.Rectangle]::new(300,$y+4,220,28),$tint,$flags)
@@ -565,12 +610,12 @@ if (!$Runner) {
         if ($interactive) {$form.Show(); $form.Refresh()}
         if ($interactive) {$found=@(Find-LXRunner $form)} else {$found=@(Find-LXRunner)}
         if ($Uninstall) {
-            $found=@($found | Where-Object {Test-LXInstalled ([IO.Path]::GetDirectoryName($_.Path))})
+            $found=@($found | Where-Object {$_.Installed})
 
         }
         if ($interactive -and !$form.Visible) {$form.Dispose(); return}
         $form.Hide()
-        $form.Text="$(Get-LXBrand $ui.code) 1.4.1"
+        $form.Text="$(Get-LXBrand $ui.code) 1.4.2"
         $buttons.cancel.SetBounds(490,466,144,38)
         $buttons.install.Visible=$true
         $buttons.cancel.DialogResult='Cancel'
@@ -582,7 +627,7 @@ if (!$Runner) {
         $form.ClientSize=New-Object Drawing.Size(920,528)
         foreach ($entry in $found) {
             $lx=$null
-            $main=[IO.Path]::Combine([IO.Path]::GetDirectoryName($entry.Path),'LeonidaExchange\leonida_exchange.luau')
+            $main=[IO.Path]::Combine($entry.InstallRoot,'LeonidaExchange\leonida_exchange.luau')
             if ((Test-LXSafePath $main) -and (Test-Path -LiteralPath $main -PathType Leaf)) {
                 try {
                     $header=Get-Content -LiteralPath $main -TotalCount 40 -ErrorAction Stop
@@ -608,8 +653,8 @@ if (!$Runner) {
             $strings=$languages[$languageBox.SelectedIndex]
             $curBrand=Get-LXBrand $strings.code
             $brand.Text=$curBrand
-            $badge.Text=if ($strings.code -eq 'zh_CN') {'1.4.1     /     交易台      /      VISE 1.2.0'} else {'1.4.1     /     TRADING DESK      /      VISE 1.2.0'}
-            $form.Text="$curBrand 1.4.1"
+            $badge.Text=if ($strings.code -eq 'zh_CN') {'1.4.2     /     交易台      /      VISE 1.2.1'} else {'1.4.2     /     TRADING DESK      /      VISE 1.2.1'}
+            $form.Text="$curBrand 1.4.2"
             $support.Text=$strings.support
             $repairBox.Text=$strings.autoRepair
             $label.Text=if ($found.Count) {$strings.pick} else {$strings.empty}
@@ -687,13 +732,14 @@ if (!(Test-LXCandidate $exe)) {
     throw "$($ui.invalid) $($exe.Name)"
 }
 $runtimeDir="$PSScriptRoot\runtime"
-$runtimeVersion='1.2.0'
+$runtimeVersion='1.2.1'
 if ($Diagnose) {
     . "$PSScriptRoot\Diagnose.ps1"
     Show-LXReport $exe.FullName $ui.code $true
     return
 }
 $root = $exe.DirectoryName
+if ($familyName -eq 'Suspect Native') {$root=Join-Path $root 'native'}
 if ($isHook) {
     $root=Join-Path $root 'VISE-Hook'
     if ((Test-Path -LiteralPath $root) -and !(Test-LXSafePath $root)) {throw $ui.conflict}
@@ -910,7 +956,7 @@ foreach ($loader in 'dinput8.dll','dsound.dll','version.dll','winmm.dll','dxgi.d
     if (Test-Path -LiteralPath "$root\$loader") {Write-Warning (if ($ui.code -eq 'zh_CN') {"已保留额外代理文件：$loader。启动前请检查是否存在重复加载器。"} else {"Extra proxy candidate preserved: $loader. Check for duplicate loaders before starting."})}
 }
 $files = [ordered]@{}
-# VISE 1.2.0 explicitly chains a foreign sibling named xinput1_4_orig.dll.
+# VISE 1.2.1 explicitly chains a foreign sibling named xinput1_4_orig.dll.
 $viceLoader='118992078BB644060FD297623C893E78AB029435E34517CE58F728CAA1951933'
 $chainVice=(!$preserveRuntime -and $activeProxy -eq $viceLoader)
 if ($chainVice) {
@@ -998,6 +1044,12 @@ if ((Get-LXDigest (Join-Path $root $legacy)) -ne '-') {
     }
     $files[$legacy]=$null
 }
+# Retire only exact, unmodified preview assets through the normal backup plan.
+foreach ($leaf in 'lx_names_zh_CN.luau','lx_glyphs_zh_CN_hd.luau') {
+    $retired="LeonidaExchange\lib\$leaf"
+    $priorHash=Get-LXDigest (Join-Path $root $retired)
+    if (!$files.Contains($retired) -and $managed["$priorHash  $retired"]) {$files[$retired]=$null}
+}
 foreach ($rel in $files.Keys) {
     if ($rel -notmatch $allowed) {throw "$($ui.package) $rel"}
     $dst=Join-Path $root $rel
@@ -1019,13 +1071,13 @@ foreach ($rel in $files.Keys) {
     Write-Verbose "$rel $before -> $after"
 }
 $brandName=Get-LXBrand $ui.code
-if ($preserveRuntime) {Write-Host "$brandName 1.4.1 | VISE $($old.version) | GameUI v1 / ABI 1.11+"}
-else {Write-Host "$brandName 1.4.1 | VISE $runtimeVersion"}
+if ($preserveRuntime) {Write-Host "$brandName 1.4.2 | VISE $($old.version) | GameUI v1 / ABI 1.11+"}
+else {Write-Host "$brandName 1.4.2 | VISE $runtimeVersion"}
 Write-Host "$($exe.FullName) | $($plan.Count)"
 if ($unknown.Count) {
     $message="$($ui.replace) $root`n$($unknown -join [Environment]::NewLine)"
     if ($interactive -and !$ConfirmReplacement) {
-        if ([Windows.Forms.MessageBox]::Show($message,"$brandName 1.4.1",'YesNo','Warning','Button2') -ne 'Yes') {return}
+        if ([Windows.Forms.MessageBox]::Show($message,"$brandName 1.4.2",'YesNo','Warning','Button2') -ne 'Yes') {return}
     } elseif (!$ConfirmReplacement) {
         throw "$($ui.conflict) $message`nReview these paths. To approve, run Install.ps1 -Runner `"$($exe.FullName)`" -ConfirmReplacement"
     }
@@ -1121,6 +1173,6 @@ elseif ($isDarner) {$summary += [Environment]::NewLine + $ui.darnerTest}
 elseif ($familyName -eq 'Tequila') {$summary += [Environment]::NewLine + 'Tequila / Story Save API offline? Check vise.log (save blob). Try the standard renderer. VISE #508.'}
 elseif ($manualHint) {$summary += [Environment]::NewLine + $ui.recovery}
 Write-Host $summary
-if ($interactive) {[void][Windows.Forms.MessageBox]::Show($summary,"$brandName 1.4.1",'OK','Information')}
+if ($interactive) {[void][Windows.Forms.MessageBox]::Show($summary,"$brandName 1.4.2",'OK','Information')}
 
 } finally {if ($lock) {$lock.Dispose()}}

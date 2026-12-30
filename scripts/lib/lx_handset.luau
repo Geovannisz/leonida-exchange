@@ -15,32 +15,12 @@ local logos={
     PAT="0xC9E309F58A11C506", TFS="0xAD96D22F42583DCC", PIN="0x50D32805B2B9EF06", -- vise-validate: model-hash
 }
 local PICTURE_SIG="u64,u64,f32,f32,f32,f32,f32,i32,i32,i32,i32,f32,f32,f32,f32->"
-local FRAME_COUNT = "0x030EFF3E882056A7" -- MISC::GET_FRAME_COUNT: stands still while paused
-local MAX_FRAMES = 2
-local WARM_DRAWS = 3 -- draws into a freshly allocated render target before first bind
-local SETTLE = 0.5 -- keep deallocation delayed while the GPU finishes queued handset draws
-local SETTLE_FRAMES = 4
-local RESTORE_TIMEOUT = 2.0 -- max seconds to retry restoring stock screen on vehicle hand blips
-local STOCK_WAIT = 0.6 -- max seconds to wait for stock RT ID when another mod is settling 32767
-local SCRIPT_RT_ID = 32767 -- shared 1.0.2.1 script render-target ID; never save as original
+local MAX_FRAMES = 4
 local FORMAT_RGBA8 = 28 -- DXGI_FORMAT_R8G8B8A8_UNORM
 local HANDS = {
     "ENTITY::_GET_ENTITY_ATTACHED_TO_PED_RIGHT_HAND",
     "ENTITY::_GET_ENTITY_ATTACHED_TO_PED_LEFT_HAND",
 }
-
-local function validEntity(entity)
-    return entity ~= nil and N.handle_valid(entity)
-end
-
-local function isStockTarget(id)
-    return type(id) == "number" and id > 0 and id ~= SCRIPT_RT_ID
-end
-
-local function gameFrame()
-    local ok, n = pcall(N.call, FRAME_COUNT, "->i32")
-    return if ok and type(n) == "number" then n else nil
-end
 
 local function attachedPhone()
     local ped = N.call("PLAYER::PLAYER_PED_ID", "->h")
@@ -60,23 +40,6 @@ local function target(entity)
     return N.call("HUD::_GET_ENTITY_RENDER_TARGET_ID", "h,i32->i32", entity, 0)
 end
 
-local function replace(entity, id)
-    return N.call("GRAPHICS::_UPDATE_RENDER_TARGET_ON_ENTITY", "h,i32,i32->i32", entity, 0, id)
-end
-
-local function deallocate(id)
-    if type(id) == "number" and id > 0 then
-        pcall(N.call, "GRAPHICS::_DEALLOCATE_RENDER_TARGET", "i32->", id)
-    end
-end
-
-local function otherOverlayBusy()
-    local phone = vise.gameui and vise.gameui.phone
-    if not phone or type(phone.screen_state) ~= "function" then return false end
-    local ok, state = pcall(phone.screen_state)
-    return ok and type(state) == "table" and state.native_overlay_busy == true
-end
-
 function Handset:isHeld(now)
     self.checkedAt,self.checkedEntity=nil,nil
     local ok, entity = pcall(attachedPhone)
@@ -85,14 +48,16 @@ function Handset:isHeld(now)
     return entity ~= nil
 end
 
+local function replace(entity, id)
+    return N.call("GRAPHICS::_UPDATE_RENDER_TARGET_ON_ENTITY", "h,i32,i32->i32", entity, 0, id)
+end
+
 function Handset.new()
     return setmetatable({
         heldLogos={}, requested={}, loaded={}, failed={}, nextLogo=0, frames = {}, lastStage = -1, visible = false,
         supported = type(vise.gameui.picture_rgba) == "function",
         namespace = string.format("lx_%x", math.random(1, 2147483647)),
         seq = 0, session = 0,
-        draws = 0, attached = false, closing = nil,
-        lastStockTarget = nil, lastStockEntity = nil, stockWaitAt = nil,
     }, Handset)
 end
 
@@ -139,33 +104,24 @@ end
 
 function Handset:stage(now, pixels, badges, headlines)
     if not self.supported or now - self.lastStage < (if self.scrolling then 0.045 else 0.12) then return false end
+    self.lastStage = now
     self:releaseFrames(now, false)
     if #self.frames >= MAX_FRAMES then return false end
-    self.lastStage = now
     self.seq += 1
+    local name = self.namespace .. "_" .. self.seq
     local width = if buffer.len(pixels)==8388608 then 1024 else 512
     -- Darner can display earlier uploads when an allocation is recycled.
-    -- Rotate texture dimensions and crop the padding in UV space. On VODKA
-    -- (stripUploads == false), alternate two fixed slot names so LX holds
-    -- at most two picture slots while open and zero after settle.
+    -- Rotate texture dimensions and crop the padding in UV space. Reuse
+    -- one strip buffer to keep peak memory below a second HD framebuffer.
     local count=if self.stripUploads then 8 else 1
-    local slot=nil
-    local name
-    if count==1 then
-        local activeSlot=self.frames[#self.frames] and self.frames[#self.frames].slot
-        slot=if activeSlot==1 then 2 else 1
-        name=self.namespace.."_s"..slot
-    else
-        name=self.namespace.."_"..self.seq
-    end
     local rows=width*2/count
     local w,h=width,rows
     local upload=pixels
     if count>1 then
         self.seed=self.seed or math.random(0,8191)
-        local padSlot=(self.seed+self.seq*137)%8192
-        w+=1+padSlot%128
-        h+=math.floor(padSlot/128)
+        local slot=(self.seed+self.seq*137)%8192
+        w+=1+slot%128
+        h+=math.floor(slot/128)
         upload=buffer.create(w*h*4)
     end
     local parts={}
@@ -186,14 +142,13 @@ function Handset:stage(now, pixels, badges, headlines)
     end
     self.width = width
     local old = self.frames[#self.frames]
-    if old then old.expire = now + (if self.scrolling then 0.04 else 0.10) end
-    self.frames[#self.frames + 1] = {key=parts[1].key, parts=parts, slot=slot, u=width/w, v=rows/h, session = self.session, badges=badges, headlines=headlines}
+    if old then old.expire = now + (if self.scrolling then 0.135 else 0.5) end
+    self.frames[#self.frames + 1] = {key=parts[1].key, parts=parts, u=width/w, v=rows/h, session = self.session, badges=badges, headlines=headlines}
     return true
 end
 
 function Handset:releaseFrames(now, all, keepSession)
     for i = #self.frames, 1, -1 do
-        if not all and self.closing and i == #self.frames then continue end
         local frame = self.frames[i]
         if (all and (not keepSession or frame.session ~= self.session)) or (frame.expire and now >= frame.expire) then
             for j=#frame.parts,1,-1 do
@@ -207,138 +162,43 @@ function Handset:releaseFrames(now, all, keepSession)
     end
 end
 
-function Handset:_tryRestoreClosing(now)
-    local c = self.closing
-    if not c or c.restored then return "stock restored" end
-    if not isStockTarget(c.original) then
-        c.restored = true
-        c.restoredAt = now
-        c.restoredFrame = gameFrame()
-        return "no binding"
-    end
-    local targetEntity = nil
-    if validEntity(c.entity) then
-        targetEntity = c.entity
-    else
-        local okPhone, held = pcall(attachedPhone)
-        if okPhone and validEntity(held) and (c.entity == nil or held == c.entity) then
-            targetEntity = held
-        end
-    end
-    if targetEntity then
-        -- Always restore original when entity is valid; never bail out on transient target(entity).
-        local okRep, res = pcall(replace, targetEntity, c.original)
-        if okRep and res ~= 0 then
-            c.entity = targetEntity
-            c.restored = true
-            c.restoredAt = now
-            c.restoredFrame = gameFrame()
-            return "stock restored"
-        end
-    end
-    return "restore deferred"
+-- Reported transient phone surface on Scarlett 1.0.2.1. Never cache it as stock.
+local TRANSITION = 0x7fff
+local function stable(id)
+    return type(id)=="number" and id>0 and id~=TRANSITION
 end
 
-function Handset:restore(now, keepSession)
-    now = now or 0
-    self.visible = false
-    local oldId, oldWidth = self.id, self.rtWidth
-    local entity, original = self.entity, self.original
-    local wasAttached = self.attached == true
-    self.id, self.rtWidth = nil, nil
-    self.entity, self.original = nil, nil
-    self.attached, self.draws, self.stockWaitAt = false, 0, nil
-    self.checkedAt, self.checkedEntity = nil, nil
+function Handset:restore(now, keepSession, owner)
+    self.visible=false
+    local entity,original=self.entity,self.original
+    self.entity,self.original,self.confirmed=nil,nil,false
+    self.checkedAt,self.checkedEntity=nil,nil
     if not keepSession then
-        for _, frame in self.frames do
-            frame.expire = math.max(frame.expire or 0, now + SETTLE + 0.1)
+        for _,frame in self.frames do
+            frame.expire=math.max(frame.expire or 0,now+1)
         end
     end
-    if not oldId then
-        if self.closing then
-            self:service(now)
-            return if self.closing and self.closing.restored then "stock restored" else "settling"
-        end
-        return "no binding"
+    -- Keep one target for the session. Never inspect a cached entity on later ticks.
+    if not self.id or not entity or not original then return "no binding" end
+    if not stable(original) then return "no stock screen" end
+    self.previousEntity,self.previousTarget=entity,original
+    if not vise.gameui.phone.is_open() or attachedPhone()~=entity then return "detached" end
+    local current=target(entity)
+    local state=vise.gameui.phone.screen_state and vise.gameui.phone.screen_state()
+    local token=state and state.overlay_token
+    if token and token~=0 and token~=owner then return "foreign overlay" end
+    if current~=self.id and current~=original then
+        -- A zero read during close is inconclusive. Require both ownership and a successful bind.
+        if current~=0 or not owner or owner~=token or not self.bound then return "foreign target" end
     end
-    if self.closing and self.closing.id and self.closing.id ~= oldId then
-        deallocate(self.closing.id)
-        self.closing = nil
-    end
-    local closing = {
-        id = oldId,
-        width = oldWidth,
-        entity = entity,
-        original = if isStockTarget(original) then original else nil,
-        attached = wasAttached,
-        restored = false,
-        startedAt = now,
-        restoredAt = nil,
-        restoredFrame = nil,
-    }
-    self.closing = closing
-    if not closing.attached or not closing.original then
-        closing.restored = true
-        closing.restoredAt = now
-        closing.restoredFrame = gameFrame()
-        return "no binding"
-    end
-    return self:_tryRestoreClosing(now)
-end
-
--- Called every tick (including while closed) to finish deferred stock-screen
--- restores and delayed _DEALLOCATE_RENDER_TARGET after SETTLE.
-function Handset:service(now)
-    now = now or 0
-    local c = self.closing
-    if c then
-        if not c.restored then
-            self:_tryRestoreClosing(now)
-            if not c.restored then
-                local openOk, phoneOpen = pcall(vise.gameui.phone.is_open)
-                local isOpen = openOk and phoneOpen == true
-                local timedOut = (now - c.startedAt) >= RESTORE_TIMEOUT
-                local entityGone = not validEntity(c.entity)
-                if timedOut or (entityGone and not isOpen) then
-                    c.restored = true
-                    c.restoredAt = now
-                    c.restoredFrame = gameFrame()
-                elseif entityGone and isOpen then
-                    local okP, held = pcall(attachedPhone)
-                    if okP and validEntity(held) and held ~= c.entity then
-                        -- Old handset was replaced by a new one; let ours settle without touching it.
-                        c.restored = true
-                        c.restoredAt = now
-                        c.restoredFrame = gameFrame()
-                    end
-                end
-            end
-        end
-        if c.restored and c.restoredAt then
-            local settledTime = (now - c.restoredAt) >= SETTLE
-            local f = gameFrame()
-            local settledFrames = (f == nil or c.restoredFrame == nil or math.abs(f - c.restoredFrame) >= SETTLE_FRAMES)
-            if settledTime and settledFrames then
-                -- Never deallocate shared RT 32767 if another phone app has already taken it over.
-                if not (c.id == SCRIPT_RT_ID and otherOverlayBusy()) then
-                    deallocate(c.id)
-                end
-                self.closing = nil
-                if not self.id then
-                    self:releaseFrames(now, true, true)
-                end
-            end
-        end
-    elseif not self.id and #self.frames > 0 then
-        self:releaseFrames(now, false)
-    end
+    self.bound=false
+    return if replace(entity,original)==1 then "stock restored" else "restore rejected"
 end
 
 function Handset:tick(now, dt, opened, prime)
-    if not self.id and not self.closing and #self.frames == 0 then return end
+    if not self.id and #self.frames == 0 then return end
     if not opened or not self.supported then
-        if self.id or self.entity then self:restore(now) end
-        self:service(now)
+        self:restore(now)
         return
     end
     self:releaseFrames(now, false)
@@ -346,66 +206,32 @@ function Handset:tick(now, dt, opened, prime)
     if not image or image.session ~= self.session then return end
     local entity = if self.checkedAt==now then self.checkedEntity else attachedPhone()
     self.checkedAt,self.checkedEntity=nil,nil
-    if not entity then
-        -- Wait out transient vehicle/hand blips without tearing down the active RT.
+    if not entity or (self.entity and self.entity ~= entity) then
+        if self.id then self:restore(now, true) end
         return
     end
-    if self.entity and self.entity ~= entity then
-        if self.attached and validEntity(self.entity) and isStockTarget(self.original) then
-            pcall(replace, self.entity, self.original)
+    if not self.entity then
+        local surface=target(entity)
+        if not stable(surface) then return end
+        local reuse=self.previousEntity==entity and stable(self.previousTarget) and stable(self.id)
+        if surface==self.id then
+            if not reuse then return end
+            surface=self.previousTarget
         end
-        self.entity, self.original = entity, nil
-        self.attached, self.visible, self.stockWaitAt = false, false, nil
+        -- The ATM can invalidate a previously cached output between sessions.
+        if not reuse or surface~=self.previousTarget then self.id=nil end
+        self.original=surface
+        self.bound=false
     end
     if not self.id then
-        -- Re-opening while our previous close is still settling: cancel pending
-        -- deallocation and reuse the live RT cleanly, never capturing 32767 as original.
-        if self.closing then
-            local c = self.closing
-            self.closing = nil
-            if c.entity ~= entity and c.attached and not c.restored and validEntity(c.entity) and isStockTarget(c.original) then
-                pcall(replace, c.entity, c.original)
-            end
-            if c.width == self.width and type(c.id) == "number" and c.id > 0 then
-                self.id = c.id
-                self.rtWidth = c.width
-                self.entity = entity
-                self.original = if c.entity == entity and isStockTarget(c.original) then c.original else nil
-                self.attached = false
-                self.visible = false
-                self.draws = 0
-                self.stockWaitAt = nil
-            else
-                deallocate(c.id)
-            end
-        end
-        if not self.id then
-            local id = N.call("GRAPHICS::_ALLOCATE_RENDER_TARGET", "i32,i32,i32,b->i32", self.width, self.width*2, FORMAT_RGBA8, false)
-            if type(id) ~= "number" or id <= 0 then return end
-            self.id = id
-            self.rtWidth = self.width
-            self.entity = entity
-            self.original = nil
-            self.attached = false
-            self.visible = false
-            self.draws = 0
-            self.stockWaitAt = nil
-        end
+        local id = N.call("GRAPHICS::_ALLOCATE_RENDER_TARGET", "i32,i32,i32,b->i32", self.width, self.width*2, FORMAT_RGBA8, false)
+        if type(id) ~= "number" or id <= 0 or id==self.original then return end
+        self.id=id
     end
-    self.entity = entity
-    -- Capture the genuine stock render target before binding. Reject shared RT 32767
-    -- so another mod's unsettled close can never poison self.original.
-    if not self.original then
-        local okTarget, current = pcall(target, entity)
-        if okTarget and isStockTarget(current) then
-            self.original = current
-            self.lastStockTarget = current
-            self.lastStockEntity = entity
-            self.stockWaitAt = nil
-        end
-    end
-    -- Draw into our allocated render target every tick (warming WARM_DRAWS frames before bind).
-    local output = self.id
+    self.entity=entity
+    -- Draw the first frame before binding, in the same tick. Keep that target
+    -- attached through the splash and all subsequent texture updates.
+    local output=self.id
     local default = N.call("HUD::GET_DEFAULT_SCRIPT_RENDERTARGET_RENDER_ID", "->i32")
     if type(default) ~= "number" then error("missing default render target") end
     local ok, err = pcall(function()
@@ -428,29 +254,27 @@ function Handset:tick(now, dt, opened, prime)
     end)
     N.call("HUD::SET_TEXT_RENDER_ID", "i32->", default)
     if not ok then error(err) end
-    self.draws += 1
     if prime then return end
-    if self.draws < WARM_DRAWS then
-        self.visible = false
-        return
-    end
-    if not self.original then
-        self.stockWaitAt = self.stockWaitAt or now
-        if now - self.stockWaitAt >= STOCK_WAIT and isStockTarget(self.lastStockTarget) then
-            self.original = self.lastStockTarget
-            self.stockWaitAt = nil
+    do
+        local current = target(entity)
+        -- VODKA 1.0.2.1 can report the original target even immediately
+        -- after a successful per-frame override. Check the setter result.
+        if current == self.id then
+            if not self.original and self.previousEntity==entity then self.original=self.previousTarget end
+            self.visible = self.original~=nil
+        elseif type(current) == "number" and current > 0
+            and (not self.original or current == self.original) then
+            self.original = current
+            self.visible = replace(entity, self.id) == 1
         else
             self.visible = false
-            return
+            if self.confirmed then
+                self:restore(now, true)
+                return
+            end
         end
-    end
-    -- Once warmed and stock target is captured, assert the RT bind unconditionally every tick.
-    local okBind, bound = pcall(replace, entity, self.id)
-    if okBind and bound ~= 0 then
-        self.attached = true
-        self.visible = true
-    else
-        self.visible = false
+        self.confirmed = self.confirmed or self.visible
+        self.bound=self.confirmed
     end
     -- A staged frame can be superseded or fail before the phone displays it.
     if self.visible and image.headlines then
@@ -460,27 +284,12 @@ function Handset:tick(now, dt, opened, prime)
     end
 end
 
-function Handset:shutdown(now)
-    now = now or 0
-    if self.id or self.entity then
-        pcall(self.restore, self, now)
-    end
-    if self.closing then
-        local c = self.closing
-        if not c.restored then
-            pcall(self._tryRestoreClosing, self, now)
-        end
-        if not (c.id == SCRIPT_RT_ID and otherOverlayBusy()) then
-            deallocate(c.id)
-        end
-        self.closing = nil
-    end
+function Handset:unload()
+    if self.entity then pcall(self.restore,self,0) end
     self:releaseLogos()
-    self:releaseFrames(now, true)
-end
-
-function Handset:unload(now)
-    self:shutdown(now)
+    -- When unloaded mid-swap, the engine still has queued draws for this
+    -- target. Retain their backing resources until process teardown.
+    if not self.id then self:releaseFrames(0, true) end
 end
 
 return Handset

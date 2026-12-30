@@ -3,7 +3,7 @@
 param(
     [switch]$SkipGlyphs,
     [string]$InstallTo,
-    [string]$Version = '1.4.1',
+    [string]$Version = '1.4.2',
     [string]$OutDir
 )
 
@@ -89,7 +89,7 @@ foreach ($entry in $payloadEntries) {
 $managedCount = Write-ManifestLf $managedPath $managedSet.ToArray()
 Write-Host "      managed.sha256 updated: $managedCount entries"
 
-# 4. Stage clean release directory matching upstream Leonida-Exchange-1.4.1-win64.zip layout.
+# 4. Stage clean release directory matching upstream Leonida-Exchange-1.4.2-win64.zip layout.
 Write-Host "[3/5] Staging release directory: $StageDir"
 if (Test-Path -LiteralPath $StageDir) {
     Remove-Item -LiteralPath $StageDir -Recurse -Force
@@ -154,7 +154,7 @@ foreach ($toolRel in 'tools\Leonida-Recover.exe', 'tools\recover.luau', 'tools\r
 $stagedFiles = @(Get-ChildItem -LiteralPath $StageDir -Recurse -File)
 Write-Host "      Staged $($stagedFiles.Count) files into $StageDir"
 
-# 5. Create ZIP matching upstream Leonida-Exchange-1.4.1-win64.zip (top-level folder 'Leonida-Exchange/').
+# 5. Create ZIP matching upstream Leonida-Exchange-1.4.2-win64.zip (top-level folder 'Leonida-Exchange/').
 Write-Host "[4/5] Creating release archive: $ZipPath"
 if (Test-Path -LiteralPath $ZipPath) {
     Remove-Item -LiteralPath $ZipPath -Force

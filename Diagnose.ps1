@@ -3,7 +3,7 @@ function Show-LXReport([string]$Path,[string]$Lang,[bool]$Display) {
     $rows=Import-Csv -LiteralPath "$PSScriptRoot\diagnostics.psv" -Encoding UTF8 -Delimiter '|'
     $t=$rows | Where-Object code -eq $Lang
     if (!$t) {$t=$rows[0]}
-    $brand=if ($t.code -eq 'zh_CN') {'雷奥尼达交易所 1.4.1'} else {'Leonida Exchange 1.4.1'}
+    $brand=if ($t.code -eq 'zh_CN') {'雷奥尼达交易所 1.4.2'} else {'Leonida Exchange 1.4.2'}
     $baseDir=[IO.Path]::GetDirectoryName($Path)
     $lines=[Collections.Generic.List[string]]::new()
     $lines.Add($brand)
@@ -20,6 +20,7 @@ function Show-LXReport([string]$Path,[string]$Lang,[bool]$Display) {
     }
     $hashes=@{}
     $family=Get-LXFamily (Get-Item -LiteralPath $Path)
+    if ($family -eq 'Suspect Native') {$baseDir=Join-Path $baseDir 'native'}
     $bundle='runtime'
     $proxy='xinput1_4.dll'
     if ($family -in 'Coroq','Kelvaroq') {

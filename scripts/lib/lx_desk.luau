@@ -5,10 +5,17 @@ local Desk={kinds={"market","limit","stop","stoplimit","oco","recurring"}}
 local MAX,MONEY=999999999,99999999900
 Desk.MAX_TAKE=MAX
 
+-- Profit targets use return on posted margin. Short proceeds are bounded
+-- by exposure, including changes to collateral after entry.
+function Desk.targetLimit(order)
+    if order.side==1 then return MAX end
+    local ratio=order.leverage or 1
+    if order.notional and order.margin and order.margin>0 then ratio=order.notional/order.margin end
+    return math.clamp(math.floor(ratio*99),1,MAX)
+end
+
 function Desk.maxTake(side,leverage,margin,notional)
-    if side==1 then return Desk.MAX_TAKE end
-    local eff=if notional and margin and margin>0 then notional/margin else (leverage or 1)
-    return math.max(1,math.floor(99*eff))
+    return Desk.targetLimit({side=side,leverage=leverage,margin=margin,notional=notional})
 end
 
 local function integer(n,lo,hi)
@@ -117,7 +124,7 @@ local function prepare(m,t)
         leverage=if linked then linked.leverage else t.leverage or 1,margin=if linked then 0 else t.margin,
         position=t.position,stop=t.stop or 0,take=t.take or 0,trail=t.trail or 0,ttl=t.ttl or 0}
     if not integer(o.margin,if linked then 0 else 1,MONEY) or not table.find({1,2,5,10},o.leverage)
-        or (o.side~=1 and o.side~=-1) or not integer(o.stop,0,95) or not integer(o.take,0,Desk.maxTake(o.side,o.leverage))
+        or (o.side~=1 and o.side~=-1) or not integer(o.stop,0,95) or not integer(o.take,0,Desk.targetLimit(o))
         or not integer(o.trail,0,95) or not table.find({0,1440,10080},o.ttl) then return nil end
     if kind=="limit" or kind=="stoplimit" or kind=="oco" then
         if not integer(t.limit,1,MAX) then return nil end
@@ -348,8 +355,8 @@ local function change(m,id,action,value)
         p.be=if value==nil then not old.be else value==true
         if p.be and (mark+(p.ex or 0)-p.entry)*p.side<=0 then return nil end
     elseif action=="stop" or action=="take" or action=="trail" then
-        local maxPct=if action=="take" then Desk.maxTake(p.side,p.leverage,p.margin,p.notional) else 95
-        if not integer(value,0,maxPct) then return nil end
+        local ceiling=if action=="take" then Desk.targetLimit(p) else 95
+        if not integer(value,0,ceiling) then return nil end
         p[action]=value
         if action=="stop" then p.be=false end
         if action=="trail" then p.guard=moving(p,mark) end
@@ -371,9 +378,7 @@ local function change(m,id,action,value)
             if p.notional>10*p.margin then return nil end
         end
     else return nil end
-    if (action=="add" or action=="remove" or action=="increase" or action=="close") and p.side==-1 and p.take>0 then
-        p.take=math.min(p.take,Desk.maxTake(p.side,p.leverage,p.margin,p.notional))
-    end
+    if p.take>Desk.targetLimit(p) then p.take=Desk.targetLimit(p) end
     if p.leverage>1 and m:pnl(p)<=-p.margin*0.95 then return nil end
     return p,i,credit,pnl,false
 end

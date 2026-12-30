@@ -392,6 +392,7 @@ function Account:_requestTx(op, rawAmount, note, cb)
     if self.ambiguous ~= nil then return false, "bank_locked" end
     if not self:active() then return false, "bank_unavailable" end
     if self.pending ~= nil or self.refreshing then return false, "trade_wait" end
+    if type(self.who) ~= "string" or self.who == "" then return false, "bank_unavailable" end
     local amount = math.floor(tonumber(rawAmount) or 0)
     if amount <= 0 then return false, "order_rejected" end
     local id = self:_nextId()

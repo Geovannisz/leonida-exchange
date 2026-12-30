@@ -13,15 +13,15 @@ local Account = require("lx_account")
 
 local NAME = "Leonida Exchange 0.1" -- Stable story save key across releases.
 local LIMIT = 999999999
-local LOST_GRACE = 4.0
-local VERSION = "1.4.1"
+local VERSION = "1.4.2"
 local phone = vise.gameui.phone
 local input = vise.input
 local app = {
     market = Market.new(Catalog), view = View.new(), game = Game.new(), handset = Handset.new(),
     locale = Locale.new("en"), nextLocaleCheck = 0, phoneHud = PhoneHud.new(),
     account = Account.new(), linkPending = nil, splitPending = nil, pendingIncome = 0,
-    laBalance = nil, bmBalance = nil, bmSpendable = nil, handsetLostAt = nil,
+    laBalance = nil, bmBalance = nil, bmSpendable = nil, receiptReview = nil,
+    accountSaveFault = false,
     sellChoices = {}, quantity = 1, tab = 3, asset = 1, frame = 1,
     filter = 1, newsRow = 1,
     amounts = {5, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 50000},
@@ -78,7 +78,10 @@ app.account.onLateReply = function(amb, e)
                     cur:queueNotice(cur:news("dividends", "div_paid", {paidIncome}), 3)
                 end
                 cur.dirty = true
-                app:checkpoint()
+                if not app:checkpoint() then
+                    app.accountSaveFault = true
+                    app:messageFor("bank_locked")
+                end
                 app.game.amountDelta = added
                 if app.overlay then
                     app.phoneDelta, app.phoneDeltaUntil = added, app.time + 3
@@ -97,7 +100,10 @@ app.account.onLateReply = function(amb, e)
             if taken > 0 then
                 cur.cash += taken * 100
                 cur.dirty = true
-                app:checkpoint()
+                if not app:checkpoint() then
+                    app.accountSaveFault = true
+                    app:messageFor("bank_locked")
+                end
                 app.nextCredit = 0
                 vise.log("[LX] leonida-account late take buffered into LX6 cash for refund amount="..tostring(taken))
             end
@@ -108,7 +114,7 @@ app.account.onLateReply = function(amb, e)
 end
 
 function app:bankLocked()
-    return self.bankFault == true or self.market.desk.booking ~= nil or (self.account ~= nil and self.account:locked())
+    return self.bankFault == true or self.accountSaveFault == true or self.market.desk.booking ~= nil or (self.account ~= nil and self.account:locked())
 end
 
 function app:txNote(kind, ticker)
@@ -207,6 +213,7 @@ function app:checkpoint(payload)
         return false
     end
     self.retryAt,self.writeError=nil,nil
+    self.accountSaveFault=false
     self.market.dirty = false
     self.pages = pages
     return true
@@ -282,6 +289,8 @@ function app:session()
     self.readError,self.protectedGeneration=nil,nil
     self.reading, self.origin, self.noticeLink, self.article = nil, nil, nil, nil
     self.bankFault = false
+    self.accountSaveFault = false
+    self.receiptReview=nil
     self.income,self.incomeReport,self.spendable,self.deferredDrip=nil,nil,nil,nil
     self.quantity,self.quantityTicker,self.accel=1,nil,nil
     self.sellChoices={}
@@ -320,20 +329,87 @@ end
 -- itself is never copied into the portfolio or restored from a story blob.
 -- A queued bank transaction may not show in the inventory until later.
 -- A persisted reservation is only observed, never submitted a second time.
+-- A receipt can be missed when another game transaction changes the total.
+-- Clearing a reservation never sends, reverses or simulates a bank operation.
+function app:clearReceipt(tx,manual)
+    local m=self.market
+    local account=if tx==m.desk.booking then m.desk else m.dividends
+    local key=if account==m.desk then "booking" else "transfer"
+    if not tx or account[key]~=tx then return false end
+    account[key]=nil
+    if not self:checkpoint() then
+        account[key]=tx
+        self.invalidate=true
+        return false
+    end
+    self.bankFault=false
+    self.receiptReview=nil
+    self.invalidate=true
+    if manual then log("BuckMe pending receipt acknowledged by player, no money moved") end
+    return true
+end
+
+function app:reviewReceipt(request,confirm)
+    local m=self.market
+    local tx=m.desk.booking or m.dividends.transfer
+    local r=self.receiptReview
+    if not tx or self.tab~=5 or self.income or self.awaiting or self.opening or m.wakeMinute
+        or not self.overlay or not self.handset.visible then
+        self.receiptReview=nil
+        return false
+    end
+    if r and (r.tx~=tx or r.generation~=self.generation or self.time>=r.expires) then
+        self.receiptReview=nil
+        self.invalidate=true
+        return true
+    end
+    if not tx.reviewAt or self.time<tx.reviewAt then return false end
+    if not tx.reviewVisible then
+        tx.reviewVisible=true
+        self.invalidate=true
+    end
+    if not request and not r then return false end
+    if r and not confirm then return true end
+    local total,stack=self.game:bank(0),self.game:spendable()
+    if not total or not stack or stack>total then
+        self.receiptReview=nil
+        self:messageFor("bank_unavailable")
+        return true
+    end
+    if not r then
+        self.receiptReview={tx=tx,generation=self.generation,total=total,stack=stack,
+            expected=tx.total or tx.before+tx.amount,expires=self.time+20}
+        self.invalidate=true
+        return true
+    end
+    if not r.shown or self.time-r.shown<2 then return true end
+    self.receiptReview=nil
+    self.invalidate=true
+    if total~=r.total or stack~=r.stack or total==r.expected and (not tx.stack or tx.stack==stack) then
+        tx.poll=nil
+        self:messageFor("td_dirty")
+    elseif self:preflight() and self:clearReceipt(tx,true) then
+        self.bmBalance,self.bmSpendable,self.lastBank=total,stack,self.time
+        self:recomputeTotals()
+        self.nextCredit=self.time+2
+    end
+    return true
+end
+
 function app:observeCredit()
     -- A crash between the synchronous stack write and its receipt can leave
     -- the post-trade portfolio reserved. Never repeat the original mutation.
     local pending=self.market.desk.booking
     if pending then
         if self.time<(pending.poll or 0) then return end
-        pending.poll=self.time+1
+        pending.reviewAt=pending.reviewAt or self.time+30
+        pending.poll=self.time+0.25
         local total,stack=self.game:bank(0),self.game:spendable()
         if total==pending.total and stack==pending.stack then
-            self.market.desk.booking=nil
+            if not self:clearReceipt(pending,false) then return end
             self.bmBalance,self.bmSpendable,self.lastBank=total,stack,self.time
             self:recomputeTotals()
-            self.market.dirty,self.invalidate=true,true
-            self.bankFault=false
+            self.invalidate=true
             log("BuckMe interrupted booking reconciled by readback")
         elseif not pending.warned then
             pending.warned=true
@@ -345,13 +421,13 @@ function app:observeCredit()
     local b=self.market.dividends
     local tx=b.transfer
     if not tx or self.time<(tx.poll or 0) then return end
-    tx.poll=self.time+0.25
+    tx.reviewAt=tx.reviewAt or self.time+30
+    tx.poll=self.time+(if self.time<tx.reviewAt then 0.05 else 0.25)
     local total=self.game:bank(0)
     if total==tx.before+tx.amount then
-        b.transfer=nil
+        if not self:clearReceipt(tx,false) then return end
         self.game.amountDelta=tx.amount
         if tx.income>0 then self.market:queueNotice(self.market:news("dividends","div_paid",{tx.income}),3) end
-        self.market.dirty=true
         self.bmBalance,self.bmSpendable,self.lastBank=total,self.game:spendable(),self.time
         self:recomputeTotals()
         self.invalidate=true
@@ -578,9 +654,11 @@ function app:finishSplit()
         end
         if bookingPersisted and not saved then
             self.bankFault = true
+        elseif taken > 0 and not saved then
+            self.accountSaveFault = true
         end
         self:pollBalances()
-        local finalReason = if self.bankFault then "bank_locked" else reason
+        local finalReason = if self.bankFault or self.accountSaveFault then "bank_locked" else reason
         if not sp.automatic then self:rejectOrder(finalReason) end
         if sp.onDone then sp.onDone(false, finalReason) end
     end
@@ -714,15 +792,22 @@ function app:bookAccount(cost, mutate, automatic, onDone, note)
                 -- Keep taken funds safely in m.cash (saved in LX6) so the sweep immediately refunds them.
                 cur.cash += taken * 100
                 cur.dirty = true
-                self:checkpoint()
+                local saved = self:checkpoint()
+                if not saved then
+                    self.accountSaveFault = true
+                end
                 self.nextCredit = 0
-                local reason = if type(rejectKey) == "string" then rejectKey else "order_rejected"
+                local reason = if not saved then "bank_locked" elseif type(rejectKey) == "string" then rejectKey else "order_rejected"
                 log("leonida-account take buffered for refund amount="..tostring(taken).." reason="..reason)
                 if not automatic then self:rejectOrder(reason) end
                 if onDone then onDone(false, reason) end
                 return
             end
-            self:checkpoint()
+            if not self:checkpoint() then
+                cur.dirty = true
+                self.accountSaveFault = true
+                self:messageFor("bank_locked")
+            end
             if taken > 0 then
                 self.game.amountDelta = -taken
                 if self.overlay then
@@ -796,7 +881,10 @@ function app:bookAccount(cost, mutate, automatic, onDone, note)
                     cur:queueNotice(cur:news("dividends", "div_paid", {paidIncome}), 3)
                 end
                 cur.dirty = true
-                self:checkpoint()
+                if not self:checkpoint() then
+                    self.accountSaveFault = true
+                    self:messageFor("bank_locked")
+                end
                 if cur.cash + cur.dividends.pending < 100 then self.nextCredit = 0 end
                 if added > 0 then
                     self.game.amountDelta = added
@@ -1619,6 +1707,7 @@ function app:releasePhone()
 end
 
 function app:close()
+    self.receiptReview=nil
     self.article=nil
     if input.lx_wheel then input.lx_wheel(false) end
     if self.overlay then
@@ -1632,11 +1721,10 @@ function app:close()
     self.held = {}
     self.stalledAt,self.stalledFrames = nil,0
     self.pendingOpen=nil
-    self.handsetLostAt=nil
     self.opening,self.firstVisible,self.prepared=nil,nil,nil
     -- Restore the stock screen before letting the home grid take over.
     if wasOpen then
-        local ok,status=pcall(self.handset.restore,self.handset,self.time)
+        local ok,status=pcall(self.handset.restore,self.handset,self.time,false,self.claimed)
         log("screen handoff: "..tostring(if ok then status else "failed"))
         self.handset:endSession()
     end
@@ -1705,9 +1793,6 @@ function app:mount()
         if type(tile) == "number" and tile > 0 then
             local repeated = self.tile==tile and self.gridPending and reason=="pending"
             self.tile, self.tileError = tile, nil
-            if phone.select_watch and phone.select_poll and not self.watched then
-                if phone.select_watch(tile,true)==true then self.watched=tile end
-            end
             self.gridPending = reason=="pending"
             if repeated then return end
             log((reason=="pending" and "native tile pending grid fill " or "native tile registered as ") .. tile)
@@ -1847,7 +1932,6 @@ local function tick(dt)
         if app.overlay then app:recover("runtime unavailable") end
         return
     end
-    if app.handset.service then app.handset:service(app.time) end
     if app.claimed and not app.overlay then
         app.retryFrames=(app.retryFrames or 0)+1
         if app.time>=(app.retryRelease or 0) or app.retryFrames>=12 then app:releasePhone() end
@@ -1856,6 +1940,20 @@ local function tick(dt)
     app:refreshLocale()
     local homeOpen = phone.is_open()
     -- The phone can rebuild its grid while the app ID remains registered.
+    local diagnostic=homeOpen and input.just_pressed("F6")
+    if diagnostic then
+        local tx=app.market and (app.market.desk.booking or app.market.dividends.transfer)
+        if tx then
+            log("F6 BuckMe pending kind="..(if tx.stack then "booking" else "credit")
+                .." review="..tostring(tx.reviewAt~=nil and app.time>=tx.reviewAt))
+        end
+        local report=phone.screen_state and phone.screen_state() or {}
+        local h=app.handset
+        log("F6 phone state tile="..tostring(app.tile).." token="..tostring(report.overlay_token)
+            .." focus="..tostring(report.focused_app_id).." home="..tostring(report.home_active)
+            .." shown="..tostring(h.visible).." original="..tostring(h.original)
+            .." output="..tostring(h.id).." uploads="..tostring(h.seq))
+    end
     local grid=homeOpen and not app.overlay and not app.claimed and phone.screen_state and phone.screen_state()
     if grid then
         local filling=grid.home_fill_active
@@ -1943,28 +2041,17 @@ local function tick(dt)
         local launch, pollReason
         if homeOpen or app.homeWasOpen then
             launch, pollReason = phone.app_poll(app.tile)
-            if app.watched then
-                local taps=phone.select_poll(app.watched)
-                if type(taps)=="number" and taps>0 and homeOpen then launch=app.tile end
-            end
             -- Only not_found proves that registration was lost. A closed
             -- grid can return unavailable while still owning the tile.
             if pollReason == "not_found" and not app.overlay and not app.claimed then
                 log("native tile lost, retrying registration")
-                if app.watched then phone.select_watch(app.watched,false) app.watched=nil end
                 app.tile, app.pendingOpen, app.mountAt = nil, nil, app.time + 0.1
             end
         end
         app.homeWasOpen = homeOpen
         local requested = type(launch) == "number" and launch > 0
         local ready = app.tile ~= nil and homeOpen and not exit and not app.overlay and not app.claimed
-        local hadPending = app.pendingOpen ~= nil
-        if not ready then
-            app.pendingOpen = nil
-            if (requested or hadPending) and app.tile ~= nil and not app.claimed and not app.overlay then
-                pcall(phone.overlay_set, app.tile, false)
-            end
-        end
+        if not ready then app.pendingOpen = nil end
         local accepted = false
         -- Sample levels even while LX owns the phone. A held button must not reopen it.
         local down=homeOpen and (input.pad_is_down("A") or input.is_down("ENTER"))
@@ -1995,9 +2082,6 @@ local function tick(dt)
             if requested and not accepted then
                 log("phone launch deferred or blocked, focus="..tostring(state and state.focused_app_id).." token="..tostring(state and state.overlay_token))
             end
-            if not accepted and not app.pendingOpen and (requested or hadPending) and app.tile ~= nil and not app.claimed and not app.overlay then
-                pcall(phone.overlay_set, app.tile, false)
-            end
         end
         if accepted then
             app.claimed,app.nextCheck,app.claimLost=app.tile,app.time+0.2,nil
@@ -2013,14 +2097,15 @@ local function tick(dt)
             app.introStaged,app.introFrames=false,0
             app.frameLogged=nil
             app.nativeDirty,app.frameNews=false,nil
-            app.lastHeld, app.handsetLostAt = nil, nil
+            app.lastHeld = nil
             app.account:onOverlayOpen(app.time)
             app:pollBalances()
             local kind=input.pad_type and input.pad_type() or "unknown"
             local backend=input.pad_backend and input.pad_backend() or "unknown"
             app.phoneHud:update(app.tile,app.locale,app.time,false)
-            app.handset.stripUploads = false
-            app.directSession = backend=="xinput" or backend=="gameinput"
+            -- Darner exposes app_hud on VISE 1.2.1 but still recycles full-size uploads.
+            app.handset.stripUploads=true
+            app.directSession=not app.phoneHud.supported or backend=="xinput" or backend=="gameinput"
             if app.directSession then
                 -- Track held buttons through the one-second opening screen.
                 app.direct=true
@@ -2055,22 +2140,19 @@ local function tick(dt)
         if held == true then
             if not app.lastHeld then log("handset attached") end
             app.attachGap=nil
-            app.handsetLostAt=nil
             app.lastHeld = app.time
         elseif app.opening and app.time-app.openAt<1.5 then
             -- The native grid may briefly detach its phone during the handoff.
             if not app.attachGap then log("waiting for handset") end
             app.attachGap=true
-        elseif held == false and app.lastHeld then
-            app.handsetLostAt = app.handsetLostAt or app.time
-            if app.time - app.handsetLostAt >= LOST_GRACE then
-                homeOpen = false
-            end
-        elseif not app.lastHeld and app.time - app.openAt > 0.75 then
+        elseif (held == false and app.lastHeld) or (not app.lastHeld and app.time - app.openAt > 0.75) then
             homeOpen = false
         end
     end
-    if exit and not emergency and homeOpen and app.overlay and app.tab==4 and app.article then
+    if exit and not emergency and homeOpen and app.overlay and app.receiptReview then
+        app.receiptReview,app.invalidate,app.held=nil,true,{}
+        exit=false
+    elseif exit and not emergency and homeOpen and app.overlay and app.tab==4 and app.article then
         app.article,app.invalidate,app.held=nil,true,{}
         exit=false
     elseif exit and not emergency and homeOpen and app.overlay and app.income then
@@ -2114,12 +2196,7 @@ local function tick(dt)
         if app.homeBackUntil then Game.blockHomeBack() end
     end
     if (exit or not homeOpen) and (app.overlay or app.claimed) then
-        if app.overlay then
-            local why = if exit then "back"
-                elseif app.handsetLostAt and app.time - app.handsetLostAt >= LOST_GRACE then "handset"
-                else "phone or ownership lost"
-            log("closing: "..why)
-        end
+        if app.overlay then log("closing: "..(if exit then "back" else "phone or ownership lost")) end
         app:close()
     end
     if app.overlay and not app.handset.supported then app:recover("renderer unavailable") end
@@ -2281,7 +2358,9 @@ local function tick(dt)
     app.handset.scrolling=app.tab==4 and app.article~=nil and app.overlay
     if app.overlay then
         if app.handset.visible and not app.opening and (not app.direct or app.time-app.openAt>=0.18) then
-            if keyPressed("F9") then
+            if app:reviewReceipt(diagnostic,input.just_pressed("F7")) then
+                -- Freeze ticket navigation while the balance review is visible.
+            elseif keyPressed("F9") then
                 app.dynamicIsland=not app.dynamicIsland
                 app.invalidate=true
             elseif not app.market.wakeMinute then
@@ -2347,16 +2426,10 @@ local function tick(dt)
             if app.time-app.openAt>=4 then app:recover("opening timeout") return end
             if app.introFrames>=600 then app:recover("opening timeout") return end
         end
-        local inGrace = app.handsetLostAt ~= nil and (app.time - app.handsetLostAt) < LOST_GRACE
-        if not app.handset.supported then
-            app:recover("handset render timeout")
-            return
-        elseif inGrace then
-            app.stalledAt, app.stalledFrames = nil, 0
-        elseif not ready or (app.nativeDirty and not displayingIntro) then
+        if not ready or (app.nativeDirty and not displayingIntro) then
             app.stalledAt = app.stalledAt or app.time
             app.stalledFrames=(app.stalledFrames or 0)+1
-            if app.time - app.stalledAt >= 2 or app.stalledFrames>=480 then
+            if not app.handset.supported or app.time - app.stalledAt >= 2 or app.stalledFrames>=480 then
                 app:recover("handset render timeout")
                 return
             end
@@ -2367,8 +2440,8 @@ local function tick(dt)
             app.frameLogged,app.hasPresented=true,true
             log("opened from native phone tile; frame submitted; target="..tostring(app.handset.id).." awaiting="..tostring(app.awaiting))
         end
-        if ready or inGrace then
-            if ready and not app.opening then app.phoneHud:update(app.tile, app.locale, app.time, app.income ~= nil or app.report == true or app.quick ~= nil or app.chartEnd ~= nil or app.origin ~= nil) end
+        if ready then
+            if not app.opening then app.phoneHud:update(app.tile, app.locale, app.time, app.income ~= nil or app.report == true or app.quick ~= nil or app.chartEnd ~= nil or app.origin ~= nil) end
             Game.blockPhone()
             return
         end
@@ -2431,11 +2504,10 @@ vise.on_unload(function()
     releasePortraits(math.huge)
     pcall(app.close,app)
     pcall(app.handset.unload, app.handset)
-    if app.watched then pcall(phone.select_watch,app.watched,false) end
     if app.tile then pcall(phone.app_remove, app.tile) end
     if app.icon then pcall(vise.gameui.picture_release, app.icon) end
 end)
 
-log(VERSION.." loaded (VISE 1.2.0) adapter r28")
+log(VERSION.." loaded (VISE 1.2.1) adapter r28")
 log("settlement: LX6 TD1 / verified bank v4 / corporate actions F/Y / persistent amount HUD")
 

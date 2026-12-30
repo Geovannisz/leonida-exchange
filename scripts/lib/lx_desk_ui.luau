@@ -190,7 +190,7 @@ local function adjustTicket(app,s,t,key,n)
         setLevels(t,a)
     elseif key=="side" then
         t.side=-t.side
-        t.take=math.min(t.take,Market.maxTake(t.side,t.leverage))
+        t.take=math.min(t.take,Market.targetLimit(t))
         setLevels(t,a)
     elseif key=="symbol" then
         app.asset=rotate(app.asset,m.alphabetical,n)
@@ -199,12 +199,12 @@ local function adjustTicket(app,s,t,key,n)
     elseif key=="margin" then t.margin=100*rotate(t.margin/100,app.amounts,n)
     elseif key=="leverage" then
         t.leverage=rotate(t.leverage,{1,2,5,10},n)
-        t.take=math.min(t.take,Market.maxTake(t.side,t.leverage))
+        t.take=math.min(t.take,Market.targetLimit(t))
     elseif key=="trigger" or key=="limit" then
         local steps={math.max(1,math.round(a.mark/100)),math.max(1,math.round(a.mark/1000)),1}
         t[key]=math.clamp(t[key]+n*steps[s.step],1,999999999)
     elseif key=="take" then
-        t.take=stepTake(t.take,n,s.step,Market.maxTake(t.side,t.leverage))
+        t.take=stepTake(t.take,n,s.step,Market.targetLimit(t))
     elseif key=="stop" or key=="trail" then
         t[key]=math.clamp(t[key]+n*(if key=="trail" or s.step>1 then 1 else 5),0,95)
     elseif key=="period" then t.period=rotate(t.period,{1440,10080},n)
@@ -302,7 +302,7 @@ local function commit(app,s,sound)
         app:rejectOrder("trade_wait")
         return
     end
-    if app.account and app.account:locked() then
+    if app:bankLocked() then
         app:rejectOrder("bank_locked")
         return
     end
@@ -453,7 +453,7 @@ local function adjustPosition(app,s,p,action,dx)
     if action=="close" then
         e.close=math.clamp(x+dx*(if s.step==1 then 25 else 1),1,100)
     elseif action=="take" then
-        e.take=stepTake(x,dx,s.step,Market.maxTake(p.side,p.leverage,p.margin,p.notional))
+        e.take=stepTake(x,dx,s.step,Market.targetLimit(p))
     elseif action=="stop" or action=="trail" then
         e[action]=math.clamp(x+dx*(if s.step==1 and action~="trail" then 5 else 1),0,95)
     elseif action=="be" then e.be=not e.be
@@ -1154,15 +1154,35 @@ end
 
 local function walletView(v,app,s)
     local m,l=app.market,app.locale
+    local r=app.receiptReview
+    if r then
+        v:round(18,110,476,580,16,C.panel)
+        v:center(30,144,452,l:t("bank_pending"),4,C.amber)
+        local rows={
+            {if l.tag=="zh-CN" then "元交账户" else "BuckMe",l:money(r.total*100)},
+            {l:t("div_funds"),l:money(r.stack*100)},
+            {l:t("receipt_expected"),l:money(r.expected*100)}
+        }
+        for i,row in rows do pair(v,180+i*52,row[1],row[2]) end
+        v:center(30,417,452,l:t("receipt_check"),2,C.white)
+        v:center(30,455,452,l:t("receipt_unlock"),2,C.amber)
+        v:center(30,552,452,"F7   "..l:t("confirm"),3,C.green)
+        v:center(30,606,452,"Esc   "..l:t("td_cancel"),2,C.dim)
+        r.shown=r.shown or app.time
+        return
+    end
     if s.walletStats then return statsView(v,app,s) end
     local b,list=holdings(m,s)
     v:text(19,76,l:t("td_portfolio"),4,C.white,348)
     right(v,374,83,114,if #list>0 then s.wallet.." / "..#list else "0",2,C.mint)
     if s.detail and list[s.wallet] then return holdingDetail(v,app,s,list[s.wallet]) end
     v:round(18,126,476,155,16,C.panel)
-    local locked=app.account and app.account:locked()
-    local pending=m.dividends.transfer or m.desk.booking or app.linkPending or locked
-    metric(v,32,140,259,l:t("td_equity"),if locked then l:t("bank_locked") elseif pending then l:t("bank_pending") else money(l,app.bankBalance and app.bankBalance*100+b.total),
+    local locked=(app.account and app.account:locked()) or app.bankFault or app.accountSaveFault
+    local buckPending=m.dividends.transfer or m.desk.booking
+    local pending=buckPending or app.linkPending or locked
+    local ready=buckPending and buckPending.reviewAt and app.time>=buckPending.reviewAt
+    local eqLabel=if ready then (if l.tag=="zh-CN" then "F6  元交账户" else "F6  BuckMe") else l:t("td_equity")
+    metric(v,32,140,259,eqLabel,if locked then l:t("bank_locked") elseif pending then l:t("bank_pending") else money(l,app.bankBalance and app.bankBalance*100+b.total),
         if pending then C.amber else C.white,if pending then 3 else 4)
     v:text(32,213,l:t("div_funds"),2,C.dim,239)
     v:text(32,238,money(l,not pending and app.spendable and app.spendable*100),3,C.green,232)
@@ -1303,7 +1323,7 @@ local function confirmView(v,app,s)
     local spacing=math.min(39,math.floor(418/#rows))
     for i,line in rows do pair(v,284+(i-1)*spacing,line[1],line[2],line[3]) end
     local stale=(r.action=="manage" or r.action=="place" or r.action=="alert") and r.mark~=a.mark
-    local locked=app.account and app.account:locked()
+    local locked=(app.account and app.account:locked()) or app.bankFault or app.accountSaveFault
     local busy=app.linkPending~=nil
     v:text(26,724,l:t(if locked then "bank_locked" elseif busy then "trade_wait" elseif stale then "td_dirty" elseif r.action=="place" and t.kind~="market" then "td_gap" else "td_estimate"),2,if locked or busy or stale then C.amber else C.dim,462,true)
     v:round(18,772,476,43,11,if locked or busy or stale then C.amber else C.green)
