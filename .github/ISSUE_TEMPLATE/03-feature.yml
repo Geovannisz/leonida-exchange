@@ -1,0 +1,30 @@
+name: Feature or balance suggestion
+description: Suggest a gameplay change, integration or improvement.
+labels:
+- enhancement
+body:
+- type: markdown
+  attributes:
+    value: Search existing issues first. Any language is welcome. See the [reporting guide](https://github.com/Geovannisz/leonida-exchange/blob/main/docs/Issues.md) for examples. Keep saves, personal paths and credentials
+      private.
+- type: textarea
+  id: problem
+  attributes:
+    label: What would you like to improve?
+    description: Describe a situation in the game and what makes it frustrating or limiting.
+  validations:
+    required: true
+- type: textarea
+  id: proposal
+  attributes:
+    label: How should it work?
+    description: Give one example of what a player would do and see.
+  validations:
+    required: true
+- type: textarea
+  id: effects
+  attributes:
+    label: Tradeoffs or alternatives
+    description: Mention effects on difficulty, accessibility or existing saves if relevant.
+  validations:
+    required: false

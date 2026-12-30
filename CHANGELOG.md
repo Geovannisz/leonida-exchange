@@ -1,3 +1,53 @@
+# 📱 Leonida Exchange 1.4.2 · Phone stability & trading fixes
+
+Open Market, check an ATM and come back to your portfolio. This update focuses on keeping the right screen on your phone, especially when another app or a native menu used it last.
+
+## 🔧 Phone fixes
+
+- 🔐 [#14 · Passcode screen after switching apps](https://github.com/Geovannisz/leonida-exchange/issues/14) — Market checks the phone and its display before reusing a previous session. It waits through temporary screen changes and avoids restoring over another app. Thanks to @braapso for narrowing this down to opening an ATM and backing out without a transaction.
+- 🔄 [#15 · Loading screen appearing repeatedly](https://github.com/Geovannisz/leonida-exchange/issues/15) — The renderer now sends each frame in eight strips on every input backend, including keyboard and mouse on Darner. This addresses older frames reappearing during play. Thanks to @a15819456774-dot for the video and setup details.
+- 🎛️ **F6** records the phone state while the phone is open. If either symptom returns, press it once and share the redacted `[LX] F6 phone state` line from `vise.log` in the matching issue. Include the runner version and the last screen you opened.
+
+## 📈 Trading Desk
+
+- Take Profit can now exceed 95% on new orders and open positions. At 5× leverage, a short starts with a 495% ceiling. Adding collateral can lower that ceiling. Long targets can go higher.
+- Larger targets survive saving and reloading. Fine adjustment remains available. Stop Loss and the 95% margin liquidation rule are unchanged.
+- BuckMe remains the settlement account. No additional banking mod is required.
+
+## 🎮 Runners & installation
+
+- The full packages include [VISE 1.2.1](https://github.com/letilav0/VISE/releases/tag/v1.2.1) for supported Windows x64 runners on profile 1.0.2.1, including Windows runners under Wine/Proton. VISE also fixes stale phone focus after story loads and reduces periodic input stalls.
+- 🍺 **Beer** — Run Install.cmd and select Beer. Check the path if you have multiple copies. The installer locates bin/beer.exe behind the launcher.
+- 🔎 Added detection for Suspect Native and CoinTosser layouts. Updated the Vodka adapter and the Coroq/Kelvaroq hook package. Wine upgrades now recognize a 1.2.0 installation as older.
+- Compatible newer VISE installations are preserved. They must still provide the expected game profile, loader and public GameUI interface. A future change to these interfaces may require an update.
+
+## 💾 Before you update
+
+Back up your story save, runner, LeonidaExchange.history and its cache together. **Older releases can reject portfolios with Take Profit above 95%.** To roll back, restore the matching backup. Close the game and launcher, then use one installation method per runner.
+
+## 🏦 BuckMe pending after Take Profit
+
+- 🔎 Pending credits are checked more frequently. Confirmed receipts are saved immediately.
+- 📱 If a second transaction changed the total, wait 30 seconds in gameplay and press F6 in My Portfolio. Compare your current balance with the expected balance and verify the original debit or credit independently.
+- 🔐 Only if it settled, wait two seconds and press F7 to clear the reservation. No money moves. A changed balance cancels the confirmation. Press Esc or wait 20 seconds to cancel. If unsure, leave it pending and keep your save and vise.log for support.
+
+## 🧪 Verification
+
+Beer 0.15.6 was tested in game on Windows before the final BuckMe change. Receipt recovery was tested offline. Automated checks covered phone transitions, keyboard and controller input, extended orders, save migration, all 14 languages, installer upgrades and rollback. The original LMB and Darner reports still need confirmation on the affected setups. Wine/Proton and newly detected layouts remain experimental.
+
+## 📦 Downloads
+
+| Package | Use |
+| --- | --- |
+| [Windows setup](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.2/Leonida-Setup.cmd) | Download and verify the latest stable Windows build |
+| [Full Windows ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.2/Leonida-Exchange-1.4.2-win64.zip) | Extract everything and run Install.cmd |
+| [Manual ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.2/Leonida-Exchange-1.4.2-manual.zip) | Existing compatible VISE installation |
+| [Wine/Proton archive](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.2/Leonida-Exchange-1.4.2-linux-wine.tar.gz) | Extract and run sh Install.sh |
+
+Thanks to MrHuangJser for the phone and Take Profit findings in [#16](https://github.com/Geovannisz/leonida-exchange/pull/16). The additional language assets and external banking integration remain under review.
+
+---
+
 # 📈 Leonida Exchange 1.4.1 — Market Expansion
 
 A delivery van goes missing. A retailer feels the supply squeeze. Open the follow-up story to see which companies took a hit, then check your exposure in Wallet.

@@ -1,9 +1,6 @@
 # 🐧 Linux · Experimental
 
-Wine and Proton need more gameplay testing. Back up your files and close the game and launcher. Use Python 3.11+. Run **one** of these commands.
-
-- Online, run `sh Leonida-Setup.sh` to check the latest published release and verify its download.
-- Offline, extract the complete Linux ZIP and run `python3 -IB setup.py` inside the extracted folder.
+Wine and Proton need more gameplay testing. Back up your files and close the game and launcher. Use Python 3.11+. Extract the full .tar.gz archive and run `sh Install.sh` from the Leonida-Exchange folder.
 
 Choose a port by name or number. Add `--list` to show options or `--language pt_BR` to override automatic detection. Supported codes are en, pt_BR, pt_PT, es_ES, es_MX, de, fr, it, pl, ru, ja, ko, zh_CN and zh_TW. Technical errors and some help text remain in English.
 
@@ -13,7 +10,7 @@ This package installs Windows x64 components beside a Windows runner. Use Python
 
 ## Find the executable
 
-Extract the ZIP into a separate folder. Close all runners and launchers. Back up the prefix, saves, chart history and runner together. Use the terminal in the extracted Wine-Proton directory.
+Extract the archive into a separate folder. Close all runners and launchers. Back up the prefix, saves, chart history and runner together. Use the terminal in the extracted Leonida-Exchange directory.
 
 ```sh
 sh Install.sh --list
