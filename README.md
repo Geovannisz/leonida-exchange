@@ -414,5 +414,3 @@ You keep ownership of your work. Contributions are voluntary and unpaid. Bug rep
 Leonida Exchange is free to play. If you enjoy the mod, you can help me spend more time testing updates, fixing bugs and building new features. Thank you for supporting the project!
 
 <a href="https://buymeacoffee.com/geovanni"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy me a coffee" width="166"></a>
-
-GTA6-Mods.io verification — gta6mods-acdb398ffc29
