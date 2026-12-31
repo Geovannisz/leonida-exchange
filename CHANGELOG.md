@@ -1,3 +1,26 @@
+# 📈 Leonida Exchange 1.4.3 · Bank transfers & chart history
+
+### 🏦 Trade directly from Leonida Account
+With [Leonida Account](https://github.com/wnonymoux-rgb/leonida-account) connected, buys use Bank first and BuckMe covers the remainder. Quick sales and manual position closes, including partial closes, credit Bank. Without the app, BuckMe works as before and no Bank row appears. Automatic settlements still use the existing flow.
+
+A pending deposit is recorded before submission. If a reply is missing, check the bank history before acknowledging a receipt. The Exchange will not automatically send an uncertain payment again. Never acknowledge an unverified transfer.
+
+### 📱 Phone, charts and trading
+- #14 · Reduced image usage when other apps occupy phone resources. Added automatic diagnostics for failed rendering. Thanks @tranco447 for narrowing down the app order. The Darner restart fix from #15 remains in place.
+- 📊 Market previews and charts now fill missing history across 1H, 1D and 1W. Generated prices are illustrative. Existing observations take priority.
+- ⚠️ #17 · The confirmation screen now warns that death or arrest forfeits the full margin on open 5× and 10× positions, even with a Stop Loss. The rule itself is unchanged.
+- 🧾 Keeps extended Take Profit targets and the BuckMe pending receipt review introduced in 1.4.2.
+
+### 🌏 Community contribution
+Huge thanks to @MrHuangJser for [PR #16](https://github.com/Geovannisz/leonida-exchange/pull/16). His Simplified Chinese translation, high-resolution Chinese glyphs, banking bridge, handset work and Take Profit and receipt tests shaped this release. The final integration uses the Exchange settlement and save safeguards. Noto Sans SC is distributed under the SIL Open Font License.
+
+### 🛠️ Installation and compatibility
+- Full Windows and experimental Wine packages include official VISE 1.2.2 for supported Windows runners. Manual ZIP requires VISE separately. Use a single installation method.
+- Improved detection of nested Bogdy installs. Version 3.3 still needs in-game confirmation. For Tequila Standard (#18), use Install.cmd with tequila.exe if Americas omits the option. WingVIn 0.1.21 remains unsupported.
+- 💾 Close the game and launcher. Back up your story profile, runner, LeonidaExchange.history and cache together. Finish pending transfers before upgrading. Older builds may reject extended targets or pending Bank receipts. Restore the matching backup before downgrading.
+
+---
+
 # 📱 Leonida Exchange 1.4.2 · Phone stability & trading fixes
 
 Open Market, check an ATM and come back to your portfolio. This update focuses on keeping the right screen on your phone, especially when another app or a native menu used it last.
