@@ -1,3 +1,25 @@
+## 📈 Leonida Exchange 1.4.4 · Back to Market
+
+### 📱 Phone access · #20
+- Rebuilt the plugin for official VISE 1.2.5. The matching Windows core restores grid recovery and custom phone prompts after the runtime update.
+- On the phone home screen, use RB / LB or Page Down / Page Up to turn pages even when the grid loses focus. Hold both bumpers for half a second or press F8 to open Market directly. Other apps keep their slots.
+
+### 💼 Your portfolio at a glance
+- With open positions, the first visit of the session shows a 4.2-second animated recap after the intro. It returns after **more than six in-game hours** away.
+- Watch your result count up or down, follow recent market value on the chart, and see open positions, net dividends and the top contributor. New principal does not count as profit. Dividends are already included in the result.
+- Press Select once to finish the animation, then again to continue. All 14 languages are supported.
+- Comparisons use a local cache matched to the save. Without a match, the recap shows results since tracking began. The LX6 story format is unchanged.
+
+### 🎮 Controller and installation
+- Improved active controller selection when a virtual pad is idle, controller prompts, short presses and menu input recovery. F6 logs input diagnostics.
+- Windows and experimental Wine/Proton installers update managed VFS components with the new table merge DLL, preserve recognized partial ViceHook installations and detect more runner layouts including Vodka Continued and Bloody. Kelvaroq and Coroq use the official hook package.
+- Keeps 1.4.3 banking, receipt protection, chart history repair, high-resolution Chinese glyphs and risk warnings. Thanks again to @MrHuangJser for #16.
+
+### 🛠️ Before updating
+Back up the runner, story saves, history and cache together. Close the game and launcher. Choose one install method. Use the CMD or full Windows ZIP for setup, or install VISE 1.2.5 separately for the manual plugin. The Linux archive targets Windows runners under Wine/Proton only.
+
+Darner verified in game. Other ports require working GameUI, story saves and script ticks on profile 1.0.2.1. Installation tests do not establish gameplay on every fork. WingVIn and native Linux ELF are unsupported.
+
 # 📈 Leonida Exchange 1.4.3 · Bank transfers & chart history
 
 ### 🏦 Trade directly from Leonida Account

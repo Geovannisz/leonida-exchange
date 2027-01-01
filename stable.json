@@ -1,21 +1,21 @@
 {
-  "tag_name": "v1.4.3",
+  "tag_name": "v1.4.4",
   "assets": [
     {
-      "name": "Leonida-Exchange-1.4.3-win64.zip",
-      "digest": "sha256:fab818246ac6cdef8839d38e1081ee9d2d9299d4b5aebf0da09879fc30a5c03b"
+      "name": "Leonida-Exchange-1.4.4-win64.zip",
+      "digest": "sha256:20fde13ea48a652ce2180a1c70148d42f78b93004ee66f3405b58405f0bf6ac3"
     },
     {
       "name": "Leonida-Setup.cmd",
       "digest": "sha256:3feb0380b7e76f4ed9d3aa96fcc7c5f5c9178b56112d155249130fdae4f5b92b"
     },
     {
-      "name": "Leonida-Exchange-1.4.3-manual.zip",
-      "digest": "sha256:f199ecd8f4d9299e24f4b6902a7591ff09e826f63043300729e2d2f407f231d2"
+      "name": "Leonida-Exchange-1.4.4-manual.zip",
+      "digest": "sha256:6d550cd397b037393055842e2dfe13b9236621a75a80de6915f711e0cf4aebd6"
     },
     {
-      "name": "Leonida-Exchange-1.4.3-linux-wine.tar.gz",
-      "digest": "sha256:4761c1dcffe7d0f5fcb5957135cd96d8738e03c85a71c69f7802b3145abe290f"
+      "name": "Leonida-Exchange-1.4.4-linux-wine.tar.gz",
+      "digest": "sha256:75843a2109d132f6c420b6f14b2bec03792edb3e94353f78207a22f7c0c9d63e"
     }
   ]
 }

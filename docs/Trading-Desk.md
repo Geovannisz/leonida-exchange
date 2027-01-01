@@ -1,8 +1,8 @@
-# Trading Desk · 1.4.3
+# Trading Desk · 1.4.4
 
 **🍺 Beer 0.15.6** · Open Install.cmd, select Beer and check the path to bin/beer.exe. If your portable copy is missing, use the folder picker. Suspect Native and CoinTosser detection is experimental.
 
-**Darner update** · Run Install.cmd directly. It checks the latest Darner logs for the native runner and preselects a validated match. The native runner uses the official VISE 1.2.2 core.
+**Darner update** · Run Install.cmd directly. It checks the latest Darner logs for the native runner and preselects a validated match. The native runner uses the official VISE 1.2.5 core.
 
 **Dynamic Island** · Press F9 inside the app to move the header down 40 logical pixels and fit the remaining page below it. Press again to restore the standard layout. This session setting starts off. Inspired by [issue #11](https://github.com/Geovannisz/leonida-exchange/issues/11).
 
@@ -77,13 +77,13 @@ Sentiment, event exposure and volatility use market observations and published s
 
 ## Saves and rollback
 
-Before upgrading, copy the runner, story profile, history and cache as a set. Existing portfolios migrate on load. Take Profit above 95% requires 1.4.3. Short targets are capped at 99% of exposure divided by margin. Adding collateral can reduce the target. Restoring older plugin files alone cannot downgrade an updated campaign. Restore the matching pre-upgrade profile and history as well.
+Before upgrading, copy the runner, story profile, history and cache as a set. Existing portfolios migrate on load. Take Profit above 95% requires 1.4.4. Short targets are capped at 99% of exposure divided by margin. Adding collateral can reduce the target. Restoring older plugin files alone cannot downgrade an updated campaign. Restore the matching pre-upgrade profile and history as well.
 
 A transfer records its intent before contacting BuckMe and checks both total and spendable balances. Missing or contradictory replies can suspend transfers. Let the story finish loading, check the statement and keep the affected save. Never repeat a debit by hand to clear a pending entry. A process interruption can separate a game save from its bank transaction. If the state remains unresolved, restore a matched backup. Shared VISE page exhaustion can also prevent saving. The external chart cache contains price history only.
 
 ## Darner · Windows preview
 
-Close both processes. Drop the root darner.exe onto Install.cmd from the extracted Windows package. Check the selected native directory. The installer resolves the launcher to native/darner.exe and selects [VISE 1.2.2](https://github.com/letilav0/VISE/releases/tag/v1.2.2) for the recognized Darner layout. The official 1.2.2 core enables the verified phone UI. Keep the original launcher as your entry point. Leave unrelated mods and the shared loader in place. Treat recovery on this port as export only. Verify a fresh bootstrap, plugin startup, tile registration, input, a small bank transaction and save reload on your own copy.
+Close both processes. Drop the root darner.exe onto Install.cmd from the extracted Windows package. Check the selected native directory. The installer resolves the launcher to native/darner.exe and selects [VISE 1.2.5](https://github.com/letilav0/VISE/releases/tag/v1.2.5) for the recognized Darner layout. The official 1.2.5 core enables the verified phone UI. Keep the original launcher as your entry point. Leave unrelated mods and the shared loader in place. Treat recovery on this port as export only. Verify a fresh bootstrap, plugin startup, tile registration, input, a small bank transaction and save reload on your own copy.
 
 Keep the backup ID under native/Leonida-backups. To roll back the recorded file changes, close both processes and run Windows PowerShell from the extracted package, substituting the actual launcher path and the 32-character backup folder name.
 

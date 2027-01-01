@@ -8,8 +8,8 @@
 <p align="center">Trade stocks and crypto, follow local news and collect dividends from your phone in Story Mode.</p>
 
 <p align="center">
-  <strong><a href="https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.3/Leonida-Setup.cmd">Download for Windows</a></strong> &nbsp; · &nbsp;
-  <a href="https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.3/Leonida-Exchange-1.4.3-win64.zip">Full ZIP</a> &nbsp; · &nbsp;
+  <strong><a href="https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.4/Leonida-Setup.cmd">Download for Windows (.cmd)</a></strong> &nbsp; · &nbsp;
+  <a href="https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.4/Leonida-Exchange-1.4.4-win64.zip">Full ZIP</a> &nbsp; · &nbsp;
   <a href="#installation">Installation</a> &nbsp; · &nbsp;
   <a href="#controls">Controls</a> &nbsp; · &nbsp;
   <a href="#troubleshooting">Troubleshooting</a> &nbsp; · &nbsp;
@@ -22,10 +22,13 @@ https://github.com/user-attachments/assets/8bc220bf-bc33-4b07-bcbe-f1a1cbeb9ea9
 
 </div>
 
-## 🏦 New in 1.4.3
+## 📈 New in 1.4.4
+VISE 1.2.5, manual phone page controls, better controller detection and an animated portfolio recap in all 14 languages. Darner tested in game.
+
+### 🏦 Banking
 Optional [Leonida Account](https://github.com/wnonymoux-rgb/leonida-account) integration uses Bank first for purchases, then BuckMe. Manual sales credit Bank when connected. Without it, BuckMe works as before. Thanks to [MrHuangJser](https://github.com/Geovannisz/leonida-exchange/pull/16) for major contributions to banking, Simplified Chinese, HD glyphs and trading reliability.
 
-Missing chart history is simulated. Death or arrest forfeits the margin on 5× and 10× positions even with a stop. Back up before updating. See [the release notes](CHANGELOG.md) for pending transfers and limitations. WingVIn 0.1.21 is unsupported. Tequila Standard users can drag tequila.exe onto Install.cmd.
+Missing chart history is simulated. Death or arrest forfeits the margin on 5× and 10× positions even with a stop. Back up before updating. See [the release notes](CHANGELOG.md) for pending transfers and limitations. WingVIn is unsupported. Tequila Standard users can drag tequila.exe onto Install.cmd.
 
 ## A market that moves while you play
 
@@ -41,26 +44,30 @@ A fuel truck goes up in flames. Minutes later, a shortage hits the news and a ri
 
 **🍺 Beer 0.15.6** · Open Install.cmd, select Beer and check the path to bin/beer.exe. If your portable copy is missing, use the folder picker. Suspect Native and CoinTosser detection is experimental.
 
-**Darner update** · Run Install.cmd directly. It checks the latest Darner logs for the native runner and preselects a validated match. The native runner uses the official VISE 1.2.2 core.
+**Darner update** · Run Install.cmd directly. It checks the latest Darner logs for the native runner and preselects a validated match. The native runner uses the official VISE 1.2.5 core.
 
 **Dynamic Island** · Press F9 inside the app to move the header down 40 logical pixels and fit the remaining page below it. Press again to restore the standard layout. This session setting starts off. Inspired by [issue #11](https://github.com/Geovannisz/leonida-exchange/issues/11).
 
 
+**Phone pages** · On the phone home screen use RB / LB or Page Down / Page Up to switch pages with the official 1.2.5 core. Hold both bumpers for half a second or press F8 to open Market directly from home.
+
+**Portfolio recap** · When you return with open positions, the first visit in a session shows your result, dividends and top contributor. It returns after more than six in-game hours outside the app. Select once to skip the animation and again to continue. The chart shows the recent market value of open investments, which can also change with deposits or sales. The result excludes new principal and includes net dividend income. Comparisons use a local cache matched to the exact save. A missing entry switches to lifetime tracking. Keep the cache with your backup.
+
 **Before updating** · Back up the runner, story profile, history and cache together. Earlier releases may reject orders or positions with Take Profit above 95%. Restore your matching backup before downgrading.
 
-**Darner on Windows** is experimental. Close the launcher and drag the root darner.exe onto Install.cmd. Verify the native destination before confirming. This route uses [VISE 1.2.2](https://github.com/letilav0/VISE/releases/tag/v1.2.2). See [Darner setup and rollback](docs/Trading-Desk.md#darner--windows-preview). Use export only for recovery on this port.
+**Darner on Windows** is experimental. Close the launcher and drag the root darner.exe onto Install.cmd. Verify the native destination before confirming. This route uses [VISE 1.2.5](https://github.com/letilav0/VISE/releases/tag/v1.2.5). See [Darner setup and rollback](docs/Trading-Desk.md#darner--windows-preview). Use export only for recovery on this port.
 
 **Americas Launcher and Jaxe** include Leonida Exchange in their mod catalogs. Install or update it there if available. Use one installation method per runner.
 
 > 🐧 **Linux is experimental and needs more in-game testing.** Wine/Proton uses a Windows runner. [Linux setup and test instructions](docs/Linux.md)
 
-Choose **Leonida-Setup.cmd** to download the latest stable Windows ZIP, or extract the entire offline Windows ZIP to a separate folder and run **Install.cmd**. Drag a runner executable or folder onto Install.cmd to narrow the search. Compare the selected path with your launcher before continuing.
+Choose [Leonida-Setup.cmd](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.4/Leonida-Setup.cmd) to download the latest stable Windows ZIP, or extract the entire offline Windows ZIP to a separate folder and run **Install.cmd**. Drag a runner executable or folder onto Install.cmd to narrow the search. Compare the selected path with your launcher before continuing.
 
 | Package | When to use it |
 | --- | --- |
 | Windows win64.zip | First install, upgrade, repair, diagnosis or removal |
-| [Wine/Proton archive](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.3/Leonida-Exchange-1.4.3-linux-wine.tar.gz) | 🐧 Experimental. [Guide](docs/Linux.md) |
-| [Manual installation](docs/Manual.md) | Advanced Windows users with compatible VISE. Use the [manual ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.3/Leonida-Exchange-1.4.3-manual.zip). |
+| [Wine/Proton archive](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.4/Leonida-Exchange-1.4.4-linux-wine.tar.gz) | 🐧 Experimental. [Guide](docs/Linux.md) |
+| [Manual installation](docs/Manual.md) | Advanced Windows users with compatible VISE. Use the [manual ZIP](https://github.com/Geovannisz/leonida-exchange/releases/download/v1.4.4/Leonida-Exchange-1.4.4-manual.zip). |
 
 🏦 [Start earning dividends](#living-dividends) · Inspired by [@dividendlover93 in issue #3](https://github.com/Geovannisz/leonida-exchange/issues/3).
 
@@ -70,7 +77,7 @@ Use **Scan folder** for nested libraries or **Browse** to select the executable 
 
 1. Back up the runner, saves, LeonidaExchange.history and its cache together. Older builds cannot read a migrated TD1 portfolio.
 2. Close the game and launcher. Extract the entire ZIP and run Install.cmd. Choose your runner from the detected paths. **Bogdy (selected)** follows the version chosen in the Bogdy launcher. **Installed** means Leonida Exchange was found there. If several versions appear, check the folder before confirming. Use **Browse** if a custom build is missing. Discovery checks local installation folders, launcher settings and Windows installation records. It reads x64 executable headers and runtime markers without launching any candidates.
-3. Check vise.log for [LX] 1.4.3 loaded, open the phone and check the chart, input prompts and BuckMe. Keep the old runner as a backup.
+3. Check vise.log for [LX] 1.4.4 loaded, open the phone and check the chart, input prompts and BuckMe. Keep the old runner as a backup.
 
 The installer runs offline using Windows PowerShell 5.1. It checks the runner architecture, required Windows graphics libraries and packaged runtime hashes. It installs the VISE loader, game profiles, official core, Luau plugin and standalone Leonida Exchange plugin. No separate Python, compiler or VISE download is required. Existing settings stay in place. Changed files are backed up under `Leonida-backups` in the runner directory.
 
@@ -106,7 +113,7 @@ Only one matching, unchanged Vodka slot can be updated. The helper verifies the 
 
 ### Story save recovery
 
-Wait for the campaign to load. Check vise.log for the page and status. Missing data or a checksum mismatch requires a complete backup. VISE 1.2.2 shares 16 names of 4 KiB each. The social service uses one and other mods can register more. Allocation errors can leave complete older portfolios inaccessible.
+Wait for the campaign to load. Check vise.log for the page and status. Missing data or a checksum mismatch requires a complete backup. VISE 1.2.5 shares 16 names of 4 KiB each. The social service uses one and other mods can register more. Allocation errors can leave complete older portfolios inaccessible.
 
 1. Close the game and launcher. Back up your profile and histories. Run Recover.cmd. Choose the affected save by date and number. D shows details and A accepts a backup folder or a ZIP containing a single v-number folder. Never select the mod ZIP.
 2. Enter the save number once to run the action shown beside its date. Enter alone cancels. Every successful recovery creates a verified ZIP in Leonida-Recovery under your Windows user folder.
@@ -119,9 +126,9 @@ The converter validates complete checksummed LX2–LX6 records in recognized SAR
 
 Launcher integration and in-game compatibility are separate. ReVictory detection remains experimental. Other detected families include Vesper and XMem. Only Windows PE runners with the required APIs are candidates for installation. Native Linux hosts lack the required GameUI export in the tested VISE releases.
 
-The table includes earlier releases. Version 1.3.4 was tested in game on Windows. Version 1.4.2 was tested on Beer 0.15.6 and 1.4.3 on Darner. Other runners have varying levels of test coverage. Automatic recovery was tested in an isolated profile. The reference runtime is VISE 1.2.2. Launcher integration depends on the installed version. Launcher removal may leave optional components behind.
+The table includes earlier releases. Version 1.3.4 was tested in game on Windows. Version 1.4.2 was tested on Beer 0.15.6 and 1.4.4 on Darner. Other runners have varying levels of test coverage. Automatic recovery was tested in an isolated profile. The reference runtime is VISE 1.2.5. Launcher integration depends on the installed version. Launcher removal may leave optional components behind.
 
-Requires a working **Windows x64** runner that loads VISE (1.2.2 recommended) and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
+Requires a working **Windows x64** runner that loads VISE (1.2.5 recommended) and supports the **1.0.2.1** game profile, native phone UI and story saves. The mod uses the same package for AMD and NVIDIA. GPU support and game rendering depend on your runner and driver.
 
 | Runner family | Select | Evidence |
 | --- | --- | --- |
@@ -144,7 +151,7 @@ Layout tests use stand-in x64 executables to check installation, repeat installa
 
 LX6 preserves the existing history file and upgrades LX1–LX5 accounts on the next successful checkpoint. Earlier releases cannot read LX6. Restore matching story and history backups before rolling back.
 
-The ASI checks the exact 1.2.2 Windows core before accessing its phone prompt structures. RGBA uploads, combined BuckMe reads and bank transactions use the official interfaces. The app tracks phone screen occupancy and releases its token on exit. Compatible newer Windows bundles for profile 1.0.2.1 can use the public GameUI v1 path with host ABI major 1, minor 11 or newer. They use stock prompts and grid refresh. Changed proxies may need separate VISE startup support.
+The ASI checks the exact 1.2.5 Windows core before accessing its phone prompt structures. RGBA uploads, combined BuckMe reads and bank transactions use the official interfaces. The app tracks phone screen occupancy and releases its token on exit. Compatible newer Windows bundles for profile 1.0.2.1 can use the public GameUI v1 path with host ABI major 1, minor 11 or newer. They use stock prompts and grid refresh. Changed proxies may need separate VISE startup support.
 
 ## Living Dividends
 
@@ -331,7 +338,7 @@ For a move to another PC, copy **both the story saves and `LeonidaExchange.histo
 
 ## Asset directory
 
-[![All 130 stocks in Leonida Exchange 1.4.3, with company logos and ticker symbols in alphabetical order](docs/stock-directory-141.png)](docs/stock-directory-141.png)
+[![All 130 stocks in Leonida Exchange 1.4.4, with company logos and ticker symbols in alphabetical order](docs/stock-directory-141.png)](docs/stock-directory-141.png)
 
 | Sector | Symbols |
 | --- | --- |
@@ -388,14 +395,14 @@ For a black screen or missing app, try the same runner in a clean copy and add o
 - **Balance looks sufficient but a trade fails?** Check that BuckMe is unlocked, the main account can cover the order and the story save is available. If transfers lock after a failed bank operation, check the balance before reloading.
 - **Loader conflict** means the runner already has a different `xinput1_4.dll`. The installer leaves it alone. Use a separate compatible runner folder. The same applies to other VISE versions.
 - **Phone stops responding?** Hold **F10** (also opens VODKA settings) to exit even from the trading controls. If the display fails to attach or refresh, the app closes after two seconds of script time. These safeguards require script ticks to be running.
-- **Missing after a VISE update?** Check for the public GameUI v1 or 1.2.2 verified UI startup message. Check `vise.log` for LeonidaExchange plugin load errors. If incompatible, try the bundled 1.2.2 runtime in a separate runner folder.
-- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.4.3 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
+- **Missing after a VISE update?** Check for the public GameUI v1 or 1.2.5 verified UI startup message. Check `vise.log` for LeonidaExchange plugin load errors. If incompatible, try the bundled 1.2.5 runtime in a separate runner folder.
+- **No phone icon?** Check the selected directory for `vise.log` and look for `[LX] 1.4.4 loaded` and `native tile registered`. If the log is missing, the runner may not load the proxy. If it reports a different game profile, this package cannot establish compatibility.
 - **Trading disabled?** Wait for Story Mode to finish loading. Missing or inconsistent pages suspend trading. See [story save recovery](#story-save-recovery). VISE shares 16 blocks of 4 KiB across scripts. Keep a backup of your save.
 - **Remove the app** with the game closed by moving `plugins/LeonidaExchange.asi`, `LeonidaExchange/` and `scripts/leonida_exchange/` outside the runner. Leave shared VISE files in place.
 
 ## Credits
 
-Built on [VISE 1.2.2](https://github.com/letilav0/VISE/releases/tag/v1.2.2) with phone, rendering and banking support inside a separate plugin. Location data comes from [LeonidaPedia](https://www.leonidapedia.wiki/map/). Selected badges use the supplied Breen Studio sheet and project artwork. Other issuers retain custom icons. Sources and crop coordinates are catalogued in [badges.csv](i18n/badges.csv). Third-party notices are included in the ZIP. This is an independent story mode mod.
+Built on [VISE 1.2.5](https://github.com/letilav0/VISE/releases/tag/v1.2.5) with phone, rendering and banking support inside a separate plugin. Location data comes from [LeonidaPedia](https://www.leonidapedia.wiki/map/). Selected badges use the supplied Breen Studio sheet and project artwork. Other issuers retain custom icons. Sources and crop coordinates are catalogued in [badges.csv](i18n/badges.csv). Third-party notices are included in the ZIP. This is an independent story mode mod.
 
 ## License
 
